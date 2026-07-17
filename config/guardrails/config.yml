@@ -1,0 +1,16 @@
+models:
+  - type: main
+    engine: groq
+    model: llama-3.3-70b-versatile
+
+rails:
+  input:
+    flows:
+      - check harmful content
+      - check jailbreak
+      - check off topic
+
+  output:
+    flows:
+      - check pii output
+      - check medical claims

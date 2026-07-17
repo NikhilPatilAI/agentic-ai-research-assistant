@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What is LangGraph and how does it differ from LangChain?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "LangGraph is a framework for building stateful multi-actor applications with LLMs, while LangChain provides broader components and chains for LLM applications."
+  },
+  {
+    "question": "How does retrieval augmented generation reduce hallucinations?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "RAG grounds generated answers in retrieved source documents, giving the model relevant external context and citations."
+  },
+  {
+    "question": "Why use a reranker after vector search in RAG?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "A reranker scores query-document relevance more precisely than vector similarity alone and improves the quality of top retrieved contexts."
+  },
+  {
+    "question": "What is semantic caching for LLM applications?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "Semantic caching stores answers and query embeddings so similar future queries can reuse previous responses."
+  },
+  {
+    "question": "What does RAGAS measure in a retrieval augmented generation system?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "RAGAS evaluates metrics such as faithfulness, answer relevance, context precision, and context recall."
+  },
+  {
+    "question": "What is the role of Tavily in this research assistant?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "Tavily provides live web search results that complement the local vector knowledge base."
+  },
+  {
+    "question": "How does ChromaDB support local knowledge base retrieval?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "ChromaDB stores document embeddings and metadata, then returns semantically similar chunks for a query."
+  },
+  {
+    "question": "What is LangSmith used for in an agentic AI system?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "LangSmith provides tracing and observability for LLM calls, chains, tools, and agent workflow steps."
+  },
+  {
+    "question": "Why are guardrails useful for a research assistant?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "Guardrails can filter unsafe inputs and outputs, reduce policy violations, and enforce application boundaries."
+  },
+  {
+    "question": "What is the purpose of WebSocket streaming in the UI?",
+    "generated_answer": "",
+    "retrieved_contexts": [],
+    "ground_truth": "WebSocket streaming lets the frontend show status updates and answer tokens as the backend pipeline runs."
+  }
+]
