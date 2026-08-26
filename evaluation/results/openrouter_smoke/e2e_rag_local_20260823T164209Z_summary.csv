@@ -1,0 +1,5 @@
+scope,category,metric,count,mean,median,stddev,min,max,p50,p95
+overall,all,faithfulness,0,,,,,,,
+overall,all,answer_relevancy,0,,,,,,,
+overall,all,context_precision,0,,,,,,,
+overall,all,context_recall,0,,,,,,,

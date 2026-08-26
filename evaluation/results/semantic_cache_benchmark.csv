@@ -1,0 +1,11 @@
+query,cache_hit,latency_ms,expected_reuse
+What is retrieval augmented generation?,False,21442.12,False
+What is retrieval augmented generation?,True,10.52,True
+Explain retrieval augmented generation.,False,5484.13,True
+How does retrieval-augmented generation work?,True,16.32,True
+What was Microsoft revenue in 2025?,False,69816.78,False
+What was Microsoft revenue in 2026?,False,5003.01,False
+What was Google revenue in 2025?,False,1226.27,False
+Compare FAISS and Chroma vector search.,False,1442.33,False
+How are Kubernetes readiness probes used?,False,1501.68,False
+How are Kubernetes readiness probes used?,True,11.27,True

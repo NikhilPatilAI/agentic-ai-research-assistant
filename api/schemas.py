@@ -112,6 +112,9 @@ class CacheStats(BaseModel):
     total_cached_queries: int
     ttl_seconds: int
     similarity_threshold: float
+    hits: int = 0
+    misses: int = 0
+    hit_rate: float = 0.0
 
 
 class ProviderStatus(BaseModel):

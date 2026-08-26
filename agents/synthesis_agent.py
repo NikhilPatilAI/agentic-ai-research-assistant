@@ -3,16 +3,16 @@ Synthesis Agent: Produces structured, cited research answers.
 """
 
 import json
-import os
 import re
 import sys
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field, ValidationError
 
+from core.model_provider import get_model_provider, has_model_credentials
 from core.prompts import SYNTHESIS_AGENT_PROMPT
 from core.state import AgentState
+from evaluation.call_counter import external_calls
 
 
 class SynthesisOutput(BaseModel):
@@ -97,15 +97,10 @@ def _parse_synthesis_output(content: str) -> SynthesisOutput:
 
 def run_synthesis_agent(state: AgentState) -> AgentState:
     """Generate the final structured research answer."""
-    if not os.getenv("GROQ_API_KEY"):
+    if not has_model_credentials():
         output = _fallback_answer(state)
     else:
-        llm = ChatGroq(
-            model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-            temperature=0.1,
-            api_key=os.getenv("GROQ_API_KEY"),
-            model_kwargs={"response_format": {"type": "json_object"}},
-        )
+        llm = get_model_provider("synthesis")
         prompt = SYNTHESIS_AGENT_PROMPT.format(
             query=state["query"],
             web_results=json.dumps(state.get("web_results", []), ensure_ascii=False)[:10000],
@@ -129,11 +124,13 @@ Style rules:
 - report: executive summary plus key sections.
 """
         try:
+            external_calls.increment("llm", model=llm.model)
             response = llm.invoke(
                 [
                     SystemMessage(content="You synthesize source-grounded research answers."),
                     HumanMessage(content=prompt + "\n\n" + schema_instruction),
-                ]
+                ],
+                temperature=0.1,
             )
             try:
                 output = _parse_synthesis_output(response.content)
@@ -154,6 +151,8 @@ Style rules:
                 )
         except Exception as exc:
             print(f"Synthesis agent failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            state.setdefault("agent_errors", {})["synthesis_provider"] = f"{type(exc).__name__}: {exc}"
+            state.setdefault("warnings", []).append("Synthesis provider failed; a fallback answer was returned.")
             output = _fallback_answer(state)
 
     state["final_answer"] = output.answer

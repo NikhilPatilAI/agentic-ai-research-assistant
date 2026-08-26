@@ -13,6 +13,11 @@ venv/
 env/
 
 chroma_db/
+faiss_db/
+mlruns/
+benchmarks/indexes/
+benchmarks/corpus/chunks.jsonl
+benchmarks/results/*.log
 *.sqlite3
 *.db
 evaluation/ragas_results.csv

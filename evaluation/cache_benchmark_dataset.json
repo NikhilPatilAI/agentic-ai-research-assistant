@@ -1,0 +1,12 @@
+[
+  {"query":"What is retrieval augmented generation?","group":"rag","expected_reuse":false,"years":[],"numbers":[],"entities":[]},
+  {"query":"What is retrieval augmented generation?","group":"rag","expected_reuse":true,"years":[],"numbers":[],"entities":[]},
+  {"query":"Explain retrieval augmented generation.","group":"rag","expected_reuse":true,"years":[],"numbers":[],"entities":[]},
+  {"query":"How does retrieval-augmented generation work?","group":"rag","expected_reuse":true,"years":[],"numbers":[],"entities":[]},
+  {"query":"What was Microsoft revenue in 2025?","group":"ms-2025","expected_reuse":false,"years":["2025"],"numbers":["2025"],"entities":["microsoft"]},
+  {"query":"What was Microsoft revenue in 2026?","group":"ms-2026","expected_reuse":false,"years":["2026"],"numbers":["2026"],"entities":["microsoft"]},
+  {"query":"What was Google revenue in 2025?","group":"google-2025","expected_reuse":false,"years":["2025"],"numbers":["2025"],"entities":["google"]},
+  {"query":"Compare FAISS and Chroma vector search.","group":"vectors","expected_reuse":false,"years":[],"numbers":[],"entities":["faiss","chroma"]},
+  {"query":"How are Kubernetes readiness probes used?","group":"kubernetes","expected_reuse":false,"years":[],"numbers":[],"entities":["kubernetes"]},
+  {"query":"How are Kubernetes readiness probes used?","group":"kubernetes","expected_reuse":true,"years":[],"numbers":[],"entities":["kubernetes"]}
+]

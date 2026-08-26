@@ -1,0 +1,207 @@
+{
+  "evaluation_method": "ragas",
+  "case_count": 4,
+  "completed_case_count": 4,
+  "failed_case_count": 0,
+  "nan_score_count": 0,
+  "nan_score_percentage": 0.0,
+  "ragas_metrics": {
+    "faithfulness": {
+      "mean": 0.7916666666666666,
+      "median": 1.0,
+      "stddev": 0.36084391824351614,
+      "min": 0.16666666666666666,
+      "max": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "bootstrap_mean_95_ci": null
+    },
+    "answer_relevancy": {
+      "mean": 0.7991333842738514,
+      "median": 0.8518201433968795,
+      "stddev": 0.11344161578101956,
+      "min": 0.6049680052060157,
+      "max": 0.8879252450956309,
+      "p50": 0.8518201433968795,
+      "p95": 0.8844653056004289,
+      "bootstrap_mean_95_ci": null
+    },
+    "context_precision": {
+      "mean": 0.9999999999291667,
+      "median": 0.999999999925,
+      "stddev": 2.97559542476137e-11,
+      "min": 0.9999999999,
+      "max": 0.9999999999666667,
+      "p50": 0.999999999925,
+      "p95": 0.9999999999641667,
+      "bootstrap_mean_95_ci": null
+    },
+    "context_recall": {
+      "mean": 0.75,
+      "median": 1.0,
+      "stddev": 0.4330127018922193,
+      "min": 0.0,
+      "max": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "bootstrap_mean_95_ci": null
+    }
+  },
+  "category_metrics": {
+    "factual_retrieval": {
+      "faithfulness": {
+        "mean": 0.7222222222222222,
+        "median": 1.0,
+        "stddev": 0.3928371006591931,
+        "min": 0.16666666666666666,
+        "max": 1.0,
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "answer_relevancy": {
+        "mean": 0.7772248517670403,
+        "median": 0.838781304999474,
+        "stddev": 0.12344525804961733,
+        "min": 0.6049680052060157,
+        "max": 0.8879252450956309,
+        "p50": 0.838781304999474,
+        "p95": 0.8830108510860152
+      },
+      "context_precision": {
+        "mean": 0.9999999999166667,
+        "median": 0.9999999999,
+        "stddev": 2.357022798976083e-11,
+        "min": 0.9999999999,
+        "max": 0.99999999995,
+        "p50": 0.9999999999,
+        "p95": 0.999999999945
+      },
+      "context_recall": {
+        "mean": 0.6666666666666666,
+        "median": 1.0,
+        "stddev": 0.4714045207910317,
+        "min": 0.0,
+        "max": 1.0,
+        "p50": 1.0,
+        "p95": 1.0
+      }
+    },
+    "long_context": {
+      "faithfulness": {
+        "mean": 1.0,
+        "median": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "answer_relevancy": {
+        "mean": 0.8648589817942849,
+        "median": 0.8648589817942849,
+        "stddev": 0.0,
+        "min": 0.8648589817942849,
+        "max": 0.8648589817942849,
+        "p50": 0.8648589817942849,
+        "p95": 0.8648589817942849
+      },
+      "context_precision": {
+        "mean": 0.9999999999666667,
+        "median": 0.9999999999666667,
+        "stddev": 0.0,
+        "min": 0.9999999999666667,
+        "max": 0.9999999999666667,
+        "p50": 0.9999999999666667,
+        "p95": 0.9999999999666667
+      },
+      "context_recall": {
+        "mean": 1.0,
+        "median": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "p50": 1.0,
+        "p95": 1.0
+      }
+    }
+  },
+  "operational_metrics": {
+    "pipeline_success_rate": 1.0,
+    "empty_answer_rate": 0.0,
+    "empty_context_rate": 0.0,
+    "citation_presence_rate": 1.0,
+    "citation_context_coverage": 1.0,
+    "grounding_pass_rate": 1.0,
+    "provider_or_rate_limit_error_rate": 0.0,
+    "agent_stage_failure_counts": {},
+    "latency_ms": {
+      "mean": 72622.91,
+      "median": 73228.965,
+      "stddev": 10768.814998102158,
+      "min": 56828.68,
+      "max": 87205.03,
+      "p50": 73228.965,
+      "p95": 85216.7335
+    }
+  },
+  "methodologically_valid": true,
+  "valid_for_resume_claim": false,
+  "invalid_reasons": [
+    "only 4 defensible cases completed; 20 required",
+    "test suite was not verified by this evaluation command"
+  ],
+  "limitations": [
+    "Gold references are concise human-curated excerpts from fixed Wikipedia 20220301.en source rows.",
+    "The dataset covers local factual retrieval and long-context articles, not every requested failure or freshness category.",
+    "Generation and judging use the same model when no independent evaluator credential is configured."
+  ],
+  "configuration": {
+    "started_at": "2026-08-24T07:10:32.398881+00:00",
+    "command": "\"C:\\Users\\sharm\\Downloads\\Agentic AI Research Assistant\\.venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --start-index 8 --limit 4 --output-dir evaluation/results/opencode_shard_09_12 --pipeline-retries 1 --ragas-max-retries 1 --ragas-workers 2 --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048",
+    "git_commit": "41776892afc783be2cca3e12bde9b8a8c588251a",
+    "git_dirty": true,
+    "mode": "local",
+    "dataset_path": "evaluation\\e2e_rag_dataset.json",
+    "dataset_size": 4,
+    "dataset_sha256": "5052b1f146ad77f87af211e609ed3f8d7b2b6cf381847629612ec15e60cdf084",
+    "category_distribution": {
+      "factual_retrieval": 3,
+      "long_context": 1
+    },
+    "generation_model": "opencode/nemotron-3.5-lightning-free",
+    "evaluator_model": "opencode/nemotron-3.5-lightning-free",
+    "model_provider": "opencode",
+    "same_generation_and_evaluator_model": true,
+    "embedding_model": "all-MiniLM-L6-v2",
+    "vector_backend": "faiss",
+    "vector_path": "benchmarks/indexes/faiss_50511",
+    "web_search_enabled": false,
+    "rerank_policy": "auto",
+    "cohere_configured": true,
+    "repetition_count": 1,
+    "pipeline_retries": 1,
+    "ragas_max_retries": 1,
+    "retry_max_wait_seconds": 15.0,
+    "evaluator_min_interval_seconds": 2.0,
+    "evaluator_timeout_seconds": 600.0,
+    "ragas_task_timeout_seconds": 1800.0,
+    "ragas_max_workers": 2,
+    "opencode_transport": "server",
+    "evaluator_max_tokens": 4096,
+    "generation_max_tokens": 2048,
+    "generation_timeout_seconds": 90.0,
+    "seed": 42,
+    "ragas_version": "0.1.21",
+    "resume_rules": "reuse only successful, numeric, non-NaN RAGAS rows with an identical configuration fingerprint"
+  },
+  "artifacts": {
+    "checkpoint": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_checkpoint_local.jsonl",
+    "cases": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_local_20260824T071032Z_cases.jsonl",
+    "summary_json": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_local_20260824T071032Z_summary.json",
+    "summary_csv": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_local_20260824T071032Z_summary.csv",
+    "report": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_local_20260824T071032Z_report.md",
+    "latest": "evaluation\\results\\opencode_shard_09_12\\e2e_rag_latest.json"
+  },
+  "mlflow_run_id": null,
+  "mlflow_error": null
+}

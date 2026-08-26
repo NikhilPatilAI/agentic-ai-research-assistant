@@ -1,0 +1,76 @@
+{
+  "dataset_size": 10,
+  "query_count": 5,
+  "repetitions_per_query": 20,
+  "chroma": {
+    "index_build_ms": 10271.46,
+    "index_load_ms": 10.51,
+    "retrieval_latency_mean_ms": 15.061,
+    "retrieval_latency_p95_ms": 18.214,
+    "memory_delta_bytes": 468656128,
+    "rankings": {
+      "What is retrieval-augmented generation?": [
+        "doc-0",
+        "doc-1",
+        "doc-6"
+      ],
+      "Why can reranking improve a RAG answer after vector retrieval?": [
+        "doc-1",
+        "doc-0",
+        "doc-3"
+      ],
+      "What evidence would be needed to answer a current revenue question?": [
+        "doc-2",
+        "doc-5",
+        "doc-4"
+      ],
+      "Which vector backends does this system support?": [
+        "doc-3",
+        "doc-1",
+        "doc-9"
+      ],
+      "Can a single answer resolve these sources?": [
+        "doc-0",
+        "doc-4",
+        "doc-2"
+      ]
+    }
+  },
+  "faiss": {
+    "index_build_ms": 93.66,
+    "index_load_ms": 10.76,
+    "retrieval_latency_mean_ms": 13.033,
+    "retrieval_latency_p95_ms": 17.16,
+    "memory_delta_bytes": 9994240,
+    "rankings": {
+      "What is retrieval-augmented generation?": [
+        "doc-0",
+        "doc-1",
+        "doc-6"
+      ],
+      "Why can reranking improve a RAG answer after vector retrieval?": [
+        "doc-1",
+        "doc-0",
+        "doc-3"
+      ],
+      "What evidence would be needed to answer a current revenue question?": [
+        "doc-2",
+        "doc-5",
+        "doc-4"
+      ],
+      "Which vector backends does this system support?": [
+        "doc-3",
+        "doc-1",
+        "doc-9"
+      ],
+      "Can a single answer resolve these sources?": [
+        "doc-0",
+        "doc-4",
+        "doc-2"
+      ]
+    }
+  },
+  "top_k_jaccard_overlap_mean": 1.0,
+  "memory_note": "RSS deltas are process-level approximations and may include lazy library allocation.",
+  "mlflow_run_id": "1b395b6d66ce4e7592149cabbbb6abde"
+}

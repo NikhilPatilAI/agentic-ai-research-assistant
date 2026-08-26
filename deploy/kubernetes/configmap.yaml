@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: research-assistant-config
+  namespace: research-assistant
+data:
+  VECTOR_BACKEND: faiss
+  FAISS_PERSIST_DIR: /app/faiss_db
+  READ_ONLY_KNOWLEDGE_BASE: "true"
+  PRIMARY_MODEL: llama-3.3-70b-versatile
+  RESEARCH_MODEL: llama-3.3-70b-versatile
+  FACT_CHECK_MODEL: llama-3.3-70b-versatile
+  SYNTHESIS_MODEL: llama-3.3-70b-versatile
+  MLFLOW_ENABLED: "true"
+  RATE_LIMIT_PER_MINUTE: "60"
+  PIPELINE_TIMEOUT_SECONDS: "120"

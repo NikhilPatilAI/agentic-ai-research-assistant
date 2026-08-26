@@ -1,138 +1,87 @@
-"""
-ChromaDB vector store setup, document ingestion, and semantic querying.
-"""
+"""Compatibility facade over selectable Chroma and FAISS backends."""
+
+from __future__ import annotations
 
 import os
-import uuid
 from pathlib import Path
 
-import chromadb
-from chromadb.config import Settings
 from langchain_core.documents import Document
 
+from retrieval.backends import ChromaVectorStore, FaissVectorStore, get_vector_store
 from retrieval.chunker import semantic_chunk_documents
-from retrieval.embeddings import get_embedding_function
-
-
-def get_chroma_client():
-    """Initialize persistent ChromaDB client."""
-    return chromadb.PersistentClient(
-        path=os.getenv("CHROMA_PERSIST_DIR", "./chroma_db"),
-        settings=Settings(anonymized_telemetry=False),
-    )
-
-
-def get_or_create_collection(client, collection_name: str = "research_knowledge_base"):
-    """Get existing or create new ChromaDB collection."""
-    embedding_fn = get_embedding_function()
-    return client.get_or_create_collection(
-        name=collection_name,
-        embedding_function=embedding_fn,
-        metadata={"hnsw:space": "cosine"},
-    )
 
 
 def _load_docx(path: str) -> list[Document]:
     from docx import Document as DocxDocument
 
-    doc = DocxDocument(path)
-    text = "\n".join(paragraph.text for paragraph in doc.paragraphs if paragraph.text.strip())
+    document = DocxDocument(path)
+    text = "\n".join(paragraph.text for paragraph in document.paragraphs if paragraph.text.strip())
     return [Document(page_content=text, metadata={"source": path})]
 
 
-def ingest_documents(file_paths: list[str]) -> int:
-    """
-    Ingest documents into ChromaDB.
-    Supports: PDF, TXT, DOCX files.
-    Returns number of chunks ingested.
-    """
+def _load_documents(path: str) -> list[Document]:
     from langchain_community.document_loaders import PyPDFLoader, TextLoader
 
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
+    suffix = Path(path).suffix.lower()
+    if suffix == ".pdf":
+        return PyPDFLoader(path).load()
+    if suffix == ".docx":
+        return _load_docx(path)
+    return TextLoader(path, encoding="utf-8").load()
 
-    all_chunks = []
+
+def ingest_documents(file_paths: list[str]) -> int:
+    chunks = []
     for path in file_paths:
-        suffix = Path(path).suffix.lower()
-        if suffix == ".pdf":
-            docs = PyPDFLoader(path).load()
-        elif suffix == ".docx":
-            docs = _load_docx(path)
-        else:
-            docs = TextLoader(path, encoding="utf-8").load()
-
-        chunks = semantic_chunk_documents(docs)
-        all_chunks.extend(chunks)
-
-    if not all_chunks:
+        chunks.extend(semantic_chunk_documents(_load_documents(path)))
+    if not chunks:
         return 0
-
-    collection.add(
-        documents=[chunk.page_content for chunk in all_chunks],
-        metadatas=[chunk.metadata for chunk in all_chunks],
-        ids=[str(uuid.uuid4()) for _ in all_chunks],
+    get_vector_store().add_documents(
+        [chunk.page_content for chunk in chunks],
+        [chunk.metadata for chunk in chunks],
     )
-
-    return len(all_chunks)
+    return len(chunks)
 
 
 def query_vectorstore(query: str, n_results: int = 10) -> list[dict]:
-    """
-    Semantic search over ChromaDB collection.
-    Returns top-N chunks before reranking.
-    """
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
+    return [
+        {
+            "content": document.page_content,
+            "metadata": document.metadata,
+            "similarity_score": score,
+            "retrieval_mode": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+        }
+        for document, score in get_vector_store().similarity_search_with_score(query, n_results)
+    ]
 
-    if collection.count() == 0:
-        return []
 
-    results = collection.query(
-        query_texts=[query],
-        n_results=min(n_results, collection.count()),
-        include=["documents", "metadatas", "distances"],
-    )
-
-    chunks = []
-    for doc, meta, dist in zip(
-        results["documents"][0],
-        results["metadatas"][0],
-        results["distances"][0],
-    ):
-        chunks.append(
-            {
-                "content": doc,
-                "metadata": meta,
-                "similarity_score": 1 - dist,
-            }
-        )
-
-    return chunks
+def _all_records() -> list[dict]:
+    backend = get_vector_store()
+    if isinstance(backend, FaissVectorStore):
+        return list(backend.records)
+    if isinstance(backend, ChromaVectorStore):
+        data = backend.collection.get(include=["documents", "metadatas"])
+        return [
+            {"content": text, "metadata": metadata or {}}
+            for text, metadata in zip(data.get("documents", []), data.get("metadatas", []))
+        ]
+    return []
 
 
 def query_keywordstore(query: str, n_results: int = 10) -> list[dict]:
-    """Simple keyword fallback over stored Chroma documents."""
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
-    if collection.count() == 0:
-        return []
-    data = collection.get(include=["documents", "metadatas"])
-    terms = {term.lower() for term in query.split() if len(term) > 2}
+    terms = {term.casefold() for term in query.split() if len(term) > 2}
     scored = []
-    for doc, meta in zip(data.get("documents", []), data.get("metadatas", [])):
-        text = (doc or "").lower()
-        score = sum(1 for term in terms if term in text)
-        if score:
+    for item in _all_records():
+        matches = sum(term in item["content"].casefold() for term in terms)
+        if matches:
             scored.append(
                 {
-                    "content": doc,
-                    "metadata": meta,
-                    "similarity_score": min(1.0, score / max(len(terms), 1)),
+                    **item,
+                    "similarity_score": min(1.0, matches / max(len(terms), 1)),
                     "retrieval_mode": "keyword",
                 }
             )
-    scored.sort(key=lambda item: item["similarity_score"], reverse=True)
-    return scored[:n_results]
+    return sorted(scored, key=lambda item: item["similarity_score"], reverse=True)[:n_results]
 
 
 def list_documents() -> list[dict]:
@@ -140,49 +89,47 @@ def list_documents() -> list[dict]:
     if not root.exists():
         return []
     return [
-        {
-            "name": path.name,
-            "path": str(path),
-            "size_bytes": path.stat().st_size,
-            "modified_at": path.stat().st_mtime,
-        }
+        {"name": path.name, "path": str(path), "size_bytes": path.stat().st_size, "modified_at": path.stat().st_mtime}
         for path in root.iterdir()
         if path.is_file() and path.name != ".gitkeep"
     ]
 
 
 def collection_stats() -> dict:
-    """Return lightweight ChromaDB collection statistics for readiness/ops views."""
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
-    chunk_count = collection.count()
-    document_sources = set()
-    if chunk_count:
-        data = collection.get(include=["metadatas"])
-        for metadata in data.get("metadatas", []):
-            source = (metadata or {}).get("source")
-            if source:
-                document_sources.add(str(source))
+    backend = get_vector_store()
+    sources = {str(item.get("metadata", {}).get("source")) for item in _all_records() if item.get("metadata", {}).get("source")}
     return {
+        "backend": os.getenv("VECTOR_BACKEND", "chroma").lower(),
         "collection_name": "research_knowledge_base",
-        "chunk_count": chunk_count,
-        "document_count": len(document_sources),
+        "chunk_count": backend.count(),
+        "document_count": len(sources),
         "uploaded_file_count": len(list_documents()),
-        "status": "ready" if chunk_count else "empty",
+        "status": "ready" if backend.count() else "empty",
     }
 
 
 def delete_document(filename: str) -> bool:
     root = Path("data/sample_documents").resolve()
     target = (root / Path(filename).name).resolve()
-    if not str(target).startswith(str(root)) or not target.exists():
+    if target.parent != root or not target.exists():
         return False
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
-    try:
-        collection.delete(where={"source": str(target)})
-        collection.delete(where={"source": str(target.relative_to(Path.cwd()))})
-    except Exception:
-        pass
+    backend = get_vector_store()
+    for source in (str(target), str(target.relative_to(Path.cwd()))):
+        backend.delete_documents(where={"source": source})
     target.unlink()
     return True
+
+
+def get_chroma_client():
+    backend = get_vector_store()
+    if not isinstance(backend, ChromaVectorStore):
+        raise RuntimeError("The configured vector backend is not Chroma")
+    return backend.client
+
+
+def get_or_create_collection(client=None, collection_name="research_knowledge_base"):
+    del client, collection_name
+    backend = get_vector_store()
+    if not isinstance(backend, ChromaVectorStore):
+        raise RuntimeError("The configured vector backend is not Chroma")
+    return backend.collection

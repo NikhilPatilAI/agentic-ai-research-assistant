@@ -1,0 +1,14 @@
+{
+  "status": "blocked_missing_model",
+  "capability": {
+    "model_a": "llama-3.3-70b-versatile",
+    "model_b": "not-discovered",
+    "model_a_available": true,
+    "model_b_available": false,
+    "can_run": false,
+    "discovery_source": "recorded_provider_snapshot (ConnectError)"
+  },
+  "rows": [],
+  "summary": {},
+  "mlflow_run_id": "0000b15572d24b66b12a1dd6c65eea0d"
+}

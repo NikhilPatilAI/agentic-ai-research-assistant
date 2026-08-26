@@ -1,139 +1,96 @@
 # Agentic AI Research Assistant
 
-A production-grade multi-agent AI system built with LangGraph that combines
-real-time web search, semantic vector retrieval, hallucination detection, and
-streaming responses, with robust local evaluation and optional RAGAS scoring.
+Production-oriented research assistant using LangGraph, concurrent web/local retrieval, selectable Chroma or FAISS storage, Groq or OpenRouter generation, Redis semantic caching, true provider token streaming, LangSmith tracing, and MLflow experiment tracking.
 
 ## Architecture
 
-```text
-User Query
-    |
-    v
-[Redis Semantic Cache] ---- HIT --> Return Cached Answer
-    | MISS
-    v
-[NeMo Guardrails] -- BLOCKED --> Return Safety Message
-    | SAFE
-    v
-+-------------------------------------+
-|         LangGraph State Machine     |
-|                                     |
-|  [Research Agent]                   |
-|       | Tavily web search           |
-|       v                             |
-|  [Retrieval Agent]                  |
-|       | ChromaDB + Cohere reranking |
-|       v                             |
-|  [Fact-Check Agent]                 |
-|       | Hallucination detection     |
-|       v                             |
-|  [Synthesis Agent]                  |
-|       | Pydantic structured output  |
-+-------------------------------------+
-    |
-    v
-[FastAPI + WebSocket Streaming]
-    |
-    v
-[LangSmith Observability Traces]
-    |
-    v
-[Evaluation Dashboard]
+```mermaid
+flowchart TD
+    Q[Query] --> C{Redis semantic cache}
+    C -->|safe hit| O[HTTP or WebSocket response]
+    C -->|miss| G[Input guardrails]
+    G --> P[LangGraph parallel evidence node]
+    P --> W[Tavily web research]
+    P --> L[Local hybrid retrieval]
+    L --> V{VECTOR_BACKEND}
+    V --> CH[Chroma]
+    V --> FA[Persistent FAISS IndexFlatIP]
+    L --> R[Cohere reranking policy]
+    W --> F[Evidence check]
+    R --> F
+    F --> S[Groq synthesis astream]
+    S --> O
+    P -. traces .-> LS[LangSmith]
+    S -. experiments .-> MF[MLflow]
 ```
 
-## Quick Start
+The HTTP endpoint remains non-streaming. The WebSocket endpoint emits real provider deltas as `{"type":"token","delta":"..."}` before `complete`; cached answers return a cache stage and completion without pretending to generate tokens.
 
-```bash
-git clone https://github.com/nikhilpatil/agentic-ai-research-assistant
-cd agentic-ai-research-assistant
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+## Setup
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-```bash
-cp .env.example .env
-# Edit .env with your API keys
+Configure keys in `.env`, then:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-```bash
-docker-compose up -d
+Docker Compose starts the app, Redis, and a persistent local MLflow server:
+
+```powershell
+docker compose up --build
 ```
 
-Or run locally:
+## Configuration
 
-```bash
-python api/main.py
+Model roles use `PRIMARY_MODEL`, `RESEARCH_MODEL`, `FACT_CHECK_MODEL`, and `SYNTHESIS_MODEL`. `AB_TEST_MODEL_A/B` are reserved for evaluation. Model temperature, timeout, maximum tokens, and retries are configurable. `VECTOR_BACKEND=chroma|faiss` selects exactly one local backend; no simultaneous hybrid-backend claim is made.
+
+LLaMA 4 Scout is not available in the configured Groq account snapshot from 2026-08-12. The integration detects capabilities and refuses to report an A/B comparison unless both exact model IDs are callable.
+
+## Verified results (2026-08-12)
+
+- Tests: 33 passed, including the opt-in persisted 50K evidence gate.
+- Indexed and benchmarked 50,511 unique English Wikipedia chunks using 384-dimensional `all-MiniLM-L6-v2` embeddings across persistent ChromaDB and FAISS backends. The evidence gate verified both counts, reloads, metadata, and application retrieval. See [the measured 50K report](docs/50K_RETRIEVAL_BENCHMARK.md).
+- FAISS/Chroma controlled retrieval: 10 documents, 5 queries, 20 repetitions/query; top-3 overlap 1.0. Mean retrieval was 13.033 ms for FAISS and 15.061 ms for Chroma. Process RSS deltas are approximate.
+- Live latency (5 warm samples): cache-hit HTTP p50/p95 112.02/121.66 ms; local RAG completion 3465.06/4124.22 ms; web RAG 27326.64/28582.06 ms; full workflow 27056.69/27702.00 ms; full TTFT 25840.13/26677.36 ms.
+- Sub-3-second full completion was **not** achieved.
+- Cache benchmark observed 34.09% fewer external call attempts, but Groq daily rate limits caused synthesis fallbacks. This run is not valid for a resume metric.
+- MLflow run IDs are recorded in `evaluation/results/*.json`.
+
+## Reproduce
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m evaluation.retrieval_benchmark
+.\.venv\Scripts\python.exe -m evaluation.latency_benchmark --repetitions 5
+.\.venv\Scripts\python.exe -m evaluation.semantic_cache_benchmark
+.\.venv\Scripts\python.exe -m evaluation.model_ab
+.\.venv\Scripts\python.exe scripts\verify_50k_claim.py
+mlflow ui --backend-store-uri .\mlruns --port 5000
+docker compose up --build
+kubectl apply -f deploy\kubernetes\namespace.yaml
+kubectl apply -f deploy\kubernetes\configmap.yaml -f deploy\kubernetes\secrets.yaml -f deploy\kubernetes\faiss-pvc.yaml -f deploy\kubernetes\deployment.yaml -f deploy\kubernetes\service.yaml -f deploy\kubernetes\hpa.yaml -f deploy\kubernetes\pdb.yaml -f deploy\kubernetes\ingress.yaml
 ```
 
-Open `http://localhost:8000`.
+See [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [performance](docs/performance.md), [50K retrieval benchmark](docs/50K_RETRIEVAL_BENCHMARK.md), [MLflow](docs/mlflow.md), [Kubernetes](docs/kubernetes.md), and [resume evidence](docs/RESUME_CLAIM_EVIDENCE.md).
 
-## API Keys Required
+## Strict end-to-end RAGAS evaluation
 
-| Service | Purpose | Get Key |
-|---------|---------|---------|
-| Groq | LLM inference | console.groq.com |
-| Tavily | Web search | tavily.com |
-| Cohere | Reranking | cohere.com |
-| LangSmith | Observability | smith.langchain.com |
+The strict CLI runs the real LangGraph pipeline and RAGAS 0.1.21 against the fixed,
+source-backed Wikipedia evaluation set. It never labels heuristic scores as RAGAS.
+The OpenCode path uses the installed native CLI and its built-in free models. A live
+two-case gate with `opencode/nemotron-3.5-lightning-free` completed all four RAGAS
+metrics with no fallbacks. The full continuation passed 52 tests (1 skipped), then
+stopped at case 3 when a RAGAS task exceeded the strict 600-second timeout.
 
-## Endpoints
-
-| Method | Path | Purpose |
-|--------|------|---------|
-| POST | `/api/v1/query` | Run a research query |
-| WS | `/api/v1/ws/query` | Stream a research query |
-| POST | `/api/v1/ingest` | Ingest local document paths |
-| POST | `/api/v1/upload` | Upload and ingest PDF/TXT/DOCX files |
-| GET | `/api/v1/documents` | List uploaded documents |
-| DELETE | `/api/v1/documents/{filename}` | Remove uploaded document and vector entries |
-| GET | `/api/v1/retrieval/stats` | Inspect Chroma collection stats |
-| GET | `/api/v1/evaluate` | Run local evaluation or optional RAGAS |
-| GET | `/api/v1/cache/stats` | Inspect semantic cache |
-| DELETE | `/api/v1/cache/clear` | Clear semantic cache |
-| GET | `/api/v1/sessions` | List saved research sessions |
-| GET | `/api/v1/sessions/{session_id}` | Read a saved session |
-| GET | `/api/v1/export/{session_id}?format=markdown` | Export a session report |
-| GET | `/api/v1/metrics` | Query usage and quality metrics |
-| DELETE | `/api/v1/metrics` | Reset local usage metrics |
-| GET | `/api/v1/health/providers` | Check provider configuration without exposing secrets |
-| GET | `/api/v1/health/readiness` | Check provider, cache, and vector-store readiness |
-| GET | `/health` | Health check |
-
-## Key Features
-
-- Multi-agent orchestration with LangGraph
-- Hybrid retrieval with Tavily web search and ChromaDB vector search
-- Cohere cross-encoder reranking
-- Redis semantic caching
-- Fact-checking and source grounding
-- Query planning, answer styles, evidence excerpts, and claim checks
-- Source quality scoring, confidence explanations, and contradiction warnings
-- NeMo Guardrails input and output filtering
-- LangSmith tracing
-- WebSocket streaming UI
-- Session history, markdown export, document upload, and operational metrics
-- Local evaluation fallback with optional RAGAS evaluation
-- Rate limiting, upload limits, timeout handling, security headers, and configurable CORS
-- Docker Compose deployment
-
-## Local Development
-
-```bash
-pip install -r requirements.txt
-pytest
-python api/main.py
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --output-dir evaluation/results/opencode_zen --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048 --pipeline-retries 1 --verify-tests --resume
 ```
 
-The app tolerates missing API keys for local smoke tests, but live web search,
-LLM synthesis, reranking, and tracing require the keys in `.env`. The default
-Groq model is `llama-3.3-70b-versatile`.
-
-Set `EVALUATION_BACKEND=ragas` to run RAGAS. The default `heuristic` evaluator
-keeps `/api/v1/evaluate` available in local development without external
-evaluator credentials.
-
-Set `ADMIN_API_KEY` to require `X-Admin-Key` on destructive endpoints such as
-document deletion, cache clearing, metric reset, and uploads. Leave it empty for
-local-only development.
+See [the evaluation protocol](docs/E2E_RAG_EVALUATION.md) for smoke, hybrid, pacing,
+checkpoint/resume, validity, and artifact details.

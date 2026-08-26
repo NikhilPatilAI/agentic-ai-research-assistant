@@ -1,0 +1,21 @@
+{
+  "minimum_chunks": 50000,
+  "unique_chunks": 50511,
+  "chroma_count": 50511,
+  "faiss_count": 50511,
+  "faiss_record_count": 50511,
+  "sample_chunk_id": "0a8f23922544fd83448a3c21d44127b84aa5d10c55f6c4c076afc068c4b74983",
+  "sample_metadata_matches": true,
+  "benchmark_files_exist": true,
+  "application_retrieval": {
+    "chroma": {
+      "returned": 5,
+      "real_corpus_metadata": true
+    },
+    "faiss": {
+      "returned": 5,
+      "real_corpus_metadata": true
+    }
+  },
+  "defensible": true
+}

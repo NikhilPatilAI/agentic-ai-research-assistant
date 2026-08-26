@@ -1,0 +1,12 @@
+.git
+.env
+.venv
+venv
+__pycache__
+.pytest_cache
+mlruns
+evaluation/results
+data/sessions.json
+data/metrics.json
+app_stdout.log
+app_stderr.log

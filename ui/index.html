@@ -824,8 +824,10 @@ function submitQuery() {
         if (data.type === "status") {
             const lower = data.message.toLowerCase();
             renderSteps(lower.includes("search") ? 1 : lower.includes("retriev") ? 2 : lower.includes("synth") ? 3 : 0);
+        } else if (data.type === "stage") {
+            renderSteps(data.stage === "retrieval" ? 2 : data.stage === "synthesis" ? 3 : 0);
         } else if (data.type === "token") {
-            answerBox.textContent += data.content;
+            answerBox.textContent += data.delta ?? data.content ?? "";
         } else if (data.type === "complete") {
             renderComplete(data);
             button.disabled = false;

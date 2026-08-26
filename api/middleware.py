@@ -3,12 +3,15 @@ Application middleware helpers.
 """
 
 import os
+import logging
 import time
 import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
+from core.logging import request_id_var
 
 
 _rate_buckets: dict[str, list[float]] = {}
@@ -35,8 +38,13 @@ def configure_middleware(app: FastAPI) -> None:
 
     @app.middleware("http")
     async def rate_limit_middleware(request: Request, call_next):
+        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+        request_id_var.set(request_id)
+        started = time.perf_counter()
         if not request.url.path.startswith("/api/"):
-            return await call_next(request)
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = request_id
+            return response
 
         limit = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
         now = time.time()
@@ -52,10 +60,14 @@ def configure_middleware(app: FastAPI) -> None:
         bucket.append(now)
         _rate_buckets[client] = bucket
         response = await call_next(request)
-        response.headers["X-Request-ID"] = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+        response.headers["X-Request-ID"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        logging.getLogger("api").info(
+            "request_complete",
+            extra={"stage": request.url.path, "latency_ms": round((time.perf_counter() - started) * 1000, 2)},
+        )
         return response
 
     @app.exception_handler(Exception)

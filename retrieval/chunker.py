@@ -4,14 +4,19 @@ Uses token-aware splitting to preserve context boundaries.
 """
 
 import tiktoken
+import re
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
 
 def count_tokens(text: str, model: str = "gpt-3.5-turbo") -> int:
     """Count tokens using tiktoken for accurate chunk sizing."""
-    enc = tiktoken.encoding_for_model(model)
-    return len(enc.encode(text))
+    try:
+        enc = tiktoken.encoding_for_model(model)
+        return len(enc.encode(text))
+    except Exception:
+        # Hermetic fallback for first boot/CI where tiktoken's BPE asset is not cached.
+        return max(1, len(re.findall(r"\w+|[^\w\s]", text)))
 
 
 def semantic_chunk_documents(

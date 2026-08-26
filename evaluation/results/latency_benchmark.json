@@ -1,0 +1,117 @@
+{
+  "measured_at": 1786478586.3460255,
+  "model": "llama-3.3-70b-versatile",
+  "vector_backend": "faiss",
+  "definitions": {
+    "end_to_end_completion_ms": "request start until the complete answer exists",
+    "time_to_first_token_ms": "request start until the first provider-generated synthesis delta"
+  },
+  "categories": {
+    "local_rag": {
+      "workflow": "local_rag",
+      "sample_count": 5,
+      "cold_start": {
+        "end_to_end_completion_ms": 3086.15,
+        "time_to_first_token_ms": 2988.45
+      },
+      "warm": {
+        "end_to_end_completion_ms": {
+          "min": 754.44,
+          "mean": 3085.43,
+          "median": 3465.06,
+          "p50": 3465.06,
+          "p90": 4073.94,
+          "p95": 4124.22,
+          "p99": 4164.44
+        },
+        "time_to_first_token_ms": {
+          "min": 690.6,
+          "mean": 2978.03,
+          "median": 3296.1,
+          "p50": 3296.1,
+          "p90": 3977.49,
+          "p95": 4018.92,
+          "p99": 4052.06
+        }
+      }
+    },
+    "web_rag": {
+      "workflow": "web_rag",
+      "sample_count": 5,
+      "cold_start": {
+        "end_to_end_completion_ms": 26883.32,
+        "time_to_first_token_ms": 26841.41
+      },
+      "warm": {
+        "end_to_end_completion_ms": {
+          "min": 26283.01,
+          "mean": 27370.35,
+          "median": 27326.64,
+          "p50": 27326.64,
+          "p90": 28354.18,
+          "p95": 28582.06,
+          "p99": 28764.37
+        },
+        "time_to_first_token_ms": {
+          "min": 26237.81,
+          "mean": 27086.45,
+          "median": 27222.65,
+          "p50": 27222.65,
+          "p90": 27931.75,
+          "p95": 28148.69,
+          "p99": 28322.24
+        }
+      }
+    },
+    "full_workflow": {
+      "workflow": "full_workflow",
+      "sample_count": 5,
+      "cold_start": {
+        "end_to_end_completion_ms": 26559.38,
+        "time_to_first_token_ms": 25527.57
+      },
+      "warm": {
+        "end_to_end_completion_ms": {
+          "min": 26614.65,
+          "mean": 27119.45,
+          "median": 27056.69,
+          "p50": 27056.69,
+          "p90": 27664.08,
+          "p95": 27702.0,
+          "p99": 27732.34
+        },
+        "time_to_first_token_ms": {
+          "min": 25476.04,
+          "mean": 25967.2,
+          "median": 25840.13,
+          "p50": 25840.13,
+          "p90": 26568.72,
+          "p95": 26677.36,
+          "p99": 26764.27
+        }
+      }
+    },
+    "cache_hit": {
+      "workflow": "redis_semantic_cache_http_hit",
+      "sample_count": 20,
+      "warm": {
+        "end_to_end_completion_ms": {
+          "min": 98.74,
+          "mean": 112.08,
+          "median": 112.02,
+          "p50": 112.02,
+          "p90": 120.0,
+          "p95": 121.66,
+          "p99": 135.61
+        },
+        "time_to_first_token_ms": null
+      },
+      "note": "HTTP request completion for a Redis semantic-cache hit; no tokens are streamed for cached answers."
+    }
+  },
+  "sub_3_second_full_completion_achieved": false,
+  "limitations": [
+    "Warm distributions use a small sample; no statistical significance is claimed."
+  ],
+  "mlflow_run_id": "c27ace7812cd469c9c10634e3f3faa51"
+}

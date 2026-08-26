@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: research-assistant
+  namespace: research-assistant
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: research-assistant
+  template:
+    metadata:
+      labels:
+        app: research-assistant
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: app
+          image: ghcr.io/replace-me/agentic-ai-research-assistant:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: research-assistant-config
+          env:
+            - name: GROQ_API_KEY
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: GROQ_API_KEY}}
+            - name: TAVILY_API_KEY
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: TAVILY_API_KEY}}
+            - name: COHERE_API_KEY
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: COHERE_API_KEY}}
+            - name: REDIS_URL
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: REDIS_URL}}
+            - name: LANGCHAIN_API_KEY
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: LANGSMITH_API_KEY, optional: true}}
+            - name: MLFLOW_TRACKING_URI
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: MLFLOW_TRACKING_URI, optional: true}}
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 4Gi}
+          lifecycle:
+            preStop:
+              exec: {command: ["/bin/sh", "-c", "sleep 10"]}
+          volumeMounts:
+            - name: faiss-index
+              mountPath: /app/faiss_db
+              readOnly: true
+      volumes:
+        - name: faiss-index
+          persistentVolumeClaim:
+            claimName: research-faiss-index

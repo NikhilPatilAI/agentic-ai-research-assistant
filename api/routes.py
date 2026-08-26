@@ -25,7 +25,8 @@ from api.schemas import (
     SessionSummary,
 )
 from cache.redis_cache import cache
-from core.graph import run_pipeline
+from core.graph import run_pipeline, stream_pipeline
+from core.model_provider import get_model_provider
 from core.guardrails import apply_input_guardrails
 from core.metrics import record_query, reset as reset_metrics, summary as metrics_summary
 from core.security import input_risk, redact_pii
@@ -42,6 +43,7 @@ from core.source_utils import (
 )
 from evaluation.ragas_eval import run_ragas_evaluation
 from retrieval.vectorstore import collection_stats, delete_document, ingest_documents, list_documents
+from cache.redis_cache import cache_fingerprint
 
 router = APIRouter()
 UPLOAD_DIR = Path("data/sample_documents")
@@ -143,14 +145,13 @@ def _research_response(request: QueryRequest, result: dict) -> ResearchResponse:
 
 
 def _cache_key(request: QueryRequest) -> str:
-    return json.dumps(
-        {
-            "query": request.query,
-            "style": request.answer_style,
-            "web": request.include_web_search,
-            "vector": request.include_vector_search,
-        },
-        sort_keys=True,
+    return cache_fingerprint(
+        request.query,
+        model=get_model_provider("synthesis").model,
+        knowledge_base_version=os.getenv("KNOWLEDGE_BASE_VERSION", "local-v1"),
+        answer_style=request.answer_style,
+        web_enabled=request.include_web_search,
+        vector_enabled=request.include_vector_search,
     )
 
 
@@ -199,9 +200,6 @@ async def query_endpoint(request: QueryRequest):
     Main research query endpoint.
     Checks Redis cache first, then runs full agentic pipeline.
     """
-    guardrail_result = await apply_input_guardrails(request.query)
-    if not guardrail_result["safe"]:
-        raise HTTPException(status_code=400, detail=guardrail_result["blocked_reason"])
     risk = input_risk(request.query)
     if risk["blocked"]:
         raise HTTPException(status_code=400, detail="Prompt-injection pattern detected.")
@@ -213,6 +211,10 @@ async def query_endpoint(request: QueryRequest):
         add_turn(session_id, request.query, cached)
         record_query(cached)
         return ResearchResponse(**cached)
+
+    guardrail_result = await apply_input_guardrails(request.query)
+    if not guardrail_result["safe"]:
+        raise HTTPException(status_code=400, detail=guardrail_result["blocked_reason"])
 
     try:
         result = await asyncio.wait_for(
@@ -269,10 +271,6 @@ async def websocket_query(websocket: WebSocket):
                 await websocket.send_json({"type": "error", "message": exc.errors()[0].get("msg", "Invalid request.")})
                 continue
 
-            guardrail_result = await apply_input_guardrails(request.query)
-            if not guardrail_result["safe"]:
-                await websocket.send_json({"type": "error", "message": guardrail_result["blocked_reason"]})
-                continue
             risk = input_risk(request.query)
             if risk["blocked"]:
                 await websocket.send_json({"type": "error", "message": "Prompt-injection pattern detected."})
@@ -288,60 +286,92 @@ async def websocket_query(websocket: WebSocket):
                 add_turn(session_id, request.query, dumped)
                 record_query(dumped)
 
-                await websocket.send_json({"type": "status", "message": "Loaded cached answer..."})
-                for word in cached_response.answer.split():
-                    await websocket.send_json({"type": "token", "content": word + " "})
-                    await asyncio.sleep(0.005)
+                await websocket.send_json({"type": "stage", "stage": "cache", "status": "hit"})
                 await websocket.send_json({"type": "complete", **dumped})
                 continue
 
-            for message in (
-                "Planning research...",
-                "Searching web sources...",
-                "Retrieving local knowledge...",
-                "Checking grounding...",
-            ):
-                await websocket.send_json({"type": "status", "message": message})
-                await asyncio.sleep(0.08)
+
+            guardrail_result = await apply_input_guardrails(request.query)
+            if not guardrail_result["safe"]:
+                await websocket.send_json({"type": "error", "code": "guardrail_block", "message": guardrail_result["blocked_reason"]})
+                continue
 
             try:
-                result = await asyncio.wait_for(
-                    run_pipeline(
-                        request.query,
-                        answer_style=request.answer_style,
-                        include_web_search=request.include_web_search,
-                        include_vector_search=request.include_vector_search,
-                    ),
-                    timeout=PIPELINE_TIMEOUT_SECONDS,
+                stream = stream_pipeline(
+                    request.query,
+                    answer_style=request.answer_style,
+                    include_web_search=request.include_web_search,
+                    include_vector_search=request.include_vector_search,
                 )
+                deadline = asyncio.get_running_loop().time() + PIPELINE_TIMEOUT_SECONDS
+                while True:
+                    remaining = deadline - asyncio.get_running_loop().time()
+                    try:
+                        event = await asyncio.wait_for(stream.__anext__(), timeout=max(remaining, 0.001))
+                    except StopAsyncIteration:
+                        break
+                    if event["type"] != "complete":
+                        await websocket.send_json(event)
+                        continue
+
+                    result = event["state"]
+                    session_id = ensure_session(request.session_id, request.query)
+                    request.session_id = session_id
+                    response = _research_response(request, result)
+                    if risk["flags"]:
+                        response.warnings.append("Potential prompt-injection language detected and isolated.")
+                    response.answer = redact_pii(response.answer)
+                    dumped = response.model_dump()
+                    dumped["timings"] = event.get("timings", {})
+                    cache.set(_cache_key(request), response.model_dump())
+                    add_turn(session_id, request.query, response.model_dump())
+                    record_query(response.model_dump())
+                    await websocket.send_json({"type": "complete", **dumped})
+            except asyncio.CancelledError:
+                raise
+            except WebSocketDisconnect:
+                raise
+            except TimeoutError:
+                await websocket.send_json({"type": "error", "code": "pipeline_timeout", "message": "Research pipeline timed out."})
             except Exception as exc:
-                await websocket.send_json({"type": "error", "message": str(exc)})
-                continue
-            response = _research_response(request, result)
-            session_id = ensure_session(request.session_id, request.query)
-            response.session_id = session_id
-            if risk["flags"]:
-                response.warnings.append("Potential prompt-injection language detected and isolated.")
-            response.answer = redact_pii(response.answer)
-            dumped = response.model_dump()
-            cache.set(_cache_key(request), dumped)
-            add_turn(session_id, request.query, dumped)
-            record_query(dumped)
-
-            await websocket.send_json({"type": "status", "message": "Synthesizing answer..."})
-            for word in response.answer.split():
-                await websocket.send_json({"type": "token", "content": word + " "})
-                await asyncio.sleep(0.01)
-
-            await websocket.send_json({"type": "complete", **dumped})
+                await websocket.send_json({"type": "error", "code": "pipeline_error", "message": f"{type(exc).__name__}: {exc}"})
 
     except WebSocketDisconnect:
         pass
 
 
+def dependency_health() -> list[dict]:
+    """Dependency status with explicit traffic-impact classification."""
+    items = []
+    model_configured = bool(os.getenv("GROQ_API_KEY")) and not os.getenv("GROQ_API_KEY", "").startswith("your_")
+    items.append({"name": "model_provider", "status": "configured" if model_configured else "missing", "criticality": "critical"})
+    try:
+        stats = collection_stats()
+        items.append({"name": "vector_store", "status": stats["status"], "criticality": "critical", "detail": stats.get("backend")})
+    except Exception as exc:
+        items.append({"name": "vector_store", "status": "unreachable", "criticality": "critical", "detail": str(exc)})
+    try:
+        cache.client.ping()
+        redis_status = "reachable"
+    except Exception:
+        redis_status = "unreachable"
+    items.extend(
+        [
+            {"name": "redis", "status": redis_status, "criticality": "degradable"},
+            {"name": "tavily", "status": "configured" if os.getenv("TAVILY_API_KEY") else "missing", "criticality": "degradable"},
+            {"name": "cohere", "status": "configured" if os.getenv("COHERE_API_KEY") else "missing", "criticality": "optional"},
+            {"name": "mlflow", "status": "enabled" if os.getenv("MLFLOW_ENABLED", "false").lower() == "true" else "disabled", "criticality": "optional"},
+            {"name": "langsmith", "status": "configured" if os.getenv("LANGCHAIN_API_KEY") else "missing", "criticality": "optional"},
+        ]
+    )
+    return items
+
+
 @router.post("/ingest", response_model=IngestResponse)
 async def ingest_documents_endpoint(request: IngestRequest, _: None = Depends(require_admin)):
     """Ingest documents into ChromaDB vector store."""
+    if os.getenv("READ_ONLY_KNOWLEDGE_BASE", "false").lower() == "true":
+        raise HTTPException(status_code=403, detail="Knowledge base is read-only in this deployment.")
     try:
         count = ingest_documents(_safe_ingest_paths(request.file_paths))
         return IngestResponse(chunks_ingested=count, status="success")
@@ -354,6 +384,8 @@ async def ingest_documents_endpoint(request: IngestRequest, _: None = Depends(re
 @router.post("/upload", response_model=IngestResponse)
 async def upload_documents(files: list[UploadFile] = File(...), _: None = Depends(require_admin)):
     """Upload and ingest documents into the local ChromaDB knowledge base."""
+    if os.getenv("READ_ONLY_KNOWLEDGE_BASE", "false").lower() == "true":
+        raise HTTPException(status_code=403, detail="Knowledge base is read-only in this deployment.")
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     saved_paths = []
 
@@ -394,6 +426,8 @@ async def retrieval_stats_endpoint():
 
 @router.delete("/documents/{filename}")
 async def delete_document_endpoint(filename: str, _: None = Depends(require_admin)):
+    if os.getenv("READ_ONLY_KNOWLEDGE_BASE", "false").lower() == "true":
+        raise HTTPException(status_code=403, detail="Knowledge base is read-only in this deployment.")
     if not delete_document(filename):
         raise HTTPException(status_code=404, detail="Document not found")
     return {"status": "deleted", "name": filename}

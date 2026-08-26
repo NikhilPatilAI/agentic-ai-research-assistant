@@ -4,13 +4,16 @@ Research Agent: Uses Tavily to search the web and return structured results.
 
 import json
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
 
+from core.model_provider import get_model_provider, has_model_credentials
 from core.source_utils import source_quality
 from core.state import AgentState
+from evaluation.call_counter import external_calls
 
 
 def _fallback_result(query: str, error: Exception) -> dict:
@@ -70,7 +73,7 @@ def _normalize_tavily_results(raw_results) -> list[dict]:
 def run_research_agent(state: AgentState) -> AgentState:
     """Search the web for information relevant to the query."""
     tavily_key = os.getenv("TAVILY_API_KEY")
-    groq_key = os.getenv("GROQ_API_KEY")
+    model_configured = has_model_credentials()
 
     if not state.get("include_web_search", True):
         state["web_results"] = []
@@ -90,12 +93,9 @@ def run_research_agent(state: AgentState) -> AgentState:
         return state
 
     search_queries = [state["query"]]
-    if groq_key:
-        llm = ChatGroq(
-            model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-            temperature=0,
-            api_key=groq_key,
-        )
+    planning_started = time.perf_counter()
+    if model_configured:
+        llm = get_model_provider("research")
 
         query_gen_prompt = f"""Generate 2 optimal web search queries for this question.
 Return ONLY a JSON array of strings. No explanation.
@@ -104,12 +104,16 @@ Subquestions: {state.get('subquestions', [])}
 Question: {state['query']}"""
 
         try:
+            external_calls.increment("llm", model=llm.model)
             response = llm.invoke([HumanMessage(content=query_gen_prompt)])
             parsed = json.loads(response.content)
             if isinstance(parsed, list) and parsed:
                 search_queries = [str(item) for item in parsed[:2]]
         except Exception:
             search_queries = [state["query"]]
+    state.setdefault("timings", {})["query_planning_ms"] = round(
+        (time.perf_counter() - planning_started) * 1000, 2
+    )
 
     search_tool = TavilySearchResults(
         max_results=int(os.getenv("MAX_SEARCH_RESULTS", 5)),
@@ -119,13 +123,20 @@ Question: {state['query']}"""
         include_images=False,
     )
 
-    all_results = []
-    for query in search_queries[:2]:
+    def search(query):
         try:
-            results = search_tool.invoke(query)
-            all_results.extend(_normalize_tavily_results(results))
+            external_calls.increment("tavily")
+            return _normalize_tavily_results(search_tool.invoke(query))
         except Exception as exc:
-            all_results.append(_fallback_result(query, exc))
+            return [_fallback_result(query, exc)]
+
+    web_started = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=min(2, len(search_queries))) as executor:
+        batches = list(executor.map(search, search_queries[:2]))
+    all_results = [item for batch in batches for item in batch]
+    state.setdefault("timings", {})["web_search_ms"] = round(
+        (time.perf_counter() - web_started) * 1000, 2
+    )
 
     seen_urls = set()
     unique_results = []

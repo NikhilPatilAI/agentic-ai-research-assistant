@@ -4,6 +4,8 @@ Local HuggingFace embedding function for ChromaDB.
 
 import os
 
+from evaluation.call_counter import external_calls
+
 
 class SentenceTransformerEmbeddingFunction:
     """Chroma-compatible embedding function backed by sentence-transformers."""
@@ -20,9 +22,22 @@ class SentenceTransformerEmbeddingFunction:
         return self.model
 
     def __call__(self, input: list[str]) -> list[list[float]]:
+        external_calls.increment("embedding")
         embeddings = self._model().encode(input, normalize_embeddings=True)
         return embeddings.tolist()
 
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self([text])[0]
+
+
+_embedding_function = None
+
 
 def get_embedding_function():
-    return SentenceTransformerEmbeddingFunction()
+    global _embedding_function
+    if _embedding_function is None:
+        _embedding_function = SentenceTransformerEmbeddingFunction()
+    return _embedding_function

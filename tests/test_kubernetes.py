@@ -1,0 +1,40 @@
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path("deploy/kubernetes")
+
+
+def _document(name: str):
+    return yaml.safe_load((ROOT / name).read_text(encoding="utf-8"))
+
+
+def test_production_deployment_has_scaling_probes_resources_and_secrets():
+    deployment = _document("deployment.yaml")
+    spec = deployment["spec"]
+    container = spec["template"]["spec"]["containers"][0]
+
+    assert spec["replicas"] >= 2
+    assert spec["strategy"]["type"] == "RollingUpdate"
+    assert {"startupProbe", "readinessProbe", "livenessProbe", "resources"} <= set(container)
+    assert container["resources"]["requests"] and container["resources"]["limits"]
+    secret_names = {
+        entry["name"]
+        for entry in container["env"]
+        if "valueFrom" in entry and "secretKeyRef" in entry["valueFrom"]
+    }
+    assert {"GROQ_API_KEY", "TAVILY_API_KEY", "COHERE_API_KEY", "REDIS_URL"} <= secret_names
+
+
+def test_hpa_pdb_service_and_websocket_ingress_are_valid_yaml():
+    hpa = _document("hpa.yaml")
+    pdb = _document("pdb.yaml")
+    service = _document("service.yaml")
+    ingress = _document("ingress.yaml")
+
+    assert hpa["spec"]["minReplicas"] >= 2
+    assert pdb["spec"]["minAvailable"] >= 1
+    assert service["spec"]["ports"][0]["targetPort"] == 8000
+    annotations = ingress["metadata"]["annotations"]
+    assert int(annotations["nginx.ingress.kubernetes.io/proxy-read-timeout"]) >= 300

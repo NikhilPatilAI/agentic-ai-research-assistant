@@ -1,0 +1,167 @@
+{
+  "evaluation_method": "ragas",
+  "case_count": 3,
+  "completed_case_count": 2,
+  "failed_case_count": 1,
+  "nan_score_count": 0,
+  "nan_score_percentage": 0.0,
+  "ragas_metrics": {
+    "faithfulness": {
+      "mean": 0.9761904761904762,
+      "median": 0.9761904761904762,
+      "stddev": 0.023809523809523836,
+      "min": 0.9523809523809523,
+      "max": 1.0,
+      "p50": 0.9761904761904762,
+      "p95": 0.9976190476190476,
+      "bootstrap_mean_95_ci": null
+    },
+    "answer_relevancy": {
+      "mean": 0.5659532100963215,
+      "median": 0.5659532100963215,
+      "stddev": 0.12603075263880661,
+      "min": 0.43992245745751485,
+      "max": 0.6919839627351281,
+      "p50": 0.5659532100963215,
+      "p95": 0.6793808874712474,
+      "bootstrap_mean_95_ci": null
+    },
+    "context_precision": {
+      "mean": 0.9999999999333333,
+      "median": 0.9999999999333333,
+      "stddev": 3.33333360913457e-11,
+      "min": 0.9999999999,
+      "max": 0.9999999999666667,
+      "p50": 0.9999999999333333,
+      "p95": 0.9999999999633333,
+      "bootstrap_mean_95_ci": null
+    },
+    "context_recall": {
+      "mean": 1.0,
+      "median": 1.0,
+      "stddev": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "bootstrap_mean_95_ci": null
+    }
+  },
+  "category_metrics": {
+    "factual_retrieval": {
+      "faithfulness": {
+        "mean": 0.9761904761904762,
+        "median": 0.9761904761904762,
+        "stddev": 0.023809523809523836,
+        "min": 0.9523809523809523,
+        "max": 1.0,
+        "p50": 0.9761904761904762,
+        "p95": 0.9976190476190476
+      },
+      "answer_relevancy": {
+        "mean": 0.5659532100963215,
+        "median": 0.5659532100963215,
+        "stddev": 0.12603075263880661,
+        "min": 0.43992245745751485,
+        "max": 0.6919839627351281,
+        "p50": 0.5659532100963215,
+        "p95": 0.6793808874712474
+      },
+      "context_precision": {
+        "mean": 0.9999999999333333,
+        "median": 0.9999999999333333,
+        "stddev": 3.33333360913457e-11,
+        "min": 0.9999999999,
+        "max": 0.9999999999666667,
+        "p50": 0.9999999999333333,
+        "p95": 0.9999999999633333
+      },
+      "context_recall": {
+        "mean": 1.0,
+        "median": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "p50": 1.0,
+        "p95": 1.0
+      }
+    }
+  },
+  "operational_metrics": {
+    "pipeline_success_rate": 0.6666666666666666,
+    "empty_answer_rate": 0.0,
+    "empty_context_rate": 0.0,
+    "citation_presence_rate": 1.0,
+    "citation_context_coverage": 1.0,
+    "grounding_pass_rate": 1.0,
+    "provider_or_rate_limit_error_rate": 0.0,
+    "agent_stage_failure_counts": {},
+    "latency_ms": {
+      "mean": 56909.670000000006,
+      "median": 55100.89,
+      "stddev": 3355.2339965294013,
+      "min": 54015.03,
+      "max": 61613.09,
+      "p50": 55100.89,
+      "p95": 60961.869999999995
+    }
+  },
+  "methodologically_valid": false,
+  "valid_for_resume_claim": false,
+  "invalid_reasons": [
+    "1 case(s) failed or were invalid",
+    "case wiki-003: ragas:TimeoutError: ",
+    "only 2 defensible cases completed; 20 required"
+  ],
+  "limitations": [
+    "Gold references are concise human-curated excerpts from fixed Wikipedia 20220301.en source rows.",
+    "The dataset covers local factual retrieval and long-context articles, not every requested failure or freshness category.",
+    "Generation and judging use the same model when no independent evaluator credential is configured."
+  ],
+  "configuration": {
+    "started_at": "2026-08-24T06:21:38.017003+00:00",
+    "command": "\"C:\\Users\\sharm\\Downloads\\Agentic AI Research Assistant\\.venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --output-dir evaluation/results/opencode_zen --pipeline-retries 1 --ragas-max-retries 1 --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048 --verify-tests --resume",
+    "git_commit": "41776892afc783be2cca3e12bde9b8a8c588251a",
+    "git_dirty": true,
+    "mode": "local",
+    "dataset_path": "evaluation\\e2e_rag_dataset.json",
+    "dataset_size": 20,
+    "dataset_sha256": "5052b1f146ad77f87af211e609ed3f8d7b2b6cf381847629612ec15e60cdf084",
+    "category_distribution": {
+      "factual_retrieval": 16,
+      "long_context": 4
+    },
+    "generation_model": "opencode/nemotron-3.5-lightning-free",
+    "evaluator_model": "opencode/nemotron-3.5-lightning-free",
+    "model_provider": "opencode",
+    "same_generation_and_evaluator_model": true,
+    "embedding_model": "all-MiniLM-L6-v2",
+    "vector_backend": "faiss",
+    "vector_path": "benchmarks/indexes/faiss_50511",
+    "web_search_enabled": false,
+    "rerank_policy": "auto",
+    "cohere_configured": true,
+    "repetition_count": 1,
+    "pipeline_retries": 1,
+    "ragas_max_retries": 1,
+    "retry_max_wait_seconds": 15.0,
+    "evaluator_min_interval_seconds": 2.0,
+    "evaluator_timeout_seconds": 600.0,
+    "evaluator_max_tokens": 4096,
+    "generation_max_tokens": 2048,
+    "generation_timeout_seconds": 90.0,
+    "seed": 42,
+    "ragas_version": "0.1.21",
+    "resume_rules": "reuse only successful, numeric, non-NaN RAGAS rows with an identical configuration fingerprint"
+  },
+  "artifacts": {
+    "checkpoint": "evaluation\\results\\opencode_zen\\e2e_rag_checkpoint_local.jsonl",
+    "cases": "evaluation\\results\\opencode_zen\\e2e_rag_local_20260824T062138Z_cases.jsonl",
+    "summary_json": "evaluation\\results\\opencode_zen\\e2e_rag_local_20260824T062138Z_summary.json",
+    "summary_csv": "evaluation\\results\\opencode_zen\\e2e_rag_local_20260824T062138Z_summary.csv",
+    "report": "evaluation\\results\\opencode_zen\\e2e_rag_local_20260824T062138Z_report.md",
+    "latest": "evaluation\\results\\opencode_zen\\e2e_rag_latest.json"
+  },
+  "mlflow_run_id": null,
+  "mlflow_error": null
+}

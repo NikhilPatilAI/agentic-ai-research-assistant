@@ -1,0 +1,157 @@
+{
+  "valid_for_resume_claim": false,
+  "validity_note": "Groq daily token-rate limits caused synthesis fallbacks during this run. Call-attempt reductions are observed but not safe as a resume metric.",
+  "false_negative_misses": 1,
+  "mean_latency_improvement_pct": 0.28,
+  "methodology": "same ordered live query workload; cache disabled then enabled",
+  "baseline": {
+    "calls": {
+      "llm_calls": 30,
+      "tavily_calls": 14,
+      "cohere_calls": 0,
+      "embedding_calls": 0,
+      "total_provider_calls": 44
+    },
+    "rows": [
+      {
+        "query": "What is retrieval augmented generation?",
+        "cache_hit": false,
+        "latency_ms": 8319.86,
+        "expected_reuse": false
+      },
+      {
+        "query": "What is retrieval augmented generation?",
+        "cache_hit": false,
+        "latency_ms": 7851.04,
+        "expected_reuse": true
+      },
+      {
+        "query": "Explain retrieval augmented generation.",
+        "cache_hit": false,
+        "latency_ms": 9681.05,
+        "expected_reuse": true
+      },
+      {
+        "query": "How does retrieval-augmented generation work?",
+        "cache_hit": false,
+        "latency_ms": 6497.03,
+        "expected_reuse": true
+      },
+      {
+        "query": "What was Microsoft revenue in 2025?",
+        "cache_hit": false,
+        "latency_ms": 7140.16,
+        "expected_reuse": false
+      },
+      {
+        "query": "What was Microsoft revenue in 2026?",
+        "cache_hit": false,
+        "latency_ms": 43264.32,
+        "expected_reuse": false
+      },
+      {
+        "query": "What was Google revenue in 2025?",
+        "cache_hit": false,
+        "latency_ms": 5096.76,
+        "expected_reuse": false
+      },
+      {
+        "query": "Compare FAISS and Chroma vector search.",
+        "cache_hit": false,
+        "latency_ms": 5510.47,
+        "expected_reuse": false
+      },
+      {
+        "query": "How are Kubernetes readiness probes used?",
+        "cache_hit": false,
+        "latency_ms": 6628.86,
+        "expected_reuse": false
+      },
+      {
+        "query": "How are Kubernetes readiness probes used?",
+        "cache_hit": false,
+        "latency_ms": 6260.65,
+        "expected_reuse": true
+      }
+    ]
+  },
+  "cached": {
+    "calls": {
+      "llm_calls": 21,
+      "tavily_calls": 8,
+      "cohere_calls": 0,
+      "embedding_calls": 17,
+      "total_provider_calls": 29
+    },
+    "rows": [
+      {
+        "query": "What is retrieval augmented generation?",
+        "cache_hit": false,
+        "latency_ms": 21442.12,
+        "expected_reuse": false
+      },
+      {
+        "query": "What is retrieval augmented generation?",
+        "cache_hit": true,
+        "latency_ms": 10.52,
+        "expected_reuse": true
+      },
+      {
+        "query": "Explain retrieval augmented generation.",
+        "cache_hit": false,
+        "latency_ms": 5484.13,
+        "expected_reuse": true
+      },
+      {
+        "query": "How does retrieval-augmented generation work?",
+        "cache_hit": true,
+        "latency_ms": 16.32,
+        "expected_reuse": true
+      },
+      {
+        "query": "What was Microsoft revenue in 2025?",
+        "cache_hit": false,
+        "latency_ms": 69816.78,
+        "expected_reuse": false
+      },
+      {
+        "query": "What was Microsoft revenue in 2026?",
+        "cache_hit": false,
+        "latency_ms": 5003.01,
+        "expected_reuse": false
+      },
+      {
+        "query": "What was Google revenue in 2025?",
+        "cache_hit": false,
+        "latency_ms": 1226.27,
+        "expected_reuse": false
+      },
+      {
+        "query": "Compare FAISS and Chroma vector search.",
+        "cache_hit": false,
+        "latency_ms": 1442.33,
+        "expected_reuse": false
+      },
+      {
+        "query": "How are Kubernetes readiness probes used?",
+        "cache_hit": false,
+        "latency_ms": 1501.68,
+        "expected_reuse": false
+      },
+      {
+        "query": "How are Kubernetes readiness probes used?",
+        "cache_hit": true,
+        "latency_ms": 11.27,
+        "expected_reuse": true
+      }
+    ]
+  },
+  "external_call_reduction_pct": 34.09,
+  "llm_call_reduction_pct": 30.0,
+  "tavily_call_reduction_pct": 42.86,
+  "cohere_call_reduction_pct": 0.0,
+  "cache_hit_rate": 0.3,
+  "true_positive_hits": 3,
+  "false_positive_hits": 0,
+  "mlflow_run_id": "175d5d667c154ca5b360971bb72d29b3"
+}

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "wiki-001",
+    "category": "factual_retrieval",
+    "question": "Straight Outta Oz",
+    "ground_truth": "Straight Outta Oz is the second solo studio album and original musical written and produced by American singer-songwriter and YouTube celebrity Todrick Hall with music produced by Jeeve Ducornet and wiidope, released on 23 June 2016. Featured artists include Nicole Scherzinger, Jordin Sparks, Perez Hilton, Joseph Gordon-Levitt, Amber Riley, Raven Symone and Tamar Braxton. It is based on the Wizard of Oz whilst being a semi-autobiographical account of his rise to fame in Los Angeles (Oz).",
+    "source": "https://en.wikipedia.org/wiki/Straight%20Outta%20Oz",
+    "source_chunk_id": "101baa401d87046ddc1b5a2fdaf5730a99595826082f421b0fb68bdc0c46272e",
+    "source_row_index": 6096,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-002",
+    "category": "factual_retrieval",
+    "question": "Kenneth Ropke",
+    "ground_truth": "Kenneth Ropke (born 17 August 1965) is a Danish former cyclist. He competed in the 1 km time trial event at the 1988 Summer Olympics.",
+    "source": "https://en.wikipedia.org/wiki/Kenneth%20R%C3%B8pke",
+    "source_chunk_id": "3ba44c1fd85597aeaa524de7f8c827172e2e5685e8270160ae5c95d469bd3af5",
+    "source_row_index": 4297,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-003",
+    "category": "long_context",
+    "question": "Wilhelm Fenner",
+    "ground_truth": "Wilhelm Fenner was a German cryptanalyst before and during World War II in the OKW/Chi, the Cipher Department of the High Command of the Wehrmacht. He worked within the main cryptanalysis group and was entrusted with deciphering enemy message traffic.",
+    "source": "https://en.wikipedia.org/wiki/Wilhelm%20Fenner",
+    "source_chunk_id": "13f749ee735830f0cf98b5ac451461925a9af2b3bbaa41343a63f692790faa6b",
+    "source_row_index": 3648,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-004",
+    "category": "factual_retrieval",
+    "question": "Swedish Union for Performing Arts and Film",
+    "ground_truth": "The Swedish Union for Performing Arts and Film is a Swedish trade union and professional association for professional authors, artists, technicians, administrators and students in theater and film. The union was formed in 1894 and was originally called the Swedish Theatre Union.",
+    "source": "https://en.wikipedia.org/wiki/Swedish%20Union%20for%20Performing%20Arts%20and%20Film",
+    "source_chunk_id": "ba025ff7385a16930562792845eaef38f75b17a56cd5088d4399e84e31005043",
+    "source_row_index": 2044,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-005",
+    "category": "factual_retrieval",
+    "question": "Mont-Saint-Aubert",
+    "ground_truth": "Mont-Saint-Aubert is a village of Wallonia and a district of the municipality of Tournai, located in the province of Hainaut, Belgium. The village lies at the north side of Tournai.",
+    "source": "https://en.wikipedia.org/wiki/Mont-Saint-Aubert",
+    "source_chunk_id": "39eb6974dd1aa8f8a7816f252a289c729df8ef7ed431ff5552dce7d0fcddf157",
+    "source_row_index": 3626,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-006",
+    "category": "factual_retrieval",
+    "question": "Mark Bradshaw (composer)",
+    "ground_truth": "Mark Bradshaw, born in 1983 in Sydney, is an Australian composer known for film and television work. He is best known for work in several Jane Campion movies and television series, including Bright Star and Top of the Lake.",
+    "source": "https://en.wikipedia.org/wiki/Mark%20Bradshaw%20%28composer%29",
+    "source_chunk_id": "9af36ff3804e4da19ce6afb2d3b06dc98a0b2eaec2411592baaabd66934d0456",
+    "source_row_index": 4965,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-007",
+    "category": "factual_retrieval",
+    "question": "Nandrolone cyclotate",
+    "ground_truth": "Nandrolone cyclotate is a synthetic injected anabolic-androgenic steroid of the nandrolone group which was never marketed. It is the C17-beta ciclotate ester of nandrolone and has potent, prolonged activity when administered by intramuscular injection.",
+    "source": "https://en.wikipedia.org/wiki/Nandrolone%20cyclotate",
+    "source_chunk_id": "a324fc9d93c0c64d1a739171efad56033a21050dbc4f8540b43ca12cc9ffabeb",
+    "source_row_index": 8323,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-008",
+    "category": "factual_retrieval",
+    "question": "Dibromoanthanthrone",
+    "ground_truth": "Dibromoanthanthrone is a scarlet or orange-red synthetic organic colourant. It is an anthraquinone derivative first synthesized in 1913 as the vat dye C.I. Vat Orange 3.",
+    "source": "https://en.wikipedia.org/wiki/Dibromoanthanthrone",
+    "source_chunk_id": "e2da7bb3d567f7a943fe33c5170c7b0e0bec68b1fd85ade0e2beaee695501867",
+    "source_row_index": 8632,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-009",
+    "category": "factual_retrieval",
+    "question": "Escombreras",
+    "ground_truth": "Escombreras is an islet at the mouth of Cartagena's port in Spain's Region of Murcia. The steep islet covers four hectares.",
+    "source": "https://en.wikipedia.org/wiki/Escombreras",
+    "source_chunk_id": "ab30f171a7120fd13e25c7d7e7817a2e44a4a4c3da91ea01ff92d12a15aba6c3",
+    "source_row_index": 2409,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-010",
+    "category": "factual_retrieval",
+    "question": "The Cardboard Crown",
+    "ground_truth": "The Cardboard Crown is a 1952 novel by Australian writer Martin Boyd. It is the first in the author's Langton Tetralogy, followed by A Difficult Young Man, Outbreak of Love and When Blackbirds Sing.",
+    "source": "https://en.wikipedia.org/wiki/The%20Cardboard%20Crown",
+    "source_chunk_id": "4255e99821ed9d4bebdfcf7e8b35e8bc34bf414652f2abba0fd172eed47f0fce",
+    "source_row_index": 6975,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-011",
+    "category": "long_context",
+    "question": "Superstar K 2016",
+    "ground_truth": "Superstar K 2016 is the eighth season of the South Korean television talent show series Superstar K. It premiered on 22 September 2016 on Mnet, and eliminations were determined using text message and online votes.",
+    "source": "https://en.wikipedia.org/wiki/Superstar%20K%202016",
+    "source_chunk_id": "52661b0bb3fc057cba93913fed4b093543a026d3792847ed5ab8a96ab9bcebb2",
+    "source_row_index": 906,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-012",
+    "category": "factual_retrieval",
+    "question": "Villa Said",
+    "ground_truth": "Villa Said is a cul-de-sac in the 16th arrondissement of Paris, France. It runs for 200 metres from 68 Rue Pergolese and is 7.5 metres wide.",
+    "source": "https://en.wikipedia.org/wiki/Villa%20Sa%C3%AFd",
+    "source_chunk_id": "85e253aaa15824cc05fe46ee4b9eb9879a057d767bb4be6b779cb1e1ed41039f",
+    "source_row_index": 588,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-013",
+    "category": "long_context",
+    "question": "List of George Washington University Law School alumni",
+    "ground_truth": "This is a list of notable alumni of The George Washington University Law School in Washington, D.C. It includes Ernest L. Wilkinson, a former president of Brigham Young University, and Mark Britton, founder and CEO of Avvo.",
+    "source": "https://en.wikipedia.org/wiki/List%20of%20George%20Washington%20University%20Law%20School%20alumni",
+    "source_chunk_id": "18a37376300cdb963484f9f57c5da9682de0266816ed4e264e3e61fbd7abeca1",
+    "source_row_index": 1387,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-014",
+    "category": "factual_retrieval",
+    "question": "Zwei Choralphantasien, Op. 40",
+    "ground_truth": "Zwei Choralphantasien, Op. 40, are two chorale fantasias for organ by Max Reger. He composed the fantasias in 1899 and they were published in Munich in May 1900.",
+    "source": "https://en.wikipedia.org/wiki/Zwei%20Choralphantasien%2C%20Op.%2040",
+    "source_chunk_id": "dbc26da1eb55172a8745aaec0b89e8b8c44429aee45cc107a4cc65eac4df2c63",
+    "source_row_index": 7070,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-015",
+    "category": "factual_retrieval",
+    "question": "Furostilbestrol",
+    "ground_truth": "Furostilbestrol is a synthetic nonsteroidal estrogen of the stilbestrol group related to diethylstilbestrol that was never marketed. It is an ester of diethylstilbestrol and was described in the literature in 1952.",
+    "source": "https://en.wikipedia.org/wiki/Furostilbestrol",
+    "source_chunk_id": "9e5857ace2687ff8737ab4ee9ba5c8736b671ab6fb8bb11fb46a55151f22f8b1",
+    "source_row_index": 8824,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-016",
+    "category": "factual_retrieval",
+    "question": "Mimenicodes cylindroides",
+    "ground_truth": "Mimenicodes cylindroides is a species of beetle in the family Cerambycidae. It was described by Stephan von Breuning in 1940 and is known from New Caledonia.",
+    "source": "https://en.wikipedia.org/wiki/Mimenicodes%20cylindroides",
+    "source_chunk_id": "ad2dcbe7d342a41435ac69ca71cab92032e0e7c5540e15fb1f44c2672113e83b",
+    "source_row_index": 3380,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-017",
+    "category": "factual_retrieval",
+    "question": "Zoppetti",
+    "ground_truth": "Zoppetti is an Italian surname. Notable people with the surname include footballer Alessandro Zoppetti, actor Cesare Zoppetti and Swiss writer David Zoppetti.",
+    "source": "https://en.wikipedia.org/wiki/Zoppetti",
+    "source_chunk_id": "00a14cf4dad66f29fa44bab9c1c43512973323785651a487e6244c22ea2a2579",
+    "source_row_index": 552,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-018",
+    "category": "factual_retrieval",
+    "question": "Alex Gino",
+    "ground_truth": "Alex Gino is an American children's book writer. Gino's debut book George won the 2016 Stonewall Book Award and the 2016 Lambda Literary Award in the LGBT Children's/Young Adult category.",
+    "source": "https://en.wikipedia.org/wiki/Alex%20Gino",
+    "source_chunk_id": "0c8afad6dfd6ff77d13354402f39e337d58ae24785a024dba6b98a5a5f38977b",
+    "source_row_index": 687,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-019",
+    "category": "factual_retrieval",
+    "question": "Petah Tikva Museum of Art",
+    "ground_truth": "The Petah Tikva Museum of Art is an art museum on Arlozorov Street in Petah Tikva, Israel. It is part of Petah Tikva's Museum Complex.",
+    "source": "https://en.wikipedia.org/wiki/Petah%20Tikva%20Museum%20of%20Art",
+    "source_chunk_id": "663d8c704ef182801591fb070ca341738b8af70bd3d2d5d2a16adde92b5f964c",
+    "source_row_index": 9795,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  },
+  {
+    "id": "wiki-020",
+    "category": "long_context",
+    "question": "Saravanan Meenatchi (season 2)",
+    "ground_truth": "The second season of Saravanan Meenatchi began airing on 21 October 2013 and finished on 15 July 2016. It consisted of 700 episodes.",
+    "source": "https://en.wikipedia.org/wiki/Saravanan%20Meenatchi%20%28season%202%29",
+    "source_chunk_id": "44ce34ccba2323ecb3086547a50fd180cd7278e089206e82a1a556aa180716a8",
+    "source_row_index": 9647,
+    "provenance": "English Wikipedia 20220301.en; fixed repository retrieval query and human-curated reference from the recorded source excerpt"
+  }
+]

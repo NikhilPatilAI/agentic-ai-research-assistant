@@ -7,6 +7,8 @@ import os
 
 import cohere
 
+from evaluation.call_counter import external_calls
+
 
 def rerank_results(query: str, chunks: list[dict], top_k: int = 5) -> list[dict]:
     """
@@ -26,6 +28,7 @@ def rerank_results(query: str, chunks: list[dict], top_k: int = 5) -> list[dict]
     co = cohere.Client(api_key=os.getenv("COHERE_API_KEY"))
     documents = [chunk["content"] for chunk in chunks]
 
+    external_calls.increment("cohere")
     response = co.rerank(
         model="rerank-english-v3.0",
         query=query,

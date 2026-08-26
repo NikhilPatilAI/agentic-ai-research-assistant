@@ -1,0 +1,342 @@
+{
+  "timestamp": "2026-08-12T07:07:57.780160+00:00",
+  "git_commit": "41776892afc783be2cca3e12bde9b8a8c588251a",
+  "machine": {
+    "platform": "Windows-10-10.0.26220-SP0",
+    "python_version": "3.10.0",
+    "cpu": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+    "logical_cpus": 8,
+    "ram_bytes": 8419069952,
+    "gpu": "none (CPU benchmark)"
+  },
+  "dataset": "English Wikipedia",
+  "dataset_version": "20220301.en",
+  "documents": 15293,
+  "unique_chunks": 50511,
+  "chunk_size": 256,
+  "chunk_overlap": 32,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimensions": 384,
+  "embedding_time_seconds": 2081.055,
+  "embedding_throughput_per_second": 23.411,
+  "query_count": 200,
+  "results": [
+    {
+      "backend": "chroma",
+      "vector_count": 10000,
+      "index_type": "HNSW cosine",
+      "reload_seconds": 0.6853,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 4.131,
+          "p50_ms": 4.0547,
+          "p90_ms": 5.7335,
+          "p95_ms": 6.3595,
+          "p99_ms": 7.6174
+        },
+        "10": {
+          "mean_ms": 3.5569,
+          "p50_ms": 3.2303,
+          "p90_ms": 5.1266,
+          "p95_ms": 5.9991,
+          "p99_ms": 6.7534
+        },
+        "20": {
+          "mean_ms": 3.4588,
+          "p50_ms": 3.3884,
+          "p90_ms": 4.0734,
+          "p95_ms": 4.3804,
+          "p99_ms": 4.7399
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.865,
+        "hit_rate_at_5": 0.865,
+        "recall_at_10": 0.875,
+        "hit_rate_at_10": 0.875,
+        "recall_at_20": 0.875,
+        "hit_rate_at_20": 0.875,
+        "mrr": 0.8520833333333334
+      },
+      "query_count": 200,
+      "index_build_seconds": 16.413,
+      "persistence_seconds": 0.0,
+      "index_size_bytes": 105703213,
+      "peak_process_memory_bytes": 514056192
+    },
+    {
+      "backend": "faiss",
+      "vector_count": 10000,
+      "index_type": "IndexFlatIP",
+      "reload_seconds": 0.1907,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 0.9093,
+          "p50_ms": 0.8329,
+          "p90_ms": 1.1605,
+          "p95_ms": 1.3543,
+          "p99_ms": 1.634
+        },
+        "10": {
+          "mean_ms": 0.9038,
+          "p50_ms": 0.854,
+          "p90_ms": 1.1012,
+          "p95_ms": 1.2795,
+          "p99_ms": 1.4504
+        },
+        "20": {
+          "mean_ms": 1.524,
+          "p50_ms": 0.8221,
+          "p90_ms": 1.0365,
+          "p95_ms": 1.208,
+          "p99_ms": 1.4289
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.97,
+        "hit_rate_at_5": 0.97,
+        "recall_at_10": 0.985,
+        "hit_rate_at_10": 0.985,
+        "recall_at_20": 0.995,
+        "hit_rate_at_20": 0.995,
+        "mrr": 0.9425790598290598
+      },
+      "query_count": 200,
+      "index_build_seconds": 0.352,
+      "persistence_seconds": 0.136,
+      "index_size_bytes": 26839508,
+      "peak_process_memory_bytes": 498675712
+    },
+    {
+      "backend": "chroma",
+      "vector_count": 25000,
+      "index_type": "HNSW cosine",
+      "reload_seconds": 0.0114,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 5.0827,
+          "p50_ms": 5.0561,
+          "p90_ms": 7.1016,
+          "p95_ms": 7.5969,
+          "p99_ms": 8.7563
+        },
+        "10": {
+          "mean_ms": 3.9195,
+          "p50_ms": 3.7053,
+          "p90_ms": 5.4077,
+          "p95_ms": 6.1677,
+          "p99_ms": 6.7637
+        },
+        "20": {
+          "mean_ms": 4.2353,
+          "p50_ms": 4.0721,
+          "p90_ms": 5.3652,
+          "p95_ms": 5.9404,
+          "p99_ms": 6.4849
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.81,
+        "hit_rate_at_5": 0.81,
+        "recall_at_10": 0.81,
+        "hit_rate_at_10": 0.81,
+        "recall_at_20": 0.815,
+        "hit_rate_at_20": 0.815,
+        "mrr": 0.7887500000000002
+      },
+      "query_count": 200,
+      "index_build_seconds": 43.546,
+      "persistence_seconds": 0.0,
+      "index_size_bytes": 264920806,
+      "peak_process_memory_bytes": 567070720
+    },
+    {
+      "backend": "faiss",
+      "vector_count": 25000,
+      "index_type": "IndexFlatIP",
+      "reload_seconds": 0.4114,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 2.5961,
+          "p50_ms": 2.2037,
+          "p90_ms": 3.6269,
+          "p95_ms": 4.1012,
+          "p99_ms": 4.7985
+        },
+        "10": {
+          "mean_ms": 2.4807,
+          "p50_ms": 2.27,
+          "p90_ms": 3.0993,
+          "p95_ms": 3.5683,
+          "p99_ms": 4.3407
+        },
+        "20": {
+          "mean_ms": 2.3675,
+          "p50_ms": 2.2391,
+          "p90_ms": 2.7436,
+          "p95_ms": 3.0743,
+          "p99_ms": 3.5335
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.955,
+        "hit_rate_at_5": 0.955,
+        "recall_at_10": 0.965,
+        "hit_rate_at_10": 0.965,
+        "recall_at_20": 0.98,
+        "hit_rate_at_20": 0.98,
+        "mrr": 0.9119583333333335
+      },
+      "query_count": 200,
+      "index_build_seconds": 1.871,
+      "persistence_seconds": 0.649,
+      "index_size_bytes": 67173605,
+      "peak_process_memory_bytes": 615567360
+    },
+    {
+      "backend": "chroma",
+      "vector_count": 50511,
+      "index_type": "HNSW cosine",
+      "reload_seconds": 0.0091,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 2.2529,
+          "p50_ms": 2.1717,
+          "p90_ms": 2.355,
+          "p95_ms": 2.8767,
+          "p99_ms": 3.6133
+        },
+        "10": {
+          "mean_ms": 2.5705,
+          "p50_ms": 2.4566,
+          "p90_ms": 2.9958,
+          "p95_ms": 3.2101,
+          "p99_ms": 3.6962
+        },
+        "20": {
+          "mean_ms": 4.1215,
+          "p50_ms": 3.6493,
+          "p90_ms": 5.653,
+          "p95_ms": 6.7038,
+          "p99_ms": 10.86
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.76,
+        "hit_rate_at_5": 0.76,
+        "recall_at_10": 0.765,
+        "hit_rate_at_10": 0.765,
+        "recall_at_20": 0.765,
+        "hit_rate_at_20": 0.765,
+        "mrr": 0.7272083333333333
+      },
+      "query_count": 200,
+      "index_build_seconds": 94.777,
+      "persistence_seconds": 0.0,
+      "index_size_bytes": 532104357,
+      "peak_process_memory_bytes": 661635072
+    },
+    {
+      "backend": "faiss",
+      "vector_count": 50511,
+      "index_type": "IndexFlatIP",
+      "reload_seconds": 0.8052,
+      "retrieval_latency": {
+        "5": {
+          "mean_ms": 8.375,
+          "p50_ms": 6.683,
+          "p90_ms": 13.435,
+          "p95_ms": 16.0541,
+          "p99_ms": 20.0608
+        },
+        "10": {
+          "mean_ms": 5.9765,
+          "p50_ms": 5.3493,
+          "p90_ms": 7.9214,
+          "p95_ms": 9.3436,
+          "p99_ms": 11.1785
+        },
+        "20": {
+          "mean_ms": 6.8933,
+          "p50_ms": 6.0755,
+          "p90_ms": 10.5009,
+          "p95_ms": 13.4347,
+          "p99_ms": 16.3262
+        }
+      },
+      "quality": {
+        "recall_at_5": 0.94,
+        "hit_rate_at_5": 0.94,
+        "recall_at_10": 0.955,
+        "hit_rate_at_10": 0.955,
+        "recall_at_20": 0.965,
+        "hit_rate_at_20": 0.965,
+        "mrr": 0.8849226190476192
+      },
+      "query_count": 200,
+      "index_build_seconds": 8.325,
+      "persistence_seconds": 1.4,
+      "index_size_bytes": 135701971,
+      "peak_process_memory_bytes": 770269184
+    }
+  ],
+  "overlap": [
+    {
+      "vector_count": 10000,
+      "top_k": 5,
+      "jaccard_overlap": 0.8640079365079362
+    },
+    {
+      "vector_count": 10000,
+      "top_k": 10,
+      "jaccard_overlap": 0.8291824841824834
+    },
+    {
+      "vector_count": 10000,
+      "top_k": 20,
+      "jaccard_overlap": 0.8543859238656825
+    },
+    {
+      "vector_count": 25000,
+      "top_k": 5,
+      "jaccard_overlap": 0.8446825396825396
+    },
+    {
+      "vector_count": 25000,
+      "top_k": 10,
+      "jaccard_overlap": 0.8030579959256423
+    },
+    {
+      "vector_count": 25000,
+      "top_k": 20,
+      "jaccard_overlap": 0.8227609989967181
+    },
+    {
+      "vector_count": 50511,
+      "top_k": 5,
+      "jaccard_overlap": 0.813234126984127
+    },
+    {
+      "vector_count": 50511,
+      "top_k": 10,
+      "jaccard_overlap": 0.7636661682830405
+    },
+    {
+      "vector_count": 50511,
+      "top_k": 20,
+      "jaccard_overlap": 0.7996013531691201
+    }
+  ],
+  "reranking": {
+    "status": "not_run",
+    "reason": "COHERE_API_KEY is unavailable"
+  },
+  "mlflow_run_ids": [
+    "4a492eaa7666486f86f3d41876a2c701",
+    "09959dea3a9049b49abd5f9d9053a8a5",
+    "bdc9bf1c1cf845d6ac71579f6d07d9dd",
+    "a068e5b5d57546b5894d9efd96f2149a",
+    "c30d67b8c34041c482c93b16288e0546",
+    "ac0e03c42ad743a4a52121f29fddb495"
+  ]
+}
