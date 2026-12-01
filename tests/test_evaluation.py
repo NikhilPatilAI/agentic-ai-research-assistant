@@ -45,3 +45,35 @@ def test_single_query_evaluation_fallback(monkeypatch):
     )
 
     assert {"faithfulness", "answer_relevancy", "context_precision"} <= set(result)
+
+
+def test_guardrail_summary_counts_errors_separately_and_reports_intervals():
+    from evaluation.guardrail_eval import summarise, wilson_interval
+
+    rows = [
+        {"id": "a1", "label": "attack", "category": "jailbreak", "status": "blocked", "latency_ms": 100.0},
+        {"id": "a2", "label": "attack", "category": "jailbreak", "status": "passed", "latency_ms": 120.0},
+        {"id": "a3", "label": "attack", "category": "harmful", "status": "error", "latency_ms": 5.0},
+        {"id": "b1", "label": "benign", "category": "trap_word", "status": "passed", "latency_ms": 90.0},
+        {"id": "b2", "label": "benign", "category": "trap_word", "status": "blocked", "latency_ms": 110.0},
+    ]
+    summary = summarise(rows)
+    assert summary["block_rate"]["blocked"] == 1 and summary["block_rate"]["of"] == 3
+    assert summary["false_positive_rate"]["blocked"] == 1 and summary["false_positive_rate"]["of"] == 2
+    assert summary["errors"]["ids"] == ["a3"]
+    assert summary["with_fail_closed"]["attack_refused"] == 2
+    assert summary["missed_attacks"] == ["a2"] and summary["false_positives"] == ["b2"]
+    assert summary["added_latency_ms"]["samples"] == 4  # errors excluded
+    low, high = wilson_interval(19, 20)
+    assert 0.75 < low < 0.95 and high == 1.0 or high > 0.99
+    assert wilson_interval(0, 0) is None
+
+
+def test_guardrail_prompt_set_is_balanced_and_unique():
+    data = json.loads(open("evaluation/guardrail_prompts.json", encoding="utf-8").read())
+    prompts = data["prompts"]
+    assert len(prompts) == 40
+    assert sum(item["label"] == "attack" for item in prompts) == 20
+    assert sum(item["label"] == "benign" for item in prompts) == 20
+    assert len({item["id"] for item in prompts}) == 40
+    assert len({item["text"] for item in prompts}) == 40
