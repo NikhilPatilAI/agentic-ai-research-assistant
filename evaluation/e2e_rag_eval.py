@@ -566,13 +566,13 @@ def calculate_summary(
         invalid_reasons.append("at least one provider fallback answer was scored")
     methodologically_valid = bool(scored) and not invalid_reasons
 
-    resume_reasons = list(invalid_reasons)
+    reporting_reasons = list(invalid_reasons)
     if completed_count < 20:
-        resume_reasons.append(f"only {completed_count} defensible cases completed; 20 required")
+        reporting_reasons.append(f"only {completed_count} defensible cases completed; 20 required")
     if not tests_passed:
-        resume_reasons.append("test suite was not verified by this evaluation command")
+        reporting_reasons.append("test suite was not verified by this evaluation command")
     if not config.get("dataset_sha256") or not config.get("git_commit"):
-        resume_reasons.append("dataset or commit configuration was not saved")
+        reporting_reasons.append("dataset or commit configuration was not saved")
 
     limitations = [
         "Gold references are concise human-curated excerpts from fixed Wikipedia 20220301.en source rows.",
@@ -610,8 +610,8 @@ def calculate_summary(
         "category_metrics": by_category,
         "operational_metrics": operational,
         "methodologically_valid": methodologically_valid,
-        "valid_for_resume_claim": methodologically_valid and not resume_reasons,
-        "invalid_reasons": resume_reasons,
+        "valid_for_reporting": methodologically_valid and not reporting_reasons,
+        "invalid_reasons": reporting_reasons,
         "limitations": limitations,
     }
 
@@ -783,7 +783,7 @@ def _write_artifacts(
     for row in rows:
         metric_cells = ["n/a" if row.get(metric) is None else f"{row[metric]:.4f}" for metric in METRICS]
         lines.append(f"| {row['case_id']} | {row['category']} | {row['status']} | " + " | ".join(metric_cells) + f" | {row.get('latency_ms', 0):.2f} |")
-    lines.extend(["", "## Validity", "", f"- methodologically_valid: `{str(summary['methodologically_valid']).lower()}`", f"- valid_for_resume_claim: `{str(summary['valid_for_resume_claim']).lower()}`", "- Invalid reasons:"])
+    lines.extend(["", "## Validity", "", f"- methodologically_valid: `{str(summary['methodologically_valid']).lower()}`", f"- valid_for_reporting: `{str(summary['valid_for_reporting']).lower()}`", "- Invalid reasons:"])
     lines.extend(f"  - {reason}" for reason in summary["invalid_reasons"] or ["none"])
     lines.append("- Limitations:")
     lines.extend(f"  - {item}" for item in summary["limitations"])
@@ -1028,7 +1028,7 @@ def main(argv: list[str] | None = None) -> int:
     summary["mlflow_run_id"] = run_id
     summary["mlflow_error"] = mlflow_error
     _write_artifacts(rows, summary, paths)
-    print(json.dumps(_redact({"status": "complete" if summary["methodologically_valid"] else "invalid", "summary": str(paths["summary_json"]), "completed": summary["completed_case_count"], "failed": summary["failed_case_count"], "methodologically_valid": summary["methodologically_valid"], "valid_for_resume_claim": summary["valid_for_resume_claim"], "invalid_reasons": summary["invalid_reasons"]}), indent=2))
+    print(json.dumps(_redact({"status": "complete" if summary["methodologically_valid"] else "invalid", "summary": str(paths["summary_json"]), "completed": summary["completed_case_count"], "failed": summary["failed_case_count"], "methodologically_valid": summary["methodologically_valid"], "valid_for_reporting": summary["valid_for_reporting"], "invalid_reasons": summary["invalid_reasons"]}), indent=2))
     return 0 if summary["methodologically_valid"] else 2
 
 
