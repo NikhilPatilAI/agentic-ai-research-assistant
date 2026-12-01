@@ -217,3 +217,22 @@ def test_persisted_scale_indexes_prove_50k_claim():
     assert evidence["defensible"] is True
     assert evidence["chroma_count"] >= 50_000
     assert evidence["faiss_count"] >= 50_000
+
+
+def test_graded_metrics_match_hand_computed_values():
+    import math
+
+    from retrieval.scale_metrics import graded_retrieval_metrics
+
+    # Query 1: source chunk "s" at rank 2, same-article chunk "a" at rank 1.
+    # Query 2: nothing relevant retrieved.
+    rankings = [["a", "s", "x"], ["x", "y", "z"]]
+    relevance = [{"s": 2, "a": 1}, {"t": 2}]
+    target = [{"s"}, {"t"}]
+    m = graded_retrieval_metrics(rankings, relevance, target, ks=(1, 2), ndcg_k=10, mrr_k=10)
+    assert m["recall_at_1"] == 0.0 and m["recall_at_2"] == 0.5
+    assert m["hit_at_1"] == 0.5  # article-level hit for query 1 only
+    assert m["mrr_at_10"] == 0.25  # (1/2 + 0) / 2
+    dcg = (2**1 - 1) / math.log2(2) + (2**2 - 1) / math.log2(3)
+    idcg = (2**2 - 1) / math.log2(2) + (2**1 - 1) / math.log2(3)
+    assert m["ndcg_at_10"] == round((dcg / idcg + 0.0) / 2, 4)
