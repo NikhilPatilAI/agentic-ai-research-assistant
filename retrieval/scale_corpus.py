@@ -83,6 +83,7 @@ def prepare_corpus(
                 [Document(page_content=content, metadata={"source": source})],
                 chunk_size=chunk_size,
                 chunk_overlap=chunk_overlap,
+                strict_tokenizer=True,  # benchmark chunk IDs must not depend on network access
             )
             documents_processed += 1
             for index, chunk in enumerate(chunks):
