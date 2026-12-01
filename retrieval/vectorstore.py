@@ -19,15 +19,24 @@ def _load_docx(path: str) -> list[Document]:
     return [Document(page_content=text, metadata={"source": path})]
 
 
-def _load_documents(path: str) -> list[Document]:
-    from langchain_community.document_loaders import PyPDFLoader, TextLoader
+def _load_pdf(path: str) -> list[Document]:
+    from pypdf import PdfReader
 
+    reader = PdfReader(path)
+    return [
+        Document(page_content=page.extract_text() or "", metadata={"source": path, "page": index})
+        for index, page in enumerate(reader.pages)
+    ]
+
+
+def _load_documents(path: str) -> list[Document]:
     suffix = Path(path).suffix.lower()
     if suffix == ".pdf":
-        return PyPDFLoader(path).load()
+        return _load_pdf(path)
     if suffix == ".docx":
         return _load_docx(path)
-    return TextLoader(path, encoding="utf-8").load()
+    text = Path(path).read_text(encoding="utf-8")
+    return [Document(page_content=text, metadata={"source": path})]
 
 
 def ingest_documents(file_paths: list[str]) -> int:

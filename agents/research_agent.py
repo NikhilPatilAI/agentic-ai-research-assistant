@@ -7,8 +7,8 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.messages import HumanMessage
+from tavily import TavilyClient
 
 from core.model_provider import get_model_provider, has_model_credentials
 from core.source_utils import source_quality
@@ -115,18 +115,19 @@ Question: {state['query']}"""
         (time.perf_counter() - planning_started) * 1000, 2
     )
 
-    search_tool = TavilySearchResults(
-        max_results=int(os.getenv("MAX_SEARCH_RESULTS", 5)),
-        search_depth="advanced",
-        include_answer=True,
-        include_raw_content=True,
-        include_images=False,
-    )
+    client = TavilyClient(api_key=tavily_key)
+    search_options = {
+        "max_results": int(os.getenv("MAX_SEARCH_RESULTS", 5)),
+        "search_depth": "advanced",
+        "include_answer": True,
+        "include_raw_content": True,
+        "include_images": False,
+    }
 
     def search(query):
         try:
             external_calls.increment("tavily")
-            return _normalize_tavily_results(search_tool.invoke(query))
+            return _normalize_tavily_results(client.search(query, **search_options))
         except Exception as exc:
             return [_fallback_result(query, exc)]
 

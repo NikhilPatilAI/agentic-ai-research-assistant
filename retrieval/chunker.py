@@ -5,8 +5,8 @@ Uses token-aware splitting to preserve context boundaries.
 
 import tiktoken
 import re
-from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 def count_tokens(text: str, model: str = "gpt-3.5-turbo") -> int:
