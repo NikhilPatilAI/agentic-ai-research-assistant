@@ -453,7 +453,7 @@ class ModelProviderRegistry:
             primary = (
                 os.getenv("PRIMARY_MODEL")
                 or os.getenv("GROQ_MODEL")
-                or "llama-3.3-70b-versatile"
+                or "qwen/qwen3.8-27b"
             )
             provider_class = GroqModelProvider
         timeout = float(os.getenv("MODEL_TIMEOUT_SECONDS", "60"))
