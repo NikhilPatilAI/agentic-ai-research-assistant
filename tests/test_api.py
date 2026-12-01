@@ -27,8 +27,10 @@ def test_live_and_ready_health_contract(monkeypatch):
 def test_websocket_forwards_real_stream_events_before_complete(monkeypatch):
     import api.routes as routes
 
+    from core.guardrails import GuardrailVerdict
+
     async def safe_guardrail(query):
-        return {"safe": True, "blocked_reason": None}
+        return GuardrailVerdict(True, "passed", None, 1.0, "closed")
 
     async def fake_stream(*args, **kwargs):
         yield {"type": "stage", "stage": "retrieval", "status": "started"}
@@ -58,7 +60,7 @@ def test_websocket_forwards_real_stream_events_before_complete(monkeypatch):
             },
         }
 
-    monkeypatch.setattr(routes, "apply_input_guardrails", safe_guardrail)
+    monkeypatch.setattr(routes, "check_input", safe_guardrail)
     monkeypatch.setattr(routes, "stream_pipeline", fake_stream, raising=False)
     monkeypatch.setattr(routes.cache, "get", lambda key: None)
     monkeypatch.setattr(routes.cache, "set", lambda key, value: None)
@@ -67,10 +69,11 @@ def test_websocket_forwards_real_stream_events_before_complete(monkeypatch):
     client = TestClient(app)
     with client.websocket_connect("/api/v1/ws/query") as websocket:
         websocket.send_json({"query": "A sufficiently long research query"})
-        events = [websocket.receive_json() for _ in range(3)]
+        events = [websocket.receive_json() for _ in range(4)]
 
-    assert [event["type"] for event in events] == ["stage", "token", "complete"]
-    assert events[1]["delta"] == "first"
+    assert [event["type"] for event in events] == ["stage", "stage", "token", "complete"]
+    assert events[0]["stage"] == "guardrails" and events[0]["status"] == "passed"
+    assert events[2]["delta"] == "first"
 
 
 def test_cache_stats_endpoint():
