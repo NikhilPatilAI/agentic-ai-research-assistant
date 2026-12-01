@@ -41,3 +41,25 @@ def test_latency_summary_has_required_percentiles():
     result = summarize_latencies([10, 20, 30, 40, 50])
     assert {"min", "mean", "median", "p50", "p90", "p95", "p99"} <= set(result)
     assert result["p50"] == 30.0
+
+
+def test_question_generator_rejects_copied_and_unanswerable_questions():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("gen", "scripts/generate_retrieval_questions.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+
+    passage = "The Eiffel Tower was completed in 1889 for the Exposition Universelle in Paris."
+    # "completed in 1889 for" is a 4-word run from the passage.
+    copied = "Why was the Eiffel Tower completed in 1889 for visitors?"
+    assert gen.shares_ngram(copied, passage) == "completed in 1889 for"
+    assert gen.validate({"question": copied, "answer": "1889"}, passage, set()).startswith("copies 4")
+
+    good = "In which year did the famous iron landmark in Paris open?"
+    assert gen.shares_ngram(good, passage) is None
+    assert gen.validate({"question": good, "answer": "1889"}, passage, set()) is None
+    assert gen.validate({"question": good, "answer": "1901"}, passage, set()) == "answer not stated in the passage"
+    assert gen.validate({"question": good, "answer": "1889"}, passage, {good.casefold()}) == "duplicate question"
+    assert gen.validate({"question": "What does the passage say about the landmark?", "answer": "1889"}, passage, set()) == "question refers to the passage"
+    assert gen.validate({"question": "Opening year?", "answer": "1889"}, passage, set()).startswith("question has")
