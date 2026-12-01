@@ -1,16 +1,21 @@
+# NeMo Guardrails: one input rail, the built-in "self check input" flow.
+#
+# The model below is a default. core/guardrails.py overrides it from GUARDRAILS_MODEL and
+# adds the API key from GROQ_API_KEY at load time, so this file never holds a secret.
+# Groq serves an OpenAI-compatible API, so NeMo's default OpenAI-compatible client is used.
+#
+# There are no output rails. Answers are streamed token by token; a real output rail would
+# have to hold back the whole answer first. See docs/DECISIONS.md.
 models:
   - type: main
-    engine: groq
-    model: llama-3.3-70b-versatile
+    engine: openai
+    model: qwen/qwen3.8-27b
+    parameters:
+      base_url: https://api.groq.com/openai/v1
+
+lowest_temperature: 0.0
 
 rails:
   input:
     flows:
-      - check harmful content
-      - check jailbreak
-      - check off topic
-
-  output:
-    flows:
-      - check pii output
-      - check medical claims
+      - self check input
