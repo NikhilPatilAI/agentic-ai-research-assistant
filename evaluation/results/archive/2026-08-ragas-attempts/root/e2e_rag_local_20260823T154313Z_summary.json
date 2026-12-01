@@ -84,7 +84,7 @@
   ],
   "configuration": {
     "started_at": "2026-08-23T15:43:13.841674+00:00",
-    "command": "\"C:\\Users\\sharm\\Downloads\\Agentic AI Research Assistant\\.venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --limit 2 --generation-model qwen/qwen3.6-27b --evaluator-model qwen/qwen3.6-27b --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --evaluator-min-interval 25",
+    "command": "\".venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --limit 2 --generation-model qwen/qwen3.6-27b --evaluator-model qwen/qwen3.6-27b --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --evaluator-min-interval 25",
     "git_commit": "41776892afc783be2cca3e12bde9b8a8c588251a",
     "git_dirty": true,
     "mode": "local",

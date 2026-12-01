@@ -2,7 +2,7 @@
 
 - Commit: `41776892afc783be2cca3e12bde9b8a8c588251a`
 - Dirty worktree: `True`
-- Command: `"C:\Users\sharm\Downloads\Agentic AI Research Assistant\.venv\Scripts\python.exe" -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --start-index 4 --limit 4 --output-dir evaluation/results/opencode_shard_05_08 --pipeline-retries 1 --ragas-max-retries 1 --ragas-workers 2 --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048`
+- Command: `".venv\Scripts\python.exe" -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --start-index 4 --limit 4 --output-dir evaluation/results/opencode_shard_05_08 --pipeline-retries 1 --ragas-max-retries 1 --ragas-workers 2 --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048`
 - Mode: `local`
 - Dataset: `evaluation\e2e_rag_dataset.json` (4 cases)
 - Generation model: `opencode/nemotron-3.5-lightning-free`
