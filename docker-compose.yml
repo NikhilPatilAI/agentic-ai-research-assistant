@@ -21,8 +21,8 @@ services:
       - LANGCHAIN_TRACING_V2=true
       - LANGCHAIN_PROJECT=agentic-ai-research-assistant
       - REDIS_URL=redis://redis:6379
-      - CHROMA_PERSIST_DIR=/app/chroma_db
-      - VECTOR_BACKEND=${VECTOR_BACKEND:-chroma}
+      # FAISS is the serving backend. Chroma is optional and needs requirements-eval.txt.
+      - VECTOR_BACKEND=${VECTOR_BACKEND:-faiss}
       - FAISS_PERSIST_DIR=/app/faiss_db
       - MLFLOW_ENABLED=${MLFLOW_ENABLED:-true}
       - MLFLOW_TRACKING_URI=http://mlflow:5000
@@ -34,7 +34,6 @@ services:
       - EVALUATION_BACKEND=${EVALUATION_BACKEND:-heuristic}
       - ADMIN_API_KEY=${ADMIN_API_KEY:-}
     volumes:
-      - ./chroma_db:/app/chroma_db
       - ./data:/app/data
       - ./faiss_db:/app/faiss_db
     depends_on:
@@ -50,7 +49,7 @@ services:
     restart: unless-stopped
 
   mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.16.2
+    image: ghcr.io/mlflow/mlflow:v3.18.0
     command: >-
       mlflow server
       --backend-store-uri sqlite:////mlflow/mlflow.db

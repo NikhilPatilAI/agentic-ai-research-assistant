@@ -160,12 +160,13 @@ def test_external_call_counter_tracks_provider_categories():
     assert counter.snapshot()["llm_calls"] == 1
 
 
+@pytest.mark.eval
 def test_mlflow_tracker_creates_local_run(tmp_path):
-    pytest.importorskip("mlflow")
     from observability.mlflow_tracker import MLflowTracker
 
     tracker = MLflowTracker(
-        tracking_uri=tmp_path.as_uri(),
+        tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}",
+        artifact_location=(tmp_path / "artifacts").as_uri(),
         experiment_name="upgrade-tests",
         enabled=True,
     )

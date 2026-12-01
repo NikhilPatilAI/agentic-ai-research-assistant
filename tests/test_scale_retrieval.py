@@ -87,6 +87,7 @@ def test_query_labels_are_derived_from_corpus_titles(tmp_path):
     assert set(queries[0]["relevant_chunk_ids"])
 
 
+@pytest.mark.eval
 def test_embedding_cache_writes_real_model_outputs_in_batches(tmp_path):
     from retrieval.scale_index import embed_corpus
 
@@ -127,6 +128,7 @@ def test_embedding_cache_writes_real_model_outputs_in_batches(tmp_path):
     assert result["embeddings_generated"] == 3
 
 
+@pytest.mark.eval
 def test_backends_accept_same_precomputed_embeddings_and_reload(tmp_path):
     from retrieval.backends import ChromaVectorStore, FaissVectorStore
 
@@ -154,6 +156,32 @@ def test_backends_accept_same_precomputed_embeddings_and_reload(tmp_path):
     reloaded.close()
 
 
+@pytest.mark.eval
+def test_chroma_hnsw_settings_are_explicit_and_search_ef_is_adjustable(tmp_path):
+    from retrieval.backends import ChromaVectorStore, chroma_hnsw_config
+
+    class NoEmbed:
+        def __call__(self, input):
+            raise AssertionError("not used")
+
+    requested = chroma_hnsw_config(ef_search=10, ef_construction=200, max_neighbors=32)
+    store = ChromaVectorStore(tmp_path / "chroma", NoEmbed(), hnsw=requested)
+    effective = store.hnsw_config()
+    assert effective["space"] == "cosine"
+    assert effective["ef_search"] == 10
+    assert effective["ef_construction"] == 200
+    assert effective["max_neighbors"] == 32
+
+    store.set_ef_search(400)
+    assert store.hnsw_config()["ef_search"] == 400
+    store.close()
+
+    reopened = ChromaVectorStore(tmp_path / "chroma", NoEmbed(), hnsw=chroma_hnsw_config(ef_search=50))
+    assert reopened.hnsw_config()["ef_search"] == 50
+    assert reopened.hnsw_config()["ef_construction"] == 200  # fixed at build time
+    reopened.close()
+
+
 def test_faiss_accepts_read_only_memory_mapped_embeddings(tmp_path):
     from retrieval.backends import FaissVectorStore
 
@@ -174,6 +202,7 @@ def test_faiss_accepts_read_only_memory_mapped_embeddings(tmp_path):
     assert read_only_vectors.flags.writeable is False
 
 
+@pytest.mark.eval
 @pytest.mark.skipif(os.getenv("RUN_SCALE_BENCHMARK") != "1", reason="opt-in 50K integration test")
 def test_persisted_scale_indexes_prove_50k_claim():
     completed = subprocess.run(
