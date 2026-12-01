@@ -39,3 +39,32 @@ def test_bm25_finds_exact_rare_terms_and_round_trips_to_disk(tmp_path):
     reloaded = BM25Retriever.load(tmp_path / "bm25")
     assert len(reloaded) == 3
     assert reloaded.search("repo rate", k=1)[0][0] == "c1"
+
+
+def _chunks():
+    return [{"content": "alpha"}, {"content": "bravo answer"}, {"content": "charlie"}]
+
+
+def test_reranker_none_keeps_order_and_cross_encoder_reorders(monkeypatch):
+    import retrieval.reranker as reranker
+
+    kept, info = reranker.rerank("q", _chunks(), top_k=2, provider="none")
+    assert [c["content"] for c in kept] == ["alpha", "bravo answer"] and info["applied"] is False
+
+    class FakeCrossEncoder:
+        def predict(self, pairs, **kwargs):
+            return [2.0 if "answer" in text else 0.1 for _, text in pairs]
+
+    monkeypatch.setattr(reranker, "_cross_encoder", lambda name: FakeCrossEncoder())
+    ranked, info = reranker.rerank("q", _chunks(), top_k=2, provider="cross_encoder")
+    assert ranked[0]["content"] == "bravo answer" and ranked[0]["rerank_score"] == 2.0
+    assert info["applied"] is True and info["candidates"] == 3
+
+
+def test_reranker_failure_keeps_candidates_and_reports_the_error(monkeypatch):
+    import retrieval.reranker as reranker
+
+    monkeypatch.delenv("COHERE_API_KEY", raising=False)
+    kept, info = reranker.rerank("q", _chunks(), top_k=2, provider="cohere")
+    assert [c["content"] for c in kept] == ["alpha", "bravo answer"]
+    assert info["applied"] is False and "COHERE_API_KEY" in info["error"]
