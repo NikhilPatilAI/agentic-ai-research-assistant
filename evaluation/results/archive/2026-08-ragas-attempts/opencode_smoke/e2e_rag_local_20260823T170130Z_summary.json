@@ -85,7 +85,7 @@
   ],
   "configuration": {
     "started_at": "2026-08-23T17:01:29.968296+00:00",
-    "command": "\"C:\\Users\\sharm\\Downloads\\Agentic AI Research Assistant\\.venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --model-provider orcarouter --generation-model deepseek/deepseek-v4-pro-free --evaluator-model deepseek/deepseek-v4-pro-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --limit 1 --output-dir evaluation/results/opencode_smoke --pipeline-retries 1 --ragas-max-retries 1 --evaluator-min-interval 2 --evaluator-timeout 300 --evaluator-max-tokens 4096 --generation-max-tokens 1024",
+    "command": "\".venv\\Scripts\\python.exe\" -m evaluation.e2e_rag_eval --mode local --model-provider orcarouter --generation-model deepseek/deepseek-v4-pro-free --evaluator-model deepseek/deepseek-v4-pro-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --limit 1 --output-dir evaluation/results/opencode_smoke --pipeline-retries 1 --ragas-max-retries 1 --evaluator-min-interval 2 --evaluator-timeout 300 --evaluator-max-tokens 4096 --generation-max-tokens 1024",
     "git_commit": "41776892afc783be2cca3e12bde9b8a8c588251a",
     "git_dirty": true,
     "mode": "local",

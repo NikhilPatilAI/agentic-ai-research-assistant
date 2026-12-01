@@ -2,7 +2,7 @@
 
 - Commit: `41776892afc783be2cca3e12bde9b8a8c588251a`
 - Dirty worktree: `True`
-- Command: `"C:\Users\sharm\Downloads\Agentic AI Research Assistant\.venv\Scripts\python.exe" -m evaluation.e2e_rag_eval --mode local --model-provider openrouter --generation-model nvidia/nemotron-3.5-lightning:free --evaluator-model nvidia/nemotron-3.5-lightning:free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --limit 2 --output-dir evaluation/results/openrouter_smoke --pipeline-retries 1 --ragas-max-retries 0 --evaluator-min-interval 3 --evaluator-timeout 300 --evaluator-max-tokens 4096 --generation-max-tokens 1024`
+- Command: `".venv\Scripts\python.exe" -m evaluation.e2e_rag_eval --mode local --model-provider openrouter --generation-model nvidia/nemotron-3.5-lightning:free --evaluator-model nvidia/nemotron-3.5-lightning:free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --limit 2 --output-dir evaluation/results/openrouter_smoke --pipeline-retries 1 --ragas-max-retries 0 --evaluator-min-interval 3 --evaluator-timeout 300 --evaluator-max-tokens 4096 --generation-max-tokens 1024`
 - Mode: `local`
 - Dataset: `evaluation\e2e_rag_dataset.json` (2 cases)
 - Generation model: `nvidia/nemotron-3.5-lightning:free`
