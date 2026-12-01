@@ -169,11 +169,11 @@ def test_resume_safety_gate_requires_twenty_and_tests():
     rows = [successful_row(f"case-{index}") for index in range(19)]
     summary = calculate_summary(rows, config(), tests_passed=True)
     assert summary["methodologically_valid"] is True
-    assert summary["valid_for_resume_claim"] is False
+    assert summary["valid_for_reporting"] is False
     assert "20 required" in " ".join(summary["invalid_reasons"])
     rows.append(successful_row("case-20"))
-    assert calculate_summary(rows, config(), tests_passed=True)["valid_for_resume_claim"] is True
-    assert calculate_summary(rows, config(), tests_passed=False)["valid_for_resume_claim"] is False
+    assert calculate_summary(rows, config(), tests_passed=True)["valid_for_reporting"] is True
+    assert calculate_summary(rows, config(), tests_passed=False)["valid_for_reporting"] is False
 
 
 def test_checkpoint_resume_keeps_latest_row(tmp_path):
