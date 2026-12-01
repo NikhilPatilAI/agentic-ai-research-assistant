@@ -35,8 +35,11 @@ class MLflowTracker:
         tracking_uri: str | None = None,
         experiment_name: str | None = None,
         enabled: bool | None = None,
+        artifact_location: str | None = None,
     ):
-        self.tracking_uri = tracking_uri or os.getenv("MLFLOW_TRACKING_URI", "file:./mlruns")
+        # MLflow 3 retired the plain file store; SQLite is its recommended local backend.
+        self.tracking_uri = tracking_uri or os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+        self.artifact_location = artifact_location or os.getenv("MLFLOW_ARTIFACT_LOCATION") or None
         self.experiment_name = experiment_name or os.getenv(
             "MLFLOW_EXPERIMENT_NAME", "agentic-research-assistant"
         )
@@ -54,7 +57,13 @@ class MLflowTracker:
         mlflow.set_tracking_uri(self.tracking_uri)
         self.client = MlflowClient(tracking_uri=self.tracking_uri)
         experiment = self.client.get_experiment_by_name(self.experiment_name)
-        experiment_id = experiment.experiment_id if experiment else self.client.create_experiment(self.experiment_name)
+        experiment_id = (
+            experiment.experiment_id
+            if experiment
+            else self.client.create_experiment(
+                self.experiment_name, artifact_location=self.artifact_location
+            )
+        )
         return mlflow, experiment_id
 
     def log_run(

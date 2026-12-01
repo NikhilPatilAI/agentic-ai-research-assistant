@@ -174,17 +174,72 @@ class FaissVectorStore(VectorStoreBackend):
             self.persist()
 
 
+def chroma_hnsw_config(**overrides: Any) -> dict:
+    """Explicit HNSW settings for Chroma.
+
+    Library defaults changed between releases (search ef was 10 in chromadb 0.5.x
+    and is 100 in 1.x), so every value is set here instead of being inherited.
+    ``ef_search`` is the search beam width; ``max_neighbors`` is HNSW's M.
+    """
+    config = {
+        "space": "cosine",
+        "ef_construction": int(os.getenv("CHROMA_HNSW_EF_CONSTRUCTION", "100")),
+        "max_neighbors": int(os.getenv("CHROMA_HNSW_M", "16")),
+        "ef_search": int(os.getenv("CHROMA_HNSW_EF_SEARCH", "100")),
+    }
+    config.update({key: value for key, value in overrides.items() if value is not None})
+    return config
+
+
+def _chroma_embedding_adapter(embeddings: Any):
+    """Wrap a LangChain-style or plain callable embedder for Chroma 1.x."""
+    from chromadb.api.types import EmbeddingFunction
+
+    class _Adapter(EmbeddingFunction):
+        def __init__(self, inner: Any):
+            self._inner = inner
+
+        def __call__(self, input):
+            texts = list(input)
+            if hasattr(self._inner, "embed_documents"):
+                return self._inner.embed_documents(texts)
+            return self._inner(texts)
+
+        def embed_query(self, input):
+            return self.__call__(input)
+
+    return _Adapter(embeddings)
+
+
 class ChromaVectorStore(VectorStoreBackend):
-    def __init__(self, persist_dir: str | Path, embeddings: Any, collection_name: str = "research_knowledge_base"):
+    def __init__(
+        self,
+        persist_dir: str | Path,
+        embeddings: Any,
+        collection_name: str = "research_knowledge_base",
+        hnsw: dict | None = None,
+    ):
         import chromadb
         from chromadb.config import Settings
 
         self.client = chromadb.PersistentClient(path=str(persist_dir), settings=Settings(anonymized_telemetry=False))
+        requested = hnsw or chroma_hnsw_config()
         self.collection = self.client.get_or_create_collection(
             name=collection_name,
-            embedding_function=embeddings,
-            metadata={"hnsw:space": "cosine"},
+            embedding_function=_chroma_embedding_adapter(embeddings),
+            configuration={"hnsw": requested},
         )
+        # Build-time values (space, ef_construction, M) are fixed once a collection
+        # exists; the search beam can change at any time.
+        if self.hnsw_config().get("ef_search") != requested["ef_search"]:
+            self.set_ef_search(requested["ef_search"])
+
+    def hnsw_config(self) -> dict:
+        """The collection's effective HNSW configuration, as Chroma reports it."""
+        return dict((self.collection.configuration or {}).get("hnsw") or {})
+
+    def set_ef_search(self, ef_search: int) -> None:
+        self.collection.modify(configuration={"hnsw": {"ef_search": int(ef_search)}})
 
     def add_documents(self, texts, metadatas=None, ids=None, embeddings=None, persist: bool = True) -> list[str]:
         del persist  # Chroma persists writes automatically.

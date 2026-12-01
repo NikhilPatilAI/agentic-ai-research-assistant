@@ -1,0 +1,6 @@
+# Rules are listed explicitly so that upgrading ruff cannot silently change them.
+# This is the rule set CI has always enforced (pyflakes plus core pycodestyle errors).
+target-version = "py312"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
