@@ -69,7 +69,7 @@ def quality(reports: list[dict]) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", type=Path, default=Path("evaluation/results/ragas_v2"))
-    parser.add_argument("--judge", default="openai_gpt-oss-120b")
+    parser.add_argument("--judge", default="DeepSeek-V4.1-Flash-1017", help="judge model as written in the report file names")
     args = parser.parse_args()
 
     configs = {}
@@ -120,7 +120,7 @@ def _metric(entry: dict | None) -> str:
     if not entry:
         return "not scored"
     interval = entry.get("bootstrap_95")
-    return f"{entry['mean']:.3f} [{interval[0]:.3f}, {interval[1]:.3f}] (n={entry['n']})" if interval else f"{entry['mean']:.3f} (n={entry['n']})"
+    return f"{entry['mean']} [{interval[0]}, {interval[1]}] (n={entry['n']})" if interval else f"{entry['mean']} (n={entry['n']})"
 
 
 def markdown_table(configs: dict) -> str:
@@ -138,9 +138,9 @@ def markdown_table(configs: dict) -> str:
     refusal = {name: config["quality"].get("unanswerable", {}).get("refusal_accuracy") for name, config in configs.items()}
     row("refusal accuracy (unanswerable)", [f"{r['correct']} of {r['of']}" if r else "n/a" for r in refusal.values()])
     ops = {name: config["operations"] for name, config in configs.items()}
-    row("latency p50 / p95 (ms)", [f"{o['latency_ms_p50']:.0f} / {o['latency_ms_p95']:.0f}" for o in ops.values()])
+    row("latency p50 / p95 (ms)", [f"{o['latency_ms_p50']:,} / {o['latency_ms_p95']:,}" for o in ops.values()])
     row("LLM calls per query (mean)", [f"{o['llm_calls_mean']}" for o in ops.values()])
-    row("tokens per query (mean in / out)", [f"{o['tokens_mean']['input']:.0f} / {o['tokens_mean']['output']:.0f}" for o in ops.values()])
+    row("tokens per query (mean in / out)", [f"{o['tokens_mean']['input']:,} / {o['tokens_mean']['output']:,}" for o in ops.values()])
     row("rewrite loops (count of cases)", [", ".join(f"{k}: {v}" for k, v in o["loops"].items()) for o in ops.values()])
     row("contexts the judge saw per case", [f"{max(config['contexts_per_case'])} max (limit {config['judge_max_contexts']})" for config in configs.values()])
     return "\n".join(lines)
