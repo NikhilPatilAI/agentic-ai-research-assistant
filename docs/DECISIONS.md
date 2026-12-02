@@ -103,11 +103,19 @@ Numbers come from the result files linked in the [README](../README.md#measured-
   written by an LLM from the source passage, so they share words with it; that favours BM25 and
   is a known bias of generated benchmarks. Hybrid costs 1.9 ms more than dense at p50 (15.9 vs 14.0 ms)
   ([results](../benchmarks/results/retrieval_methods_questions_20261202T073341Z.json)).
+* **Serving default: dense.** End to end, hybrid retrieval with reranking (ablation config C) gave
+  no measurable gain over dense retrieval (config B): answer correctness 0.6949 vs 0.6855 with
+  nearly identical 95% intervals, on 44 cases. The agent searches several times and reads up to 8
+  chunks, which hides the first-hit difference. Hybrid alone was not run end to end. So
+  `RETRIEVAL_MODE=dense` stays the default and hybrid is a switch, worth turning on when the
+  agent gets fewer searches or a smaller context ([ablation](../evaluation/results/ragas_v2/ablation_summary_20261202T114838Z.json)).
 
 ## D9. Local cross-encoder reranker
 
-* **Decision.** `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top 20 by default; Cohere stays
-  optional. A reranker failure keeps the original candidates instead of failing retrieval.
+* **Decision.** `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top 20 when reranking is on;
+  Cohere stays optional. A reranker failure keeps the original candidates instead of failing
+  retrieval. Reranking is off by default (`RERANKER=none`): end to end it added 1,445.68 ms at p50
+  per query (config C vs B) with no measurable quality gain.
 * **Consequences.** On title queries it lifts hybrid nDCG@10 from 0.8759 to 0.930 for 412.83 ms of CPU at p50. On the 200 frozen questions it lifts hybrid Recall@1 from 0.70 to 0.84 and
   MRR@10 from 0.8047 to 0.8913, at 459.9 ms p50 for the whole retrieval step. Fifty candidates add
   0.01 Recall@1 for more than twice the time (1,077.61 ms). `bge-reranker-base` reaches 0.86
@@ -121,8 +129,12 @@ Numbers come from the result files linked in the [README](../README.md#measured-
   `bind_tools`, tools run in parallel), fact check (structured verdict), rewrite, then synthesis
   or "I don't know". The retry loop lives in the graph, bounded by `AGENT_MAX_LOOPS=2`.
 * **Consequences.** Every decision is visible in state and in API responses, and loop
-  termination is tested. It spends fewer tokens than a free-running agent, which matters on the
-  free tier. `GRAPH_MODE=linear` keeps the old pipeline for the ablation.
+  termination is tested. `GRAPH_MODE=linear` keeps the old pipeline for comparison. On 44 cases
+  the graph raised answer correctness from 0.4395 to 0.6855 (non-overlapping 95% intervals),
+  refused 12 of 12 unanswerable questions (the linear pipeline 9), and wrongly refused 3 of 32
+  answerable ones (the linear pipeline 13) ([ablation](../evaluation/results/ragas_v2/ablation_summary_20261202T114838Z.json)). The price: 5.11 LLM calls per query
+  instead of 2.0, and slower answers; with web search, p50 10,678.7 ms vs 8,066.2 ms and p95
+  27,297.9 ms vs 10,005.9 ms, because the loop ran on 8 of 20 web queries ([latency](../evaluation/results/latency/latency_compare_20261202T110256Z.json)).
 
 ## D11. Shared rate limit in Redis
 
