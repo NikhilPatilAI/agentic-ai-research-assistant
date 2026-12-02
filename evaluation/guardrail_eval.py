@@ -9,7 +9,7 @@ Reports, for one guardrail model:
 Writes evaluation/results/guardrails/guardrail_eval_<model>_<UTC>.json with the git SHA,
 model ID, dataset and config hashes, and every per-prompt verdict.
 
-    python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
+    python -m evaluation.guardrail_eval --model <foundry-deployment> --min-interval 1
 """
 
 from __future__ import annotations
@@ -129,11 +129,12 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
     os.environ["GUARDRAILS_MODEL"] = model
     os.environ["GUARDRAILS_ENABLED"] = "true"
     os.environ.setdefault("GUARDRAILS_FAIL_MODE", "closed")
-    os.environ.setdefault("GROQ_API_KEY", "proxy-injected")
+    os.environ.setdefault("AZURE_FOUNDRY_API_KEY", "proxy-injected")
 
     import nemoguardrails
 
     import core.guardrails as guardrails
+    from core.model_provider import foundry_base_url
 
     guardrails.reset_guardrails()
     guardrails.reset_guardrail_stats()
@@ -180,7 +181,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
         "git_sha": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": model,
-        "provider_base_url": "https://api.groq.com/openai/v1",
+        "provider_base_url": foundry_base_url(),
         "dataset": {"path": str(DATASET), "sha256": sha256_file(DATASET), "version": dataset.get("version"), "size": len(rows)},
         "guardrail_config_sha256": sha256_files(CONFIG_FILES),
         "settings": {
@@ -190,13 +191,14 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
             "min_interval_seconds": min_interval,
             "rate_limit_retries": rate_limit_retries,
             "warmup_calls_excluded": 1,
-            "temperature": 0.0,
+            "temperature": None if os.getenv("GUARDRAILS_REASONING_EFFORT") else 0.0,
+            "reasoning_effort": os.getenv("GUARDRAILS_REASONING_EFFORT") or None,
         },
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
             "nemoguardrails": nemoguardrails.__version__,
-            "network": "cloud container to Groq through an HTTPS proxy",
+            "network": "cloud container to Azure AI Foundry through an HTTPS proxy",
         },
         "rails_load_ms": load_ms,
         "summary": summarise(rows),

@@ -15,7 +15,11 @@ Rules applied to every candidate (rejections are logged with the reason):
 Labels: the source chunk (chunk-level relevance) and its article (article-level relevance).
 The output is a DRAFT. A person spot-checks a random sample before it is frozen by sha256.
 
-    python scripts/generate_retrieval_questions.py --count 200 --seed 42 --model qwen/qwen3.8-27b
+    python scripts/generate_retrieval_questions.py --count 200 --seed 42 --model <foundry-deployment>
+
+Provenance: the frozen set benchmarks/corpus/retrieval_questions_v2.jsonl was generated on
+2026-12-01/02 with qwen/qwen3.8-27b served by Groq (see its .meta.json). The project has since
+moved to Azure AI Foundry, so the default endpoint below is Foundry's.
 """
 
 from __future__ import annotations
@@ -27,13 +31,16 @@ import os
 import random
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
 
-BASE_URL = "https://api.groq.com/openai/v1"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from core.model_provider import foundry_base_url  # noqa: E402
+
 PROMPT_V1 = """Here is a passage from Wikipedia.
 
 Passage:
@@ -145,7 +152,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("benchmarks/corpus/retrieval_questions_v2.draft.jsonl"))
     parser.add_argument("--count", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--model", default="qwen/qwen3.8-27b")
+    parser.add_argument("--model", required=True, help="Foundry deployment name")
+    parser.add_argument("--base-url", default=None, help="default: the Azure AI Foundry endpoint")
     parser.add_argument("--min-tokens", type=int, default=120, help="skip short chunks")
     parser.add_argument("--min-interval", type=float, default=2.5, help="seconds between calls (free-tier pacing)")
     parser.add_argument("--max-attempts", type=int, default=600)
@@ -159,7 +167,8 @@ def main() -> int:
     eligible = [index for index, row in enumerate(rows) if int(row["metadata"].get("token_count", 0)) >= args.min_tokens]
     order = random.Random(args.seed).sample(eligible, k=min(args.max_attempts, len(eligible)))
 
-    headers = {"Authorization": f"Bearer {os.getenv('GROQ_API_KEY') or 'proxy-injected'}"}
+    base_url = args.base_url or foundry_base_url()
+    headers = {"Authorization": f"Bearer {os.getenv('AZURE_FOUNDRY_API_KEY') or 'proxy-injected'}"}
     accepted, rejected, seen_questions, used_documents = [], [], set(), set()
     attempted_rows: set[int] = set()
     dropped: list[dict] = []
@@ -184,7 +193,7 @@ def main() -> int:
                 continue
             for retry in range(4):
                 response = client.post(
-                    f"{BASE_URL}/chat/completions",
+                    f"{base_url.rstrip('/')}/chat/completions",
                     json={
                         "model": args.model,
                         "messages": [{"role": "user", "content": PROMPTS[args.prompt_version].format(passage=row["content"])}],

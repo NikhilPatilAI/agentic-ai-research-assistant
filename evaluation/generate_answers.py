@@ -182,6 +182,8 @@ def main() -> int:
         "answers_file": str(checkpoint),
         "cases": len(cases),
         "completed": sum(1 for row in done.values() if not row.get("provider_failure")),
+        # Deployment names are free text; the model name each response reports is not.
+        "served_models": sorted({name for row in done.values() for name in (row.get("tokens_by_model") or {})}),
         **config,
     }
     (out_dir / f"answers_{fingerprint}.meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

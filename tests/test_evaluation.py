@@ -110,6 +110,13 @@ def test_judge_must_come_from_another_model_family():
         check_judge_independence("qwen/qwen3.8-32b", {"synthesis": "qwen/qwen3.8-27b"})
     with pytest.raises(SystemExit):  # the August 2026 setup
         check_judge_independence("opencode/nemotron-3.5-lightning-free", {"synthesis": "opencode/nemotron-3.5-lightning-free"})
+    # Foundry deployment names are free text; the served model name decides.
+    assert model_family("DeepSeek-V3.2") == "deepseek" and model_family("Kimi-K2-Thinking") == "moonshot"
+    assert model_family("gpt-5-mini-2025-08-07") == "openai" and model_family("o4-mini") == "openai"
+    assert model_family("deepseek-v3-0324") == "deepseek"
+    check_judge_independence("judge", {"synthesis": "chat"}, "DeepSeek-V3.2", ["gpt-5-mini-2025-08-07"])
+    with pytest.raises(SystemExit):
+        check_judge_independence("judge", {"synthesis": "chat"}, "gpt-4.1-2025-04-14", ["gpt-5-mini-2025-08-07"])
 
 
 def test_scoring_counts_false_refusals_and_refusal_accuracy():

@@ -51,8 +51,8 @@ def _fallback_answer(state: AgentState) -> SynthesisOutput:
     else:
         answer = (
             "I found source material, but the synthesis LLM is not configured or did not return "
-            "valid structured output. Review the cited sources below and set GROQ_API_KEY for "
-            "full answer generation."
+            "valid structured output. Review the cited sources below and set the Azure AI Foundry "
+            "endpoint, key and deployment (AZURE_FOUNDRY_*, PRIMARY_MODEL) for full answers."
         )
     return SynthesisOutput(
         answer=answer,
