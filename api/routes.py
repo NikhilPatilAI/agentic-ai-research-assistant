@@ -67,6 +67,20 @@ async def require_admin(x_admin_key: str | None = Header(default=None)) -> None:
 def _agent_steps(result: dict) -> list[dict]:
     timings = result.get("agent_timings", {})
     statuses = result.get("agent_statuses", {})
+    if result.get("graph_mode") == "agentic":
+        details = {
+            "router": f"route: {result.get('route') or 'n/a'}",
+            "research": f"{len(result.get('tool_calls') or [])} tool calls, {len(result.get('web_results', []))} web, {len(result.get('retrieved_chunks', []))} local",
+            "factcheck": f"verdict: {result.get('factcheck_verdict') or 'n/a'}",
+            "rewrite": f"{result.get('loop_count', 0)} loop(s)",
+            "synthesis": f"{result.get('confidence_score', 0.0):.0%} confidence",
+            "refuse": "answered I don't know",
+        }
+        return [
+            {"name": name.capitalize(), "status": statuses.get(name, "complete"), "detail": detail, "latency_ms": float(timings.get(name, 0.0))}
+            for name, detail in details.items()
+            if name in timings
+        ]
     return [
         {
             "name": "Research",
@@ -141,6 +155,14 @@ def _research_response(request: QueryRequest, result: dict) -> ResearchResponse:
         agent_steps=_agent_steps(result),
         claim_checks=claim_checks(answer, evidence),
         answer_quality=answer_quality(result, evidence),
+        graph_mode=result.get("graph_mode", ""),
+        route=result.get("route", ""),
+        route_reason=result.get("route_reason", ""),
+        tool_calls=list(result.get("tool_calls") or []),
+        loop_count=int(result.get("loop_count", 0)),
+        factcheck_verdict=result.get("factcheck_verdict", ""),
+        answer_refused=bool(result.get("answer_refused", False)),
+        llm_calls=dict(result.get("llm_calls") or {}),
     )
 
 
