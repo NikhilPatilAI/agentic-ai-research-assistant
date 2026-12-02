@@ -63,3 +63,7 @@ def test_question_generator_rejects_copied_and_unanswerable_questions():
     assert gen.validate({"question": good, "answer": "1889"}, passage, {good.casefold()}) == "duplicate question"
     assert gen.validate({"question": "What does the passage say about the landmark?", "answer": "1889"}, passage, set()) == "question refers to the passage"
     assert gen.validate({"question": "Opening year?", "answer": "1889"}, passage, set()).startswith("question has")
+    vague = "In which year did this famous iron landmark open to the public?"
+    assert gen.validate({"question": vague, "answer": "1889"}, passage, set()).startswith("vague reference")
+    circular = "Which Paris exposition was the Exposition Universelle landmark built for?"
+    assert gen.validate({"question": circular, "answer": "Exposition Universelle"}, passage, set()) == "answer appears in the question"
