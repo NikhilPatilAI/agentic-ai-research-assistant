@@ -144,6 +144,9 @@ without it the chunker refuses to build different chunks. Check a rebuild with
 
 ## Tests and CI
 
+`pytest -q` runs 103 tests: 101 pass and 2 are skipped locally (one needs a real Redis at
+`REDIS_TEST_URL`, which CI provides; one is an opt-in 50K-vector integration test).
+
 CI runs on every push: serving tests against a real Redis service plus a `pip-audit` that must
 be clean, evaluation and benchmark tests in their own environment, a Docker build, Kubernetes
 manifest checks, and a deployment of the image to a local kind cluster that must pass its
