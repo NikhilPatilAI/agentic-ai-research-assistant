@@ -1,0 +1,160 @@
+{
+  "provider": "azure_foundry",
+  "captured_at": "2026-12-02T10:24:08.900605+00:00",
+  "git_sha": "9ae188a472703025d6c02003803b404e40a7bbfe",
+  "endpoint": "https://<resource>.services.ai.azure.com/openai/v1/",
+  "api": "OpenAI-compatible v1 chat completions",
+  "deployments": [
+    {
+      "deployment": "gpt-6-sol",
+      "served_model": "gpt-6-sol-2026-09-22",
+      "short_request_ms": {
+        "samples": [
+          1541.7,
+          1200.1,
+          1513.6
+        ],
+        "median": 1513.6
+      },
+      "non_default_temperature_accepted": false,
+      "temperature_error": "Unsupported value: 'temperature' does not support 0.1 with this model. Only the default (1) value is supported.",
+      "function_tools_on_chat_completions_by_reasoning_effort": {
+        "None": {
+          "ok": false,
+          "status": 400,
+          "error": "Function tools with reasoning_effort are not supported for gpt-6-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+        },
+        "none": {
+          "ok": true,
+          "ms": 1516.9,
+          "tool_calls": [
+            "search_local_corpus"
+          ]
+        },
+        "low": {
+          "ok": false,
+          "status": 400,
+          "error": "Function tools with reasoning_effort are not supported for gpt-6-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+        }
+      },
+      "rate_limits_per_minute": {
+        "x-ratelimit-limit-requests": "5000",
+        "x-ratelimit-limit-tokens": "5000000"
+      }
+    },
+    {
+      "deployment": "gpt-6-astra",
+      "served_model": "gpt-6-astra-2026-09-03",
+      "short_request_ms": {
+        "samples": [
+          1401.8,
+          1158.2,
+          1200.0
+        ],
+        "median": 1200.0
+      },
+      "non_default_temperature_accepted": false,
+      "temperature_error": "Unsupported value: 'temperature' does not support 0.1 with this model. Only the default (1) value is supported.",
+      "function_tools_on_chat_completions_by_reasoning_effort": {
+        "None": {
+          "ok": false,
+          "status": 400,
+          "error": "Function tools with reasoning_effort are not supported for gpt-6-astra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+        },
+        "none": {
+          "ok": false,
+          "status": 400,
+          "error": "Unsupported value: 'reasoning_effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'."
+        },
+        "low": {
+          "ok": false,
+          "status": 400,
+          "error": "Function tools with reasoning_effort are not supported for gpt-6-astra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+        }
+      },
+      "rate_limits_per_minute": {
+        "x-ratelimit-limit-requests": "3500",
+        "x-ratelimit-limit-tokens": "3500000"
+      }
+    },
+    {
+      "deployment": "gpt-5.6-sol",
+      "served_model": "gpt-5.6-sol-2026-07-09",
+      "short_request_ms": {
+        "samples": [
+          798.6,
+          792.3,
+          1032.4
+        ],
+        "median": 798.6
+      },
+      "non_default_temperature_accepted": false,
+      "temperature_error": "Unsupported value: 'temperature' does not support 0.1 with this model. Only the default (1) value is supported.",
+      "function_tools_on_chat_completions_by_reasoning_effort": {
+        "None": {
+          "ok": true,
+          "ms": 1003.0,
+          "tool_calls": [
+            "search_local_corpus"
+          ]
+        },
+        "none": {
+          "ok": true,
+          "ms": 1164.0,
+          "tool_calls": [
+            "search_local_corpus"
+          ]
+        },
+        "low": {
+          "ok": false,
+          "status": 400,
+          "error": "Function tools with reasoning_effort are not supported for gpt-5.6-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+        }
+      },
+      "rate_limits_per_minute": {
+        "x-ratelimit-limit-requests": "3250",
+        "x-ratelimit-limit-tokens": "3250000"
+      }
+    },
+    {
+      "deployment": "DeepSeek-V4.1-Flash-1017",
+      "served_model": "DeepSeek-V4.1-Flash-1017",
+      "short_request_ms": {
+        "samples": [
+          535.2,
+          623.2,
+          675.5
+        ],
+        "median": 623.2
+      },
+      "non_default_temperature_accepted": true,
+      "temperature_error": null,
+      "function_tools_on_chat_completions_by_reasoning_effort": {
+        "None": {
+          "ok": true,
+          "ms": 436.0,
+          "tool_calls": [
+            "search_local_corpus"
+          ]
+        },
+        "none": {
+          "ok": true,
+          "ms": 496.9,
+          "tool_calls": [
+            "search_local_corpus"
+          ]
+        },
+        "low": {
+          "ok": false,
+          "status": 400,
+          "error": "Property reasoning_effort has an invalid value: low. Allowed values are: none ,high ,max."
+        }
+      },
+      "rate_limits_per_minute": {
+        "x-ratelimit-limit-requests": "500",
+        "x-ratelimit-limit-tokens": "500000"
+      }
+    }
+  ],
+  "note": "Round-trip times are from a cloud container through an HTTPS proxy, 3 samples each; a smoke probe, not a benchmark."
+}
