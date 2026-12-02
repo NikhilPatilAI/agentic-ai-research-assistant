@@ -11,10 +11,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from api.rate_limit import limiter
 from core.logging import request_id_var
-
-
-_rate_buckets: dict[str, list[float]] = {}
 
 
 def configure_middleware(app: FastAPI) -> None:
@@ -46,20 +44,18 @@ def configure_middleware(app: FastAPI) -> None:
             response.headers["X-Request-ID"] = request_id
             return response
 
-        limit = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
-        now = time.time()
         client = request.client.host if request.client else "unknown"
-        bucket = [ts for ts in _rate_buckets.get(client, []) if now - ts < 60]
-
-        if len(bucket) >= limit:
+        decision = limiter.hit(client)
+        if not decision.allowed:
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Rate limit exceeded. Try again shortly."},
+                headers={"Retry-After": str(max(1, round(decision.retry_after_seconds))), "X-Request-ID": request_id},
             )
 
-        bucket.append(now)
-        _rate_buckets[client] = bucket
         response = await call_next(request)
+        response.headers["X-RateLimit-Limit"] = str(decision.limit)
+        response.headers["X-RateLimit-Remaining"] = str(max(0, decision.limit - decision.count))
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
