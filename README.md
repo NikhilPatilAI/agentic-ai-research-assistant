@@ -128,16 +128,17 @@ without it the chunker refuses to build different chunks. Check a rebuild with
 
 ## Tests and CI
 
-100 tests pass and 1 opt-in test (the 50K index gate) is skipped. CI runs four jobs on every
-push: serving tests plus a `pip-audit` that must be clean (96 tests), evaluation and benchmark
-tests in their own environment (5 tests), a Docker build, and Kubernetes manifest checks.
+CI runs on every push: serving tests against a real Redis service plus a `pip-audit` that must
+be clean, evaluation and benchmark tests in their own environment, a Docker build, Kubernetes
+manifest checks, and a deployment of the image to a local kind cluster that must pass its
+readiness probe.
 Accepted risks in the evaluation-only dependencies are listed in [SECURITY.md](SECURITY.md).
 
 ## Limits
 
 * Groq's free tier allows 8,000 tokens and 1,000 output tokens per minute for
   `qwen/qwen3.8-27b`. One agentic query uses several LLM calls, so throughput is low.
-* The Kubernetes manifests are checked as YAML only; they have not been applied to a cluster.
+* Kubernetes: every push deploys the manifests to a local kind cluster in CI and checks `/health/ready` ([evidence](evaluation/results/deployment/kind_ci_20261202.json)). They have never run on a cloud cluster, with real Redis, or under load.
 * The guardrail set has 40 prompts written for this project. It shows the guardrail works; it
   does not prove coverage of every attack.
 * Chunk IDs depend on `tiktoken`'s vocabulary; see the corpus note above.
