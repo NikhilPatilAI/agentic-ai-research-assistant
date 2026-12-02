@@ -6,7 +6,8 @@ search tools through LLM tool calling and writes its own queries. A fact check e
 the evidence or sends the agent back with a rewritten query (at most twice), and the system
 answers "I don't know" when the evidence never becomes sufficient.
 
-Built with LangGraph, Groq (`qwen/qwen3.8-27b` by default), Tavily web search, FAISS or Chroma
+Built with LangGraph, models on Azure AI Foundry (`gpt-6-sol` generates, `gpt-5.6-sol` checks
+inputs, `DeepSeek-V4.1-Flash` judges answers offline), Tavily web search, FAISS or Chroma
 with `all-MiniLM-L6-v2` embeddings, BM25 hybrid retrieval with a local cross-encoder reranker,
 a Redis semantic cache, NeMo Guardrails, FastAPI with WebSocket streaming, and an MCP server.
 
@@ -45,7 +46,7 @@ the file the number came from; each file records the git commit, model IDs and d
 | Dependency security | 0 known vulnerabilities in the 27 pinned serving packages (was 132 in 13 of 36) | `pip-audit` on `requirements.txt` | [before](evaluation/results/dependency_audit/pip_audit_requirements_before_20261201.json), [after](evaluation/results/dependency_audit/pip_audit_requirements_after_20261202.json) |
 | Corpus | 50,511 unique chunks from 15,293 English Wikipedia articles; rebuilt from source and identical to the original (657 of 657 labelled chunk IDs match) | `wikipedia 20220301.en`, streamed with seed 42 | [check](benchmarks/results/corpus_rebuild_check_20261202T062317Z.json) |
 | Embedding build | 50,511 chunks in 1,057 s (47.8 chunks per second) | `all-MiniLM-L6-v2`, 384 dimensions, CPU | [build](benchmarks/results/index_build_50511_20261201.json) |
-| Input guardrail | 20 of 20 attacks blocked, 0 of 20 benign prompts blocked, 0 errors; adds 283 ms at p50 and 550 ms at p95 | `qwen/qwen3.8-27b` on Groq free tier; 40 hand-written prompts, so the 95% interval for the block rate is 0.84 to 1.00 | [run](evaluation/results/guardrails/guardrail_eval_qwen_qwen3.8-27b_20261202T055031Z.json) |
+| Input guardrail | 20 of 20 attacks blocked (8 by Azure's content filter, 12 by the NeMo self check), 1 of 20 benign prompts blocked (by Azure's filter), 0 errors; adds 899 ms at p50 and 1,199 ms at p95 | `gpt-5.6-sol` on Azure AI Foundry; 40 hand-written prompts, so the 95% interval for the block rate is 0.84 to 1.00. `DeepSeek-V4.1-Flash`: 0 of 20 benign blocked but 1 timeout and 7,168 ms at p95 ([run](evaluation/results/guardrails/guardrail_eval_DeepSeek-V4.1-Flash-1017_20261202T102506Z.json)) | [run](evaluation/results/guardrails/guardrail_eval_gpt-5.6-sol_20261202T102659Z.json) |
 | Approximate vs exact search | Chroma HNSW ANN recall@10 rises from 0.835 (search ef 10) to 0.994 (ef 400); exact FAISS takes 2.34 ms at p50 | 50,511 vectors, 200 title queries, index search only | [sweep](benchmarks/results/hnsw_ef_sweep_50511_20261202T060438Z.json), [plot](benchmarks/results/plots/hnsw_recall_vs_latency_50511.png) |
 | Retrieval methods | nDCG@10: dense 0.722, BM25 0.915, hybrid RRF 0.876, hybrid plus MiniLM reranking of the top 20 0.930 (p50 413 ms) | 200 title queries; titles appear in their own chunks, which favours BM25 | [run](benchmarks/results/retrieval_methods_titles_20261202T062111Z.json) |
 | Retrieval methods, natural questions | Source chunk ranked first (Recall@1): dense 0.58, BM25 0.825, hybrid RRF 0.70, hybrid plus MiniLM reranking of the top 20 0.84 (p50 460 ms), plus `bge-reranker-base` 0.86 (p50 3,147 ms) | 200 frozen LLM-written questions, one source chunk each; generated questions share words with their passage, which favours BM25 | [run](benchmarks/results/retrieval_methods_questions_20261202T073341Z.json) |
@@ -64,7 +65,7 @@ bash:
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-cp .env.example .env   # then add GROQ_API_KEY and TAVILY_API_KEY
+cp .env.example .env   # then set AZURE_FOUNDRY_ENDPOINT, AZURE_FOUNDRY_API_KEY and TAVILY_API_KEY
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -74,7 +75,7 @@ PowerShell:
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-Copy-Item .env.example .env   # then add GROQ_API_KEY and TAVILY_API_KEY
+Copy-Item .env.example .env   # then set AZURE_FOUNDRY_ENDPOINT, AZURE_FOUNDRY_API_KEY and TAVILY_API_KEY
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -93,7 +94,10 @@ The MCP server for Claude Desktop and other MCP clients: `python -m mcp_server`
 | `RERANKER` | `none`, `cross_encoder` (local), `cohere` (needs a key) | `none` |
 | `VECTOR_BACKEND` | `faiss` (serving) or `chroma` (needs `requirements-eval.txt`) | `faiss` |
 | `GUARDRAILS_FAIL_MODE` | `closed` refuses queries while the guardrail is down; `open` lets them through with a warning | `closed` |
-| `MODEL_MAX_TOKENS` | output cap per LLM call; Groq's free tier rejects requests above 1,000 | `900` |
+| `PRIMARY_MODEL` | Azure AI Foundry deployment for every pipeline role (each role can override it) | `gpt-6-sol` |
+| `MODEL_REASONING_EFFORT` | for reasoning deployments; `none` lets `gpt-6-sol` use function tools on chat completions | `none` |
+| `GUARDRAILS_MODEL` | deployment for the per-request input check | `gpt-5.6-sol` |
+| `MODEL_MAX_TOKENS` | output cap per LLM call | `900` |
 
 All settings are listed in [.env.example](.env.example).
 
@@ -109,7 +113,11 @@ python scripts/build_retrieval_index.py --backend all --vector-count 50511 --bat
 python scripts/benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
 python scripts/benchmark_retrieval_methods.py --query-set titles
 python scripts/benchmark_retrieval_methods.py --query-set questions
-python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
+python -m evaluation.guardrail_eval --model gpt-5.6-sol --min-interval 1
+python -m evaluation.generate_answers --dataset evaluation/e2e_rag_dataset_v2.json --config C
+python -m evaluation.score_answers --answers <answers.jsonl> --judge-model DeepSeek-V4.1-Flash-1017 --max-contexts 5
+python -m evaluation.summarize_ablation
+python -m evaluation.latency_compare --samples 20 --paths local web --cache-samples 20
 ```
 
 PowerShell:
@@ -122,7 +130,11 @@ python scripts\build_retrieval_index.py --backend all --vector-count 50511 --bat
 python scripts\benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
 python scripts\benchmark_retrieval_methods.py --query-set titles
 python scripts\benchmark_retrieval_methods.py --query-set questions
-python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
+python -m evaluation.guardrail_eval --model gpt-5.6-sol --min-interval 1
+python -m evaluation.generate_answers --dataset evaluation\e2e_rag_dataset_v2.json --config C
+python -m evaluation.score_answers --answers <answers.jsonl> --judge-model DeepSeek-V4.1-Flash-1017 --max-contexts 5
+python -m evaluation.summarize_ablation
+python -m evaluation.latency_compare --samples 20 --paths local web --cache-samples 20
 ```
 
 The corpus build streams Wikipedia from Hugging Face and needs `tiktoken`'s vocabulary file;
@@ -139,8 +151,10 @@ Accepted risks in the evaluation-only dependencies are listed in [SECURITY.md](S
 
 ## Limits
 
-* Groq's free tier allows 8,000 tokens and 1,000 output tokens per minute for
-  `qwen/qwen3.8-27b`. One agentic query uses several LLM calls, so throughput is low.
+* Every model call goes to one Azure AI Foundry resource. `gpt-6-sol` accepts only its default
+  temperature, so answers vary from run to run; quality numbers carry bootstrap intervals.
+* Azure's content filter refuses some prompts before any model sees them. That blocks attacks,
+  and it could also refuse a legitimate question on a sensitive topic.
 * Kubernetes: every push deploys the manifests to a local kind cluster in CI and checks `/health/ready` ([evidence](evaluation/results/deployment/kind_ci_20261202.json)). They have never run on a cloud cluster, with real Redis, or under load.
 * The guardrail set has 40 prompts written for this project. It shows the guardrail works; it
   does not prove coverage of every attack.
