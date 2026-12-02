@@ -28,6 +28,18 @@ class VectorStoreBackend(ABC):
         return [document for document, _ in self.similarity_search_with_score(query, k)]
 
     @abstractmethod
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        """Ranked (chunk id, cosine similarity) pairs."""
+
+    @abstractmethod
+    def get_records(self, ids: list[str]) -> list[dict]:
+        """Records ({id, content, metadata}) in the order of ``ids``; unknown ids are skipped."""
+
+    @abstractmethod
+    def all_records(self) -> list[dict]:
+        """Every record ({id, content, metadata}); used to build the BM25 index."""
+
+    @abstractmethod
     def count(self) -> int: ...
 
     @abstractmethod
@@ -146,6 +158,27 @@ class FaissVectorStore(VectorStoreBackend):
                 for score, position in zip(scores[0], positions[0])
                 if position >= 0
             ]
+
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        with self._lock:
+            if self.index is None or not self.records:
+                return []
+            scores, positions = self.index.search(self._encode_query(query), min(k, len(self.records)))
+            return [(self.records[p]["id"], float(score)) for score, p in zip(scores[0], positions[0]) if p >= 0]
+
+    def _by_id(self) -> dict:
+        if getattr(self, "_id_map_size", -1) != len(self.records):
+            self._id_map = {record["id"]: record for record in self.records}
+            self._id_map_size = len(self.records)
+        return self._id_map
+
+    def get_records(self, ids: list[str]) -> list[dict]:
+        with self._lock:
+            by_id = self._by_id()
+            return [by_id[item] for item in ids if item in by_id]
+
+    def all_records(self) -> list[dict]:
+        return list(self.records)
 
     def count(self) -> int:
         return len(self.records)
@@ -268,6 +301,29 @@ class ChromaVectorStore(VectorStoreBackend):
         return [
             (Document(page_content=text, metadata=meta or {}), float(1.0 - distance))
             for text, meta, distance in zip(result["documents"][0], result["metadatas"][0], result["distances"][0])
+        ]
+
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        if not self.count():
+            return []
+        result = self.collection.query(query_texts=[query], n_results=min(k, self.count()), include=["distances"])
+        return [(item, float(1.0 - distance)) for item, distance in zip(result["ids"][0], result["distances"][0])]
+
+    def get_records(self, ids: list[str]) -> list[dict]:
+        if not ids:
+            return []
+        data = self.collection.get(ids=list(ids), include=["documents", "metadatas"])
+        found = {
+            item: {"id": item, "content": text, "metadata": meta or {}}
+            for item, text, meta in zip(data["ids"], data["documents"], data["metadatas"])
+        }
+        return [found[item] for item in ids if item in found]
+
+    def all_records(self) -> list[dict]:
+        data = self.collection.get(include=["documents", "metadatas"])
+        return [
+            {"id": item, "content": text, "metadata": meta or {}}
+            for item, text, meta in zip(data["ids"], data["documents"], data["metadatas"])
         ]
 
     def count(self) -> int:
