@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-12-02T06:56:53.932713+00:00",
   "git_sha": "eb4d8855f3abc867403f7bb683df06164fef30dc",
-  "status": "draft: not frozen; needs a human spot check",
+  "status": "frozen: approved by the project owner after a 30-question spot check on 2026-12-02",
   "model": "qwen/qwen3.8-27b",
   "seed": 42,
   "temperature": 0.2,
