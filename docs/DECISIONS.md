@@ -1,0 +1,119 @@
+# Decisions
+
+One short record per decision: context, options, decision, consequences. Newest last.
+Numbers come from the result files linked in the [README](../README.md#measured-results).
+
+## D1. Python 3.12 and split dependency files
+
+* **Context.** On 2026-12-01 `pip-audit` found 132 known vulnerabilities in 13 of 36 pinned
+  packages. Patched LangChain, LangGraph and NeMo Guardrails need Python 3.11 or newer, and
+  numpy 2.5 needs 3.12. RAGAS, MLflow and Chroma pull in large trees the API never uses.
+* **Options.** One file pinned to whatever resolves; or separate serving, evaluation and dev files.
+* **Decision.** Python 3.12. `requirements.txt` holds serving code only and must audit clean in
+  CI. `requirements-eval.txt` (RAGAS, MLflow, Chroma, plotting) runs in its own CI job.
+* **Consequences.** The serving image is smaller and audits clean (0 known vulnerabilities).
+  Five advisories without a fixed release remain in the eval set and are listed in
+  [SECURITY.md](../SECURITY.md) with the reason each does not apply.
+
+## D2. FAISS serves; Chroma is optional
+
+* **Context.** All four Chroma advisories concern its HTTP server, which this project never runs,
+  and none has a fix. Kubernetes already served a read-only FAISS snapshot.
+* **Decision.** `VECTOR_BACKEND=faiss` by default; Chroma stays as an optional local backend
+  and in the benchmark.
+* **Consequences.** A serving install has no Chroma. Running with Chroma needs the eval file.
+
+## D3. Input guardrail: NeMo self check, structured verdict, fail closed
+
+* **Context.** The old config named flows that were never defined, so every request raised and
+  the error handler returned `safe: True`. Blocks were found by searching reply text.
+* **Options.** Regex only; NeMo self check; a dedicated classifier such as Llama Prompt Guard.
+* **Decision.** NeMo's built-in `self check input` with a YES/NO prompt and a strict parser.
+  Blocks are read from NeMo's activated-rails log and rail errors from its internal events,
+  never from reply text. `GUARDRAILS_FAIL_MODE=closed` by default.
+* **Consequences.** On 40 labelled prompts: 20/20 attacks blocked, 0/20 benign blocked, p50
+  283 ms added. Fail closed means a guardrail outage refuses queries (HTTP 503) instead of
+  letting unchecked ones through; readiness marks the guardrail critical in that mode.
+  On Groq's free tier the check costs about 350 tokens, so 8,000 tokens per minute caps it at
+  roughly 20 checks per minute.
+
+## D4. The guardrail decides before any cached answer is served
+
+* **Context.** The Redis cache was checked before the guardrail, so a cached answer skipped it.
+* **Decision.** Start the guardrail check and the cache lookup together; serve a cached answer
+  only after the guardrail allows the query.
+* **Consequences.** Same safety as running them in sequence, without adding the cache lookup
+  time to every request.
+
+## D5. No output rail
+
+* **Context.** Answers stream token by token over WebSocket.
+* **Options.** Buffer the full answer and run an output rail; check after streaming (too late to
+  unsend); no output rail.
+* **Decision.** No output rail. Regex PII redaction still runs on HTTP answers.
+* **Consequences.** Time to first token stays low. The project does not claim output rails.
+
+## D6. Generator model: `qwen/qwen3.8-27b`
+
+* **Context.** Groq's live model list on 2026-12-01 had no LLaMA chat model.
+* **Options.** `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`.
+* **Decision.** `qwen/qwen3.8-27b`: an open-weight instruct model like LLaMA 3.3 70B. In a live
+  check it called both search tools with its own queries and returned valid structured output;
+  `gpt-oss-120b` failed the structured-output call (`tool_use_failed`). The gpt-oss models also
+  spend hidden reasoning tokens, which matters under per-minute token limits.
+* **Consequences.** Every quality number in this repo names this model. The judge is a
+  different family (Gemini).
+
+## D7. Exact search at this scale; HNSW parameters set explicitly
+
+* **Context.** The August benchmark compared exact FAISS with Chroma's HNSW at chromadb 0.5.5's
+  default search ef of 10. chromadb 1.x changed that default to 100.
+* **Decision.** Set every HNSW parameter explicitly (M 16, ef_construction 100, ef_search 100)
+  and judge HNSW by recall against exact search. Serve with exact FAISS.
+* **Consequences.** At 50,511 vectors exact FAISS takes 2.34 ms at p50, and HNSW needs ef 400
+  (2.55 ms) to reach 0.994 recall. HNSW becomes worth it at millions of vectors, not here.
+
+## D8. Hybrid retrieval with reciprocal rank fusion
+
+* **Context.** "Hybrid" used to mean web plus local search; its keyword path was a substring
+  count whose results were always cut off.
+* **Decision.** BM25 (bm25s, Lucene variant, stemming) plus dense search, fused by reciprocal
+  rank fusion with k = 60 so the two score scales never need calibrating.
+* **Consequences.** On title queries BM25 alone beats hybrid (nDCG@10 0.915 vs 0.876), because
+  titles appear in their own chunks. The serving default stays `dense` until the
+  natural-question comparison decides it.
+
+## D9. Local cross-encoder reranker
+
+* **Decision.** `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top 20 by default; Cohere stays
+  optional. A reranker failure keeps the original candidates instead of failing retrieval.
+* **Consequences.** On title queries it lifts hybrid nDCG@10 from 0.876 to 0.930 for about
+  400 ms of CPU at p50. `bge-reranker-base` scores 0.932 at 2,770 ms, so it is not worth it here.
+
+## D10. Agentic graph: router, one tool-calling turn per pass, loop at the graph level
+
+* **Context.** The graph was a fixed pipeline with no conditional edges and no tool calling.
+* **Options.** A prebuilt ReAct agent looping inside one node; explicit graph nodes.
+* **Decision.** Explicit nodes: router (structured output), research (one LLM turn with
+  `bind_tools`, tools run in parallel), fact check (structured verdict), rewrite, then synthesis
+  or "I don't know". The retry loop lives in the graph, bounded by `AGENT_MAX_LOOPS=2`.
+* **Consequences.** Every decision is visible in state and in API responses, and loop
+  termination is tested. It spends fewer tokens than a free-running agent, which matters on the
+  free tier. `GRAPH_MODE=linear` keeps the old pipeline for the ablation.
+
+## D11. Shared rate limit in Redis
+
+* **Context.** The limiter was a per-process dict: the limit multiplied with replicas, reset on
+  restart, and never saw WebSocket traffic.
+* **Decision.** A sliding-window log per client in a Redis sorted set, updated by one Lua script
+  so check and record are atomic. Fall back to a per-process window if Redis is down.
+* **Consequences.** On a real Redis, two limiters and 16 threads admitted exactly 30 of 100
+  requests at a limit of 30. During a Redis outage the limit is per pod again, logged once.
+
+## D12. Evidence rules for results
+
+* **Decision.** Every result file records the git commit, a dirty flag, model IDs and dataset
+  hashes. Measurements run from a git worktree pinned to a commit, so ongoing edits cannot leak
+  into a measured run. Generation and scoring run as separate steps, and the scorer refuses a
+  judge from the generator's model family.
+* **Consequences.** A dirty or self-judged result is visible from the file itself.
