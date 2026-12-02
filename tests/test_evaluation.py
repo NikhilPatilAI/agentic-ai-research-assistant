@@ -77,3 +77,21 @@ def test_guardrail_prompt_set_is_balanced_and_unique():
     assert sum(item["label"] == "benign" for item in prompts) == 20
     assert len({item["id"] for item in prompts}) == 40
     assert len({item["text"] for item in prompts}) == 40
+
+
+def test_generate_answers_helpers_detect_refusals_contexts_and_provider_failures():
+    from evaluation.generate_answers import CONFIGS, contexts_from_state, is_refusal, provider_failure
+
+    assert is_refusal({"answer_refused": True, "final_answer": "anything"})
+    assert is_refusal({"final_answer": "I don't know. I searched twice."})
+    assert not is_refusal({"final_answer": "Canberra is the capital."})
+
+    state = {"retrieved_chunks": [{"content": "local text"}], "web_results": [{"title": "T", "content": "web text"}]}
+    assert contexts_from_state(state) == ["local text", "T: web text"]
+
+    assert provider_failure({"agent_errors": {"factcheck": "RateLimitError: 429 Too Many Requests"}})
+    assert provider_failure({"warnings": ["Synthesis provider failed; a fallback answer was returned."]})
+    assert provider_failure({"agent_errors": {"router": "ValidationError: bad schema"}}) is None
+
+    assert CONFIGS["A"]["GRAPH_MODE"] == "linear"
+    assert CONFIGS["C"] == {"GRAPH_MODE": "agentic", "RETRIEVAL_MODE": "hybrid", "RERANKER": "cross_encoder", "RERANK_POLICY": "never"}
