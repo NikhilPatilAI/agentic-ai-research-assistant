@@ -34,7 +34,7 @@ from pathlib import Path
 import httpx
 
 BASE_URL = "https://api.groq.com/openai/v1"
-PROMPT = """Here is a passage from Wikipedia.
+PROMPT_V1 = """Here is a passage from Wikipedia.
 
 Passage:
 \"\"\"{passage}\"\"\"
@@ -46,6 +46,16 @@ Write ONE question that a curious person might type into a search box, such that
 - it is 6 to 30 words long and ends with a question mark.
 
 Return only JSON: {{"question": "...", "answer": "short answer copied from the passage"}}"""
+
+# v2 adds one rule after a manual review found 23 of 200 v1 questions that did not name their
+# subject ("the band", "the game", a bare surname), which makes them ambiguous across the corpus.
+PROMPT_V2 = PROMPT_V1.replace(
+    "- the question makes sense without seeing the passage (name the subject; never say \"the passage\" or \"this article\");",
+    "- the question makes sense without seeing the passage: name the subject explicitly (a person's full name, the "
+    "title of a work, the name of a place, team or organization); never write \"the band\", \"the album\", "
+    "\"the game\", \"the team\", \"the village\" or a bare surname, and never say \"the passage\" or \"this article\";",
+)
+PROMPTS = {"v1": PROMPT_V1, "v2": PROMPT_V2}
 
 WORD = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)?")
 
@@ -112,6 +122,8 @@ def main() -> int:
     parser.add_argument("--max-attempts", type=int, default=600)
     parser.add_argument("--top-up", type=Path, help="existing draft to keep; new questions fill the gaps")
     parser.add_argument("--drop", default="", help="comma-separated qids to remove from --top-up first")
+    parser.add_argument("--drop-reason", default="", help="why the dropped qids were removed (recorded in the meta file)")
+    parser.add_argument("--prompt-version", choices=sorted(PROMPTS), default="v1")
     args = parser.parse_args()
 
     rows = [json.loads(line) for line in args.corpus.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -130,12 +142,14 @@ def main() -> int:
         attempted_rows |= {item["row_index"] for item in previous_meta.get("rejections", [])}
         for item in previous:
             used_documents.add(item["document_id"])
+            item.setdefault("prompt_version", "v1")
             if item["qid"] in drop:
-                dropped.append(item)
+                dropped.append({**item, "drop_reason": args.drop_reason or "named on the command line"})
                 continue
             accepted.append(item)
             seen_questions.add(item["question"].casefold())
         rejected = list(previous_meta.get("rejections", []))
+        previous_meta_dropped = list(previous_meta.get("dropped_after_review", []))
         next_qid = max(int(item["qid"][1:]) for item in previous) + 1
     else:
         next_qid = 1
@@ -155,7 +169,7 @@ def main() -> int:
                     f"{BASE_URL}/chat/completions",
                     json={
                         "model": args.model,
-                        "messages": [{"role": "user", "content": PROMPT.format(passage=row["content"])}],
+                        "messages": [{"role": "user", "content": PROMPTS[args.prompt_version].format(passage=row["content"])}],
                         "temperature": 0.2,
                         "max_tokens": 200,
                         "seed": args.seed,
@@ -192,6 +206,7 @@ def main() -> int:
                         "source_row_index": row_index,
                         "document_id": row["document_id"],
                         "title": row["metadata"].get("title"),
+                        "prompt_version": args.prompt_version,
                     }
                 )
                 next_qid += 1
@@ -210,7 +225,8 @@ def main() -> int:
         "model": args.model,
         "seed": args.seed,
         "temperature": 0.2,
-        "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
+        "prompt_version": args.prompt_version,
+        "prompt_sha256": {name: hashlib.sha256(text.encode()).hexdigest() for name, text in PROMPTS.items()},
         "corpus_sha256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
         "min_chunk_tokens": args.min_tokens,
         "accepted": len(accepted),
@@ -220,7 +236,7 @@ def main() -> int:
         "output_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
         "rejections": rejected,
         "top_up_of": str(args.top_up) if args.top_up else None,
-        "dropped_after_review": dropped,
+        "dropped_after_review": dropped + previous_meta_dropped if args.top_up else dropped,
     }
     args.output.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({key: meta[key] for key in ("accepted", "rejected", "rejection_reasons", "total_tokens_used")}, indent=2))
