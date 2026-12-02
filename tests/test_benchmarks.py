@@ -67,3 +67,25 @@ def test_question_generator_rejects_copied_and_unanswerable_questions():
     assert gen.validate({"question": vague, "answer": "1889"}, passage, set()).startswith("vague reference")
     circular = "Which Paris exposition was the Exposition Universelle landmark built for?"
     assert gen.validate({"question": circular, "answer": "Exposition Universelle"}, passage, set()) == "answer appears in the question"
+
+
+def test_top_up_never_retries_a_chunk_dropped_in_any_earlier_round(tmp_path):
+    import importlib.util
+    import json
+
+    spec = importlib.util.spec_from_file_location("gen", "scripts/generate_retrieval_questions.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+
+    draft = tmp_path / "draft.jsonl"
+    rows = [{"qid": f"q{i:03d}", "question": f"Q{i}?", "source_row_index": i, "document_id": f"d{i}"} for i in (1, 2, 3)]
+    draft.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    earlier = {"qid": "q004", "question": "old?", "source_row_index": 40, "document_id": "d40", "drop_reason": "vague"}
+    draft.with_suffix(".meta.json").write_text(json.dumps({"rejections": [{"row_index": 50, "reason": "copies"}], "dropped_after_review": [earlier]}))
+
+    state = gen.load_previous(draft, {"q002"}, "vague subject")
+    assert [r["qid"] for r in state["accepted"]] == ["q001", "q003"]
+    assert {d["qid"] for d in state["dropped"]} == {"q002", "q004"}  # earlier drops are kept
+    assert {1, 2, 3, 40, 50} <= state["attempted_rows"]  # dropped rows count as tried
+    assert {"d2", "d40"} <= state["used_documents"]
+    assert state["next_qid"] == 5
