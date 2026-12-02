@@ -351,7 +351,7 @@ def get_vector_store(embeddings=None, reset: bool = False) -> VectorStoreBackend
     from retrieval.embeddings import get_embedding_function
 
     global _backend, _backend_signature
-    name = os.getenv("VECTOR_BACKEND", "chroma").lower()
+    name = os.getenv("VECTOR_BACKEND", "faiss").lower()
     signature = (name, os.getenv("CHROMA_PERSIST_DIR"), os.getenv("FAISS_PERSIST_DIR"), id(embeddings))
     if name not in {"chroma", "faiss"}:
         raise ValueError("VECTOR_BACKEND must be 'chroma' or 'faiss'")

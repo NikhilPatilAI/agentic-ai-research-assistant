@@ -52,7 +52,7 @@ async def health_check():
         "pipeline_steps": ["research", "retrieval", "factcheck", "synthesis"],
         "features": {
             "web_search": bool(os.getenv("TAVILY_API_KEY")),
-            "vector_backend": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+            "vector_backend": os.getenv("VECTOR_BACKEND", "faiss").lower(),
             "reranking_cohere": bool(os.getenv("COHERE_API_KEY"))
             and os.getenv("RERANK_POLICY", "auto").lower() != "never",
             "semantic_cache": True,
