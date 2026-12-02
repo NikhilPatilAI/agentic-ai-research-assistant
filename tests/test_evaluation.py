@@ -202,3 +202,16 @@ def test_ablation_summary_merges_metric_passes_and_keeps_last_valid_row(tmp_path
     rows = [{"case_id": "c1", "provider_failure": "429"}, {"case_id": "c1", "provider_failure": None, "answer": "ok"}]
     answers.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
     assert load_rows(answers) == [rows[1]]
+
+
+def test_refusal_verdict_parser_is_strict():
+    import pytest
+
+    from evaluation.score_answers import parse_refusal_verdict
+
+    assert parse_refusal_verdict("DECLINED") is True
+    assert parse_refusal_verdict("answered.") is False
+    assert parse_refusal_verdict("**DECLINED**") is True
+    for reply in ("", "Maybe", "The answer is declined"):
+        with pytest.raises(ValueError):
+            parse_refusal_verdict(reply)
