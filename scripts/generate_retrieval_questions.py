@@ -8,6 +8,8 @@ Rules applied to every candidate (rejections are logged with the reason):
 - the question ends with "?" and has 6 to 30 words;
 - no 4 consecutive words of the question appear in the chunk (case-insensitive);
 - the short answer is stated in the chunk (its words appear in the chunk);
+- the answer does not appear in the question, and the question names its subject
+  instead of saying "this ..." or "these ...";
 - no duplicate question text.
 
 Labels: the source chunk (chunk-level relevance) and its article (article-level relevance).
@@ -82,6 +84,10 @@ def validate(candidate: dict, passage: str, seen: set[str]) -> str | None:
     passage_words = set(words(passage))
     if not answer_words or not all(word in passage_words for word in answer_words):
         return "answer not stated in the passage"
+    if re.search(r"\b(this|these)\s+[a-z]", question, re.I):
+        return "vague reference (this/these + noun)"
+    if len(" ".join(words(answer))) >= 3 and f" {' '.join(words(answer))} " in f" {' '.join(words(question))} ":
+        return "answer appears in the question"
     if question.casefold() in seen:
         return "duplicate question"
     return None
@@ -104,6 +110,8 @@ def main() -> int:
     parser.add_argument("--min-tokens", type=int, default=120, help="skip short chunks")
     parser.add_argument("--min-interval", type=float, default=2.5, help="seconds between calls (free-tier pacing)")
     parser.add_argument("--max-attempts", type=int, default=600)
+    parser.add_argument("--top-up", type=Path, help="existing draft to keep; new questions fill the gaps")
+    parser.add_argument("--drop", default="", help="comma-separated qids to remove from --top-up first")
     args = parser.parse_args()
 
     rows = [json.loads(line) for line in args.corpus.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -112,11 +120,32 @@ def main() -> int:
 
     headers = {"Authorization": f"Bearer {os.getenv('GROQ_API_KEY') or 'proxy-injected'}"}
     accepted, rejected, seen_questions, used_documents = [], [], set(), set()
+    attempted_rows: set[int] = set()
+    dropped: list[dict] = []
+    if args.top_up:
+        drop = {item.strip() for item in args.drop.split(",") if item.strip()}
+        previous = [json.loads(line) for line in args.top_up.read_text(encoding="utf-8").splitlines() if line.strip()]
+        previous_meta = json.loads(args.top_up.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        attempted_rows = {item["source_row_index"] for item in previous}
+        attempted_rows |= {item["row_index"] for item in previous_meta.get("rejections", [])}
+        for item in previous:
+            used_documents.add(item["document_id"])
+            if item["qid"] in drop:
+                dropped.append(item)
+                continue
+            accepted.append(item)
+            seen_questions.add(item["question"].casefold())
+        rejected = list(previous_meta.get("rejections", []))
+        next_qid = max(int(item["qid"][1:]) for item in previous) + 1
+    else:
+        next_qid = 1
     usage_tokens = 0
     with httpx.Client(headers=headers, timeout=60) as client:
         for attempt, row_index in enumerate(order, start=1):
             if len(accepted) >= args.count:
                 break
+            if row_index in attempted_rows:
+                continue
             row = rows[row_index]
             if row["document_id"] in used_documents:
                 rejected.append({"row_index": row_index, "reason": "article already used"})
@@ -156,7 +185,7 @@ def main() -> int:
                 used_documents.add(row["document_id"])
                 accepted.append(
                     {
-                        "qid": f"q{len(accepted) + 1:03d}",
+                        "qid": f"q{next_qid:03d}",
                         "question": candidate["question"].strip(),
                         "answer": candidate["answer"].strip(),
                         "source_chunk_id": row["chunk_id"],
@@ -165,6 +194,7 @@ def main() -> int:
                         "title": row["metadata"].get("title"),
                     }
                 )
+                next_qid += 1
             print(f"  attempt {attempt}: accepted {len(accepted)}/{args.count}, rejected {len(rejected)}", flush=True)
             time.sleep(args.min_interval)
 
@@ -189,6 +219,8 @@ def main() -> int:
         "total_tokens_used": usage_tokens,
         "output_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
         "rejections": rejected,
+        "top_up_of": str(args.top_up) if args.top_up else None,
+        "dropped_after_review": dropped,
     }
     args.output.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({key: meta[key] for key in ("accepted", "rejected", "rejection_reasons", "total_tokens_used")}, indent=2))
