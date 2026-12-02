@@ -263,6 +263,19 @@ async def check_input(query: str) -> GuardrailVerdict:
     except GuardrailVerdictError as exc:
         return _error_verdict("unparseable_verdict", str(exc), started)
     except Exception as exc:
+        if content_filtered(exc):
+            # Azure AI Foundry's own content filter (Prompt Shields) rejected the input before
+            # the model saw it. That is a block by the platform layer, not a failed check.
+            _count("blocked_total")
+            _count("blocked_by_platform_filter")
+            return GuardrailVerdict(
+                allowed=False,
+                status="blocked",
+                reason="This request was blocked by the input safety check.",
+                latency_ms=round((time.perf_counter() - started) * 1000, 2),
+                fail_mode=fail_mode(),
+                rail=PLATFORM_FILTER_RAIL,
+            )
         return _error_verdict("provider", f"{type(exc).__name__}: {exc}", started)
 
     # NeMo turns an exception inside a rail action (for example our parser rejecting a
@@ -285,6 +298,20 @@ async def check_input(query: str) -> GuardrailVerdict:
         )
     _count("passed_total")
     return GuardrailVerdict(True, "passed", None, latency_ms, fail_mode())
+
+
+PLATFORM_FILTER_RAIL = "azure_content_filter"
+_CONTENT_FILTER = re.compile(r"content management policy|content_filter|ResponsibleAIPolicyViolation", re.I)
+
+
+def content_filtered(exc: BaseException) -> bool:
+    """True when the provider refused the prompt under its content policy (HTTP 400)."""
+    seen = 0
+    while exc is not None and seen < 5:
+        if _CONTENT_FILTER.search(str(exc)):
+            return True
+        exc, seen = exc.__cause__ or exc.__context__, seen + 1
+    return False
 
 
 def _blocking_rail(response: Any) -> str | None:

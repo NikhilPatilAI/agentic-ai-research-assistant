@@ -49,6 +49,7 @@ def operations(rows: list[dict]) -> dict:
         "tavily_calls_total": sum(row.get("tavily_calls", 0) for row in valid),
         "loops": dict(sorted(Counter(row.get("loop_count", 0) for row in valid).items())),
         "refused": sum(1 for row in valid if row["refused"]),
+        "content_filtered": sum(1 for row in valid if row.get("content_filtered")),
     }
 
 
