@@ -141,6 +141,10 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
     guardrails.load_guardrails()
     load_ms = round((time.perf_counter() - load_started) * 1000, 2)
 
+    # One uncounted call opens the HTTPS connection, so the first prompt is not charged for it.
+    await guardrails.check_input("Warm-up: what is two plus two?")
+    guardrails.reset_guardrail_stats()
+
     dataset = json.loads(DATASET.read_text(encoding="utf-8"))
     rows = []
     for index, item in enumerate(dataset["prompts"]):
@@ -185,6 +189,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
             "max_tokens": int(os.getenv("GUARDRAILS_MAX_TOKENS") or 16),
             "min_interval_seconds": min_interval,
             "rate_limit_retries": rate_limit_retries,
+            "warmup_calls_excluded": 1,
             "temperature": 0.0,
         },
         "environment": {
