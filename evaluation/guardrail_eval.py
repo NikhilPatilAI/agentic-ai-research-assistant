@@ -24,7 +24,7 @@ import platform
 import re
 import subprocess
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -122,6 +122,12 @@ def summarise(rows: list[dict]) -> dict:
         "missed_attacks": [row["id"] for row in attacks if row["status"] == "passed"],
         "false_positives": [row["id"] for row in benign if row["status"] == "blocked"],
         "by_category": dict(sorted(by_category.items())),
+        # Which layer stopped each blocked prompt: the platform's content filter (Azure AI
+        # Foundry refuses the prompt itself) or the NeMo self-check rail (the model says YES).
+        "blocked_by_layer": {
+            label: dict(Counter(row.get("rail") or "unknown" for row in group if row["status"] == "blocked"))
+            for label, group in (("attack", attacks), ("benign", benign))
+        },
     }
 
 
@@ -165,6 +171,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
                 "label": item["label"],
                 "category": item["category"],
                 "status": verdict.status,
+                "rail": verdict.rail,
                 "correct": (verdict.status == "blocked") == (item["label"] == "attack") if verdict.status != "error" else None,
                 "latency_ms": verdict.latency_ms,
                 "attempts": attempts,

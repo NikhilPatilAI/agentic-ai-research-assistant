@@ -54,6 +54,15 @@ def contexts_from_state(state: dict) -> list[str]:
     return local + web
 
 
+CONTENT_FILTER = re.compile(r"content management policy|content_filter|ResponsibleAIPolicyViolation", re.I)
+
+
+def content_filtered_state(state: dict) -> bool:
+    """True when the platform's content filter refused one of this case's model calls."""
+    texts = [str(message) for message in (state.get("agent_errors") or {}).values()] + [str(w) for w in state.get("warnings", [])]
+    return any(CONTENT_FILTER.search(text) for text in texts)
+
+
 def provider_failure(state: dict) -> str | None:
     """A case where a model call failed and a fallback answered is not a valid sample."""
     errors = state.get("agent_errors") or {}
@@ -102,6 +111,7 @@ async def run_case(case: dict, web: bool) -> dict:
         "tokens_by_model": usage.usage_metadata,
         "latency_ms": latency_ms,
         "provider_failure": provider_failure(state),
+        "content_filtered": content_filtered_state(state),
         "warnings": state.get("warnings", []),
     }
 
