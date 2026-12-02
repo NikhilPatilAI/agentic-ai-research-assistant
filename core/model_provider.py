@@ -18,8 +18,10 @@ from langchain_core.messages import AIMessage
 
 ROLE_ENV = {
     "primary": "PRIMARY_MODEL",
+    "router": "ROUTER_MODEL",
     "research": "RESEARCH_MODEL",
     "fact_check": "FACT_CHECK_MODEL",
+    "rewrite": "REWRITE_MODEL",
     "synthesis": "SYNTHESIS_MODEL",
     "ab_test_a": "AB_TEST_MODEL_A",
     "ab_test_b": "AB_TEST_MODEL_B",
@@ -31,7 +33,7 @@ class ModelSettings:
     model: str
     temperature: float = 0.1
     timeout_seconds: float = 60.0
-    max_tokens: int = 2048
+    max_tokens: int = 900
     max_retries: int = 2
 
 
@@ -77,6 +79,14 @@ class GroqModelProvider:
             content = getattr(chunk, "content", chunk)
             if content:
                 yield str(content)
+
+    def bind_tools(self, tools: Any, **kwargs: Any):
+        """Chat model that may answer with tool calls (OpenAI-style function calling)."""
+        return self._chat().bind_tools(tools, **kwargs)
+
+    def with_structured_output(self, schema: Any, **kwargs: Any):
+        """Chat model whose reply is parsed into ``schema`` via function calling."""
+        return self._chat(temperature=0).with_structured_output(schema, **kwargs)
 
     async def health_check(self) -> dict:
         try:
@@ -192,6 +202,12 @@ class OpenRouterModelProvider:
             content = getattr(chunk, "content", chunk)
             if content:
                 yield str(content)
+
+    def bind_tools(self, tools: Any, **kwargs: Any):
+        return self._chat().bind_tools(tools, **kwargs)
+
+    def with_structured_output(self, schema: Any, **kwargs: Any):
+        return self._chat(temperature=0).with_structured_output(schema, **kwargs)
 
     async def discover_models(self) -> list[str]:
         headers = {"Authorization": f"Bearer {self.api_key}"}
@@ -457,7 +473,9 @@ class ModelProviderRegistry:
             )
             provider_class = GroqModelProvider
         timeout = float(os.getenv("MODEL_TIMEOUT_SECONDS", "60"))
-        max_tokens = int(os.getenv("MODEL_MAX_TOKENS", "2048"))
+        # Groq's free tier rejects any request asking for more than 1,000 output tokens per
+        # minute on qwen3.8-27b, so the default stays below that.
+        max_tokens = int(os.getenv("MODEL_MAX_TOKENS", "900"))
         retries = int(os.getenv("MODEL_MAX_RETRIES", "2"))
         if timeout <= 0:
             raise ValueError("MODEL_TIMEOUT_SECONDS must be greater than zero")
