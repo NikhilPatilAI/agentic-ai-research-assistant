@@ -124,16 +124,3 @@ jobs:
           python-version: "3.12"
       - run: pip install PyYAML==6.0.4 pytest==9.2.0
       - run: pytest -q tests/test_kubernetes.py
-
-  live-benchmark:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements-eval.txt
-      - run: python -m evaluation.model_ab
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

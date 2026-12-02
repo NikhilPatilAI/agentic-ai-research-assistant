@@ -27,7 +27,7 @@ from api.schemas import (
 )
 from cache.redis_cache import cache
 from core.graph import run_pipeline, stream_pipeline
-from core.model_provider import get_model_provider
+from core.model_provider import get_model_provider, has_model_credentials
 from core.guardrails import GuardrailVerdict, check_input, guardrail_stats
 from core.metrics import record_query, reset as reset_metrics, summary as metrics_summary
 from core.security import input_risk, redact_pii
@@ -408,7 +408,7 @@ async def websocket_query(websocket: WebSocket):
 def dependency_health() -> list[dict]:
     """Dependency status with explicit traffic-impact classification."""
     items = []
-    model_configured = bool(os.getenv("GROQ_API_KEY")) and not os.getenv("GROQ_API_KEY", "").startswith("your_")
+    model_configured = has_model_credentials()
     items.append({"name": "model_provider", "status": "configured" if model_configured else "missing", "criticality": "critical"})
     try:
         stats = collection_stats()
@@ -610,7 +610,7 @@ async def delete_session_endpoint(session_id: str, _: None = Depends(require_adm
 
 def _provider_statuses() -> list[dict]:
     checks = [
-        ("Groq", "GROQ_API_KEY", os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")),
+        ("Azure AI Foundry", "AZURE_FOUNDRY_API_KEY", os.getenv("PRIMARY_MODEL", "deployment not set")),
         ("Tavily", "TAVILY_API_KEY", "live web search"),
         ("Cohere", "COHERE_API_KEY", "cross-encoder reranking"),
         ("LangSmith", "LANGCHAIN_API_KEY", os.getenv("LANGCHAIN_PROJECT", "agentic-ai-research-assistant")),
@@ -658,7 +658,7 @@ async def readiness_endpoint():
     providers = _provider_statuses()
     retrieval = collection_stats()
     cache_stats = cache.get_stats()
-    required = {"Groq", "Tavily", "Redis"}
+    required = {"Azure AI Foundry", "Tavily", "Redis"}
     ready = all(
         provider["status"] in {"configured", "reachable"}
         for provider in providers

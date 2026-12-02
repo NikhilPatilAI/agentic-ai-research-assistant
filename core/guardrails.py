@@ -14,11 +14,12 @@ How a verdict is reached:
 Settings (environment):
     GUARDRAILS_ENABLED            true (default) or false
     GUARDRAILS_FAIL_MODE          closed (default) or open
-    GUARDRAILS_MODEL              overrides the model in config/guardrails/config.yml
+    GUARDRAILS_MODEL              Foundry deployment for the check (default PRIMARY_MODEL)
     GUARDRAILS_TIMEOUT_SECONDS    per-check timeout, default 10
     GUARDRAILS_MAX_TOKENS         output cap for the check (default 16 from prompts.yml;
                                   reasoning models need a few hundred)
-    GROQ_API_KEY                  key for the guardrail model (OpenAI-compatible Groq API)
+    GUARDRAILS_REASONING_EFFORT   for reasoning models; temperature is then not sent
+    AZURE_FOUNDRY_ENDPOINT, AZURE_FOUNDRY_API_KEY   the same endpoint and key as the pipeline
 """
 
 from __future__ import annotations
@@ -150,19 +151,26 @@ _load_lock = threading.Lock()
 def _build_rails():
     from nemoguardrails import LLMRails, RailsConfig
 
+    from core.model_provider import foundry_api_key, foundry_base_url
+
     config = RailsConfig.from_path(str(CONFIG_DIR))
-    model_override = os.getenv("GUARDRAILS_MODEL", "").strip()
+    deployment = os.getenv("GUARDRAILS_MODEL", "").strip() or os.getenv("PRIMARY_MODEL", "").strip()
+    reasoning_effort = os.getenv("GUARDRAILS_REASONING_EFFORT", "").strip()
     for model in config.models:
         if model.type != "main":
             continue
-        if model_override:
-            model.model = model_override
+        if deployment:
+            model.model = deployment
         model.parameters = {
             **(model.parameters or {}),
-            "api_key": os.getenv("GROQ_API_KEY", "").strip() or None,
+            "base_url": foundry_base_url() or None,
+            "api_key": foundry_api_key() or None,
             "timeout": _timeout_seconds(),
             "max_retries": 1,
+            **({"reasoning_effort": reasoning_effort} if reasoning_effort else {}),
         }
+    if reasoning_effort:
+        config.lowest_temperature = 1.0  # reasoning models accept only the default temperature
     max_tokens = os.getenv("GUARDRAILS_MAX_TOKENS", "").strip()
     if max_tokens:
         for prompt in config.prompts or []:

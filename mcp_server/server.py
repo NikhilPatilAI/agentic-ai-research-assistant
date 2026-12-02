@@ -9,7 +9,7 @@ Run over stdio (what desktop MCP clients launch):
 
     python -m mcp_server
 
-The same environment variables as the API apply (GROQ_API_KEY, TAVILY_API_KEY, VECTOR_BACKEND,
+The same environment variables as the API apply (AZURE_FOUNDRY_*, PRIMARY_MODEL, TAVILY_API_KEY, VECTOR_BACKEND,
 FAISS_PERSIST_DIR, RETRIEVAL_MODE, RERANKER, GUARDRAILS_*). Built on the official Python MCP SDK
 (mcp 2.x, where FastMCP is called MCPServer).
 """

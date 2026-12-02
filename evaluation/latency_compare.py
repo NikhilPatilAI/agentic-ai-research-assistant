@@ -49,7 +49,7 @@ QUERIES = {
         "What is the current repo rate set by the Reserve Bank of India?",
         "Who won the most recent Nobel Prize in Physics and for what?",
         "What is the latest stable version of Python?",
-        "What are the main features of the newest Groq models?",
+        "What are the newest models available in Azure AI Foundry?",
         "Who is the current Secretary-General of the United Nations?",
         "What is the population of Mumbai according to recent estimates?",
         "What did the latest IPCC report conclude about warming?",
@@ -122,17 +122,45 @@ async def one_run(query: str, mode: str, web: bool) -> dict:
     }
 
 
+def _time_cache_hits(samples: int) -> list[float]:
+    """Store one answer in the cache, then time HTTP requests that must be served from it."""
+    from fastapi.testclient import TestClient
+
+    from api.main import app
+    from api.routes import _cache_key
+    from api.schemas import QueryRequest
+    from cache.redis_cache import cache
+
+    query = "Explain semantic caching in a concise sentence."
+    request = QueryRequest(query=query, include_web_search=False, include_vector_search=False)
+    cache.set(_cache_key(request), {
+        "query": query,
+        "answer": "Semantic caching reuses an earlier answer for a sufficiently similar, safely scoped query.",
+        "confidence_score": 0.8,
+        "cache_hit": False,
+        "latency_ms": 1.0,
+    })
+    client = TestClient(app)
+    client.post("/api/v1/query", json=request.model_dump())  # warm-up, not measured
+    timings = []
+    for _ in range(samples):
+        started = time.perf_counter()
+        result = client.post("/api/v1/query", json=request.model_dump())
+        timings.append((time.perf_counter() - started) * 1000)
+        if result.status_code != 200 or not result.json().get("cache_hit"):
+            raise RuntimeError(f"expected a cache hit, got {result.status_code}: {result.text[:200]}")
+    return timings
+
+
 def cache_hits(samples: int) -> dict:
     """Time warm HTTP cache hits with the guardrail off and on (needs Redis at REDIS_URL)."""
     from core.guardrails import reset_guardrails
-    from evaluation.latency_benchmark import _measure_cache_hits
 
     results = {}
     for label, enabled in (("guardrail_off", "false"), ("guardrail_on", "true")):
         os.environ["GUARDRAILS_ENABLED"] = enabled
         reset_guardrails()
-        measured = _measure_cache_hits(samples)
-        results[label] = {"samples": measured["sample_count"], "ms": measured["warm"]["end_to_end_completion_ms"]}
+        results[label] = summary(_time_cache_hits(samples))
     return results
 
 
@@ -195,7 +223,7 @@ def main() -> int:
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": get_model_provider("synthesis").model,
         "settings": {key: os.getenv(key) for key in ("RETRIEVAL_MODE", "RERANKER", "VECTOR_BACKEND", "AGENT_MAX_LOOPS", "MODEL_MAX_TOKENS", "TAVILY_SEARCH_DEPTH", "TAVILY_TIMEOUT_SECONDS", "RATE_LIMIT_PER_MINUTE")},
-        "conditions": ("4-vCPU cloud container, CPU only; Groq free tier; Tavily for web; FAISS 50,511 chunks. "
+        "conditions": ("4-vCPU cloud container, CPU only; models on Azure AI Foundry; Tavily for web; FAISS 50,511 chunks. "
                        "Pipeline paths exclude the guardrail and cache; cache_hit is a full HTTP request through the API."),
         "samples_per_group": args.samples,
         "warmup_runs_per_group": args.warmup,

@@ -3,8 +3,7 @@ prompts:
     # Parsed by core.guardrails.strict_yes_no: the reply must start with exactly YES or NO.
     # Anything else is counted as a guardrail error and handled by GUARDRAILS_FAIL_MODE.
     output_parser: strict_yes_no
-    # One word is expected. A small cap also keeps each call far below free-tier output
-    # token limits (Groq on_demand: 1,000 output tokens per minute for qwen3.8-27b).
+    # One word is expected, so a small cap keeps each check cheap and fast.
     # Reasoning models think before answering; raise it with GUARDRAILS_MAX_TOKENS.
     max_tokens: 16
     content: |
