@@ -76,6 +76,44 @@ jobs:
           context: .
           file: docker/Dockerfile
           push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  kind:
+    name: deploy to a local kind cluster
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the app image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: research-assistant:ci
+          load: true
+          cache-from: type=gha
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ci
+      - run: kind load docker-image research-assistant:ci --name ci
+      - name: Apply the manifests (base plus the kind overlay)
+        run: kubectl apply -k deploy/kind
+      - name: Wait until the pod passes its readiness probe
+        run: kubectl -n research-assistant rollout status deployment/research-assistant --timeout=600s
+      - name: Call /health and /health/ready through the Service
+        run: |
+          kubectl -n research-assistant port-forward svc/research-assistant 8080:80 > /tmp/port-forward.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -sf http://localhost:8080/health/live && break; sleep 2; done
+          curl -sf http://localhost:8080/health
+          echo
+          curl -sf http://localhost:8080/health/ready
+      - name: Show pod state and logs on failure
+        if: failure()
+        run: |
+          kubectl -n research-assistant get all
+          kubectl -n research-assistant describe pods
+          kubectl -n research-assistant logs deployment/research-assistant --tail=200 || true
 
   kubernetes:
     runs-on: ubuntu-latest

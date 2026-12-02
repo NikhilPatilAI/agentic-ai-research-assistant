@@ -1,0 +1,12 @@
+# Base: everything the app needs except the Secret and the index volume claim, which are
+# created out of band from secrets.example.yaml and faiss-pvc.example.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - ingress.yaml
