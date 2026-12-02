@@ -155,3 +155,11 @@ def test_scoring_respects_the_selected_metric_subset():
     row = {"question": "q", "reference": "r", "answer": "a", "contexts": ["c"], "expected_behavior": "answer", "refused": False}
     result = asyncio.run(score_case(row, metrics, 5, ("faithfulness", "answer_correctness")))
     assert set(result["scores"]) == {"faithfulness", "answer_correctness"}
+
+
+def test_scored_files_are_named_per_metric_set():
+    from evaluation.score_answers import ANSWER_METRICS, metric_tag
+
+    assert metric_tag(ANSWER_METRICS) == "all"
+    assert metric_tag(["answer_correctness", "faithfulness"]) == "faith-correct"
+    assert metric_tag(["context_recall", "answer_relevancy", "context_precision"]) == "relevancy-cprec-crecall"
