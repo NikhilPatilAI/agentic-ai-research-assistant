@@ -222,7 +222,8 @@ def main() -> int:
         "git_sha": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": get_model_provider("synthesis").model,
-        "settings": {key: os.getenv(key) for key in ("RETRIEVAL_MODE", "RERANKER", "VECTOR_BACKEND", "AGENT_MAX_LOOPS", "MODEL_MAX_TOKENS", "TAVILY_SEARCH_DEPTH", "TAVILY_TIMEOUT_SECONDS", "RATE_LIMIT_PER_MINUTE")},
+        "settings": {key: os.getenv(key) for key in ("RETRIEVAL_MODE", "RERANKER", "VECTOR_BACKEND", "AGENT_MAX_LOOPS", "MODEL_MAX_TOKENS", "TAVILY_SEARCH_DEPTH", "TAVILY_TIMEOUT_SECONDS", "RATE_LIMIT_PER_MINUTE",
+                                                          "MODEL_REASONING_EFFORT", "GUARDRAILS_MODEL")},
         "conditions": ("4-vCPU cloud container, CPU only; models on Azure AI Foundry; Tavily for web; FAISS 50,511 chunks. "
                        "Pipeline paths exclude the guardrail and cache; cache_hit is a full HTTP request through the API."),
         "samples_per_group": args.samples,
