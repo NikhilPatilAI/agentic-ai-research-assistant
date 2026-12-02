@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
+from api.rate_limit import limiter
 from api.schemas import (
     CacheStats,
     EvaluationResponse,
@@ -317,6 +318,16 @@ async def websocket_query(websocket: WebSocket):
                 )
             except ValidationError as exc:
                 await websocket.send_json({"type": "error", "message": exc.errors()[0].get("msg", "Invalid request.")})
+                continue
+
+            # The HTTP rate-limit middleware never sees WebSocket traffic, so each query is
+            # checked here against the same shared limiter.
+            decision = limiter.hit(websocket.client.host if websocket.client else "unknown")
+            if not decision.allowed:
+                await websocket.send_json(
+                    {"type": "error", "code": "rate_limited", "message": "Rate limit exceeded. Try again shortly.",
+                     "retry_after_seconds": decision.retry_after_seconds}
+                )
                 continue
 
             risk = input_risk(request.query)
