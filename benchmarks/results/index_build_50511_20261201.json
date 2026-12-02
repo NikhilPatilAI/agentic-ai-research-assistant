@@ -1,0 +1,58 @@
+{
+  "embedding": {
+    "model_name": "all-MiniLM-L6-v2",
+    "embedding_dimensions": 384,
+    "model_max_sequence_length": 256,
+    "embeddings_generated": 50511,
+    "embedding_time_seconds": 1057.494,
+    "embedding_throughput_per_second": 47.765,
+    "batch_size": 128,
+    "device": "cpu",
+    "peak_process_memory_bytes": 827486208,
+    "completed": true,
+    "reused": false,
+    "created_at": "2026-12-01T17:51:42.022444+00:00",
+    "embeddings_path": "benchmarks/indexes/embeddings/embeddings.npy"
+  },
+  "indexes": [
+    {
+      "backend": "chroma",
+      "index_type": "HNSW cosine",
+      "vector_count": 50511,
+      "resumed_from_count": 0,
+      "requested_batch_size": 500,
+      "effective_batch_size": 500,
+      "index_build_seconds": 55.177,
+      "persistence_seconds": 0.0,
+      "reload_seconds": 0.015,
+      "index_size_bytes": 456307220,
+      "peak_process_memory_bytes": 1013370880,
+      "health": {
+        "status": "ready",
+        "count": 50511
+      },
+      "output_dir": "benchmarks/indexes/chroma_50511",
+      "created_at": "2026-12-01T17:52:38.277868+00:00"
+    },
+    {
+      "backend": "faiss",
+      "index_type": "IndexFlatIP",
+      "vector_count": 50511,
+      "resumed_from_count": 0,
+      "requested_batch_size": 500,
+      "effective_batch_size": 500,
+      "index_build_seconds": 4.895,
+      "persistence_seconds": 0.715,
+      "reload_seconds": 0.782,
+      "index_size_bytes": 135701971,
+      "peak_process_memory_bytes": 1093922816,
+      "health": {
+        "status": "ready",
+        "count": 50511
+      },
+      "output_dir": "benchmarks/indexes/faiss_50511",
+      "created_at": "2026-12-01T17:52:44.994885+00:00"
+    }
+  ],
+  "vector_count": 50511
+}
