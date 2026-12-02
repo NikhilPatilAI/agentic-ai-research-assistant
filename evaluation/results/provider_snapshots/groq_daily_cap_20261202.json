@@ -1,0 +1,18 @@
+{
+  "provider": "groq",
+  "observed_at": "2026-12-02T09:23Z",
+  "what": "Groq free tier daily token cap stopped the first RAGAS generation run (config A, qwen/qwen3.8-27b)",
+  "error_excerpt": "Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199221, Requested 1743",
+  "tokens_per_day_limit": 200000,
+  "used_at_failure": 199221,
+  "requested": 1743,
+  "run_state_at_stop": {
+    "config": "A",
+    "dataset": "evaluation/e2e_rag_dataset_v2.json",
+    "cases_completed": 33,
+    "cases_total": 44,
+    "first_failed_case": "un-002",
+    "mean_tokens_per_completed_case": 3110
+  },
+  "consequence": "The project moved every model role to Azure AI Foundry (docs/DECISIONS.md D6). These partial answers were never scored and are not used."
+}
