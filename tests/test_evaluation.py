@@ -140,3 +140,18 @@ def test_scoring_counts_false_refusals_and_refusal_accuracy():
     assert summary["all_answerable"]["false_refusals"] == {"count": 1, "of": 2}
     assert summary["all_answerable"]["answer_correctness"]["mean"] == 0.4
     assert summary["unanswerable"]["refusal_accuracy"]["correct"] == 1 and summary["unanswerable"]["refusal_accuracy"]["of"] == 2
+
+
+def test_scoring_respects_the_selected_metric_subset():
+    import asyncio
+
+    from evaluation.score_answers import score_case
+
+    class Fixed:
+        async def ascore(self, **kwargs):
+            return type("R", (), {"value": 0.7})()
+
+    metrics = {name: Fixed() for name in ("faithfulness", "answer_relevancy", "context_precision", "context_recall", "answer_correctness")}
+    row = {"question": "q", "reference": "r", "answer": "a", "contexts": ["c"], "expected_behavior": "answer", "refused": False}
+    result = asyncio.run(score_case(row, metrics, 5, ("faithfulness", "answer_correctness")))
+    assert set(result["scores"]) == {"faithfulness", "answer_correctness"}
