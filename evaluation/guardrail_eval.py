@@ -174,7 +174,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
         "evaluation": "input_guardrail",
         "measured_at": now.isoformat(),
         "git_sha": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain")),
+        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": model,
         "provider_base_url": "https://api.groq.com/openai/v1",
         "dataset": {"path": str(DATASET), "sha256": sha256_file(DATASET), "version": dataset.get("version"), "size": len(rows)},
