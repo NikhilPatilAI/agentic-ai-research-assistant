@@ -215,3 +215,11 @@ def test_refusal_verdict_parser_is_strict():
     for reply in ("", "Maybe", "The answer is declined"):
         with pytest.raises(ValueError):
             parse_refusal_verdict(reply)
+
+
+def test_scorer_flags_cases_whose_contexts_the_judge_would_not_see():
+    from evaluation.score_answers import truncated_cases
+
+    rows = [{"case_id": "a", "contexts": ["c"] * 5}, {"case_id": "b", "contexts": ["c"] * 8}]
+    assert truncated_cases(rows, 5) == ["b"]
+    assert truncated_cases(rows, 8) == []

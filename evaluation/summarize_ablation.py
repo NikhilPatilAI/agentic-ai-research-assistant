@@ -91,6 +91,10 @@ def main() -> int:
                                                            "bm25_index", "reranker_model", "rerank_candidates", "agent_max_loops")},
             "judge": reports[0]["judge"] if reports else None,
             "metrics_scored": sorted({metric for report in reports for metric in report["metrics"]}),
+            "judge_max_contexts": sorted({report["max_contexts"] for report in reports}),
+            "contexts_per_case": dict(sorted(Counter(len(row["contexts"]) for row in load_rows(answers)).items())),
+            "refusal_pattern_disagreements": sorted({case for report in reports for case in report.get("refusal_pattern_disagreements", [])}),
+            "judge_usage_total": {key: sum((report.get("judge_usage_total") or {}).get(key, 0) for report in reports) for key in ("calls", "input", "output")},
             "cases_with_score_errors": sorted({case for report in reports for case in report["cases_with_score_errors"]}),
             "operations": operations(load_rows(answers)),
             "quality": quality(reports),
@@ -138,6 +142,7 @@ def markdown_table(configs: dict) -> str:
     row("LLM calls per query (mean)", [f"{o['llm_calls_mean']}" for o in ops.values()])
     row("tokens per query (mean in / out)", [f"{o['tokens_mean']['input']:.0f} / {o['tokens_mean']['output']:.0f}" for o in ops.values()])
     row("rewrite loops (count of cases)", [", ".join(f"{k}: {v}" for k, v in o["loops"].items()) for o in ops.values()])
+    row("contexts the judge saw per case", [f"{max(config['contexts_per_case'])} max (limit {config['judge_max_contexts']})" for config in configs.values()])
     return "\n".join(lines)
 
 

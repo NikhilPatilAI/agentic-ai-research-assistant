@@ -153,6 +153,11 @@ Response: {answer}
 Reply with exactly one word: ANSWERED or DECLINED."""
 
 
+def truncated_cases(rows: list[dict], max_contexts: int) -> list[str]:
+    """Cases whose retrieved contexts would be cut by the judge's context limit."""
+    return [row["case_id"] for row in rows if len(row.get("contexts") or []) > max_contexts]
+
+
 def parse_refusal_verdict(text: str) -> bool:
     """True for DECLINED, False for ANSWERED; anything else is an error, never a guess."""
     word = (text or "").strip().split()[0].strip(".,:;*\"'").upper() if (text or "").strip() else ""
@@ -259,6 +264,12 @@ def main() -> int:
     check_judge_independence(args.judge_model, meta.get("models", {}), judge_served, meta.get("served_models", []))
     rows = [json.loads(line) for line in args.answers.read_text(encoding="utf-8").splitlines() if line.strip()]
     rows = [row for row in rows if not row.get("provider_failure")][: args.limit or None]
+    truncated = truncated_cases(rows, args.max_contexts)
+    if truncated:
+        # The judge must see what the generator saw; a lower limit makes grounded claims look
+        # unsupported (this hid second-hop evidence from the judge once).
+        print(f"WARNING: --max-contexts {args.max_contexts} cuts the contexts of {len(truncated)} cases; "
+              f"faithfulness and context metrics will not see everything the generator used.", flush=True)
     model_args = judge_model_args(args.judge_model, args.judge_max_tokens, args.reasoning_effort)
     client = build_judge_client(args.judge_base_url)
     metrics = build_metrics(args.judge_model, client, args.embedding_model, model_args)
@@ -318,6 +329,7 @@ def main() -> int:
         "ragas_version": ragas.__version__,
         "embedding_model": args.embedding_model,
         "max_contexts": args.max_contexts,
+        "cases_with_truncated_contexts": truncated,
         "metrics": args.metrics,
         "cases_scored": len(scored_rows),
         "cases_with_score_errors": [row["case_id"] for row in scored_rows if row["score_errors"]],
