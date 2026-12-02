@@ -1,5 +1,9 @@
 # Performance
 
+> **History, August 2026.** Measured with LLaMA 3.3 70B (no longer served by Groq), the
+> original linear pipeline and 5 warm samples per workflow. A re-measurement of the new graph
+> with at least 20 warm samples per path is pending.
+
 Definitions are deliberately separate:
 
 - `end_to_end_completion_ms`: request start until the entire answer exists.

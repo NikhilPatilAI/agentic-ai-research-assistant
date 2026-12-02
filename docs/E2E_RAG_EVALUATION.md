@@ -1,4 +1,7 @@
-# End-to-End RAGAS Evaluation Protocol
+# End-to-End RAGAS Evaluation Protocol (August 2026 harness)
+
+> History. The December 2026 rerun separates generation (`evaluation/generate_answers.py`) from
+> scoring and uses a judge from a different model family.
 
 ## Evaluation definition
 
@@ -79,8 +82,9 @@ OpenCode 1.18.19 live discovery on 2026-08-24 exposed multiple built-in free mod
 strict two-case local gate with no failures or fallbacks. Aggregate means were
 faithfulness 0.9750, answer relevancy 0.5650, context precision 1.0000, and context
 recall 1.0000. The full resume passed 52 tests (1 skipped) and reused those two rows,
-then case `wiki-003` exceeded the 600-second RAGAS task timeout. That failed row is
-retained and will be rerun by the documented `--resume` command; no score was invented.
+then case `wiki-003` exceeded the 600-second RAGAS task timeout. A later resumed run on
+2026-08-24 completed all 20 cases; see [the canonical run](../evaluation/results/opencode_zen/README.md).
+In that run one model was both generator and judge, so its scores are a historical record.
 
 ## Strict validity rules
 
