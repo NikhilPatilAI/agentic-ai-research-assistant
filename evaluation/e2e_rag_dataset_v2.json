@@ -1,6 +1,6 @@
 {
- "version": "2026-12-02-draft",
- "status": "draft: pending human review; not frozen",
+ "version": "2026-12-02",
+ "status": "frozen: approved by the project owner on 2026-12-02",
  "notes": "The first 20 cases are unchanged from evaluation/e2e_rag_dataset.json (their questions are article titles). Evaluate in local mode (web off): unanswerable is defined against the local corpus.",
  "cases": [
   {
@@ -238,7 +238,7 @@
     3392,
     9745
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-002",
@@ -255,7 +255,7 @@
     26730,
     9745
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-003",
@@ -272,7 +272,7 @@
     46845,
     39608
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-004",
@@ -289,7 +289,7 @@
     9035,
     45612
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-005",
@@ -306,7 +306,7 @@
     5406,
     3568
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-006",
@@ -323,7 +323,7 @@
     6533,
     30971
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-007",
@@ -340,7 +340,7 @@
     42218,
     45421
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-008",
@@ -357,7 +357,7 @@
     37437,
     41474
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-009",
@@ -374,7 +374,7 @@
     31503,
     29065
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-010",
@@ -391,7 +391,7 @@
     2620,
     40478
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-011",
@@ -408,7 +408,7 @@
     29137,
     4692
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "mh-012",
@@ -425,7 +425,7 @@
     4584,
     16276
    ],
-   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; pending human review"
+   "provenance": "English Wikipedia 20220301.en; question and reference drafted on 2026-12-02 by Claude (Anthropic, a model family different from the generator and the judge) from two corpus chunks; every fact checked verbatim in its chunk; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-001",
@@ -437,7 +437,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match '2023 (ICC )?Cricket World Cup'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-002",
@@ -449,7 +449,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match '96th Academy Awards|2024 Academy Awards'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-003",
@@ -461,7 +461,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match 'Rishi Sunak'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-004",
@@ -473,7 +473,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match '2026 FIFA World Cup'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-005",
@@ -485,7 +485,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match 'Vellarikunda'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-006",
@@ -497,7 +497,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match 'Zelmora'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-007",
@@ -509,7 +509,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match 'Brixwater'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-008",
@@ -521,7 +521,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "0 chunks match 'Quipus Eléctricos'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-009",
@@ -533,7 +533,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "article exists (1 chunk); no match for 'cm|height|tall'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-010",
@@ -545,7 +545,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "article exists (1 chunk); no match for 'attend|audience|spectator'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-011",
@@ -557,7 +557,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "article exists (1 chunk); no match for 'capacity|seat|spectator'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   },
   {
    "id": "un-012",
@@ -569,7 +569,7 @@
    "source": "none",
    "source_chunk_ids": [],
    "absence_check": "article exists (1 chunk); no match for 'box office|revenue|gross|budget|francs'",
-   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; pending human review"
+   "provenance": "Written on 2026-12-02 by Claude (Anthropic); absence verified by a case-insensitive search of all 50,511 corpus chunks; approved by the project owner on 2026-12-02"
   }
  ]
 }
