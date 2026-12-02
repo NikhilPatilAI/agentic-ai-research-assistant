@@ -1,0 +1,61 @@
+{
+  "analysis": "hnsw_misses",
+  "measured_at": "2026-12-02T06:51:04.113503+00:00",
+  "git_sha": "9331d8f25681ac47e9074c61398a9f7fc3b01855",
+  "vector_count": 50511,
+  "hnsw_build": {
+    "M": 16,
+    "ef_construction": 100
+  },
+  "ef_search": 400,
+  "queries": 200,
+  "misses": [
+    {
+      "query": "Willian Popp",
+      "exact_rank_of_relevant_chunk": 1,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    },
+    {
+      "query": "Neil Krisralam",
+      "exact_rank_of_relevant_chunk": 2,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    },
+    {
+      "query": "Machhipal",
+      "exact_rank_of_relevant_chunk": 4,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    },
+    {
+      "query": "Charge of the Uhl'ans",
+      "exact_rank_of_relevant_chunk": 1,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    },
+    {
+      "query": "Kahna",
+      "exact_rank_of_relevant_chunk": 1,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    },
+    {
+      "query": "Elsa Marston",
+      "exact_rank_of_relevant_chunk": 2,
+      "overlap_with_exact_top10": 9,
+      "chunk_found_by_its_own_vector": true
+    }
+  ],
+  "misses_recovered_by_larger_ef": {
+    "of": 6,
+    "800": 3,
+    "1600": 4,
+    "3200": 5
+  },
+  "random_self_query_failures": {
+    "failed": 0,
+    "of": 300
+  },
+  "reading": "Every missed chunk is reachable (its own vector finds it), and larger search ef recovers most misses, so the misses come from greedy search starting far from these short title queries, not from unreachable nodes."
+}
