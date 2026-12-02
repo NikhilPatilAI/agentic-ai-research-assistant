@@ -1,0 +1,8 @@
+backend,ef_search,hit_rate_at_10,hits,mrr_at_10,ann_recall_at_10_vs_exact,latency_p50_ms,latency_p95_ms,latency_samples
+faiss_flat_exact,,0.955,191,0.8842,1.0,2.3434,3.6121,600
+chroma_hnsw,10,0.705,141,0.682,0.8345,1.2621,1.4962,600
+chroma_hnsw,20,0.765,153,0.733,0.903,1.3093,1.848,600
+chroma_hnsw,50,0.835,167,0.7972,0.958,1.5747,2.0175,600
+chroma_hnsw,100,0.855,171,0.8132,0.978,1.6758,2.0479,600
+chroma_hnsw,200,0.885,177,0.8312,0.988,1.9341,2.6413,600
+chroma_hnsw,400,0.925,185,0.863,0.9935,2.5484,3.3368,600
