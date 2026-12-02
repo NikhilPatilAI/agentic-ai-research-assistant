@@ -40,6 +40,16 @@ FAMILIES = {
 }
 
 
+SHORT_NAMES = {"faithfulness": "faith", "answer_relevancy": "relevancy", "context_precision": "cprec",
+               "context_recall": "crecall", "answer_correctness": "correct"}
+
+
+def metric_tag(metrics) -> str:
+    """Output files are per judge and per metric set, so a later pass with other metrics never mixes in."""
+    chosen = [name for name in ANSWER_METRICS if name in set(metrics)]
+    return "all" if len(chosen) == len(ANSWER_METRICS) else "-".join(SHORT_NAMES[name] for name in chosen)
+
+
 def model_family(model_id: str) -> str:
     lowered = model_id.casefold()
     for marker, family in FAMILIES.items():
@@ -165,7 +175,8 @@ def main() -> int:
     rows = [row for row in rows if not row.get("provider_failure")][: args.limit or None]
     metrics = build_metrics(args.judge_model, args.judge_base_url, args.embedding_model)
 
-    scored_path = args.answers.with_name(args.answers.stem + f"_scored_{args.judge_model.replace('/', '_')}.jsonl")
+    suffix = f"{args.judge_model.replace('/', '_')}_{metric_tag(args.metrics)}"
+    scored_path = args.answers.with_name(args.answers.stem + f"_scored_{suffix}.jsonl")
     done = {}
     if scored_path.exists():
         for line in scored_path.read_text(encoding="utf-8").splitlines():
@@ -212,7 +223,7 @@ def main() -> int:
             "tokens_mean": {key: round(sum(row["tokens"][key] for row in scored_rows) / max(1, len(scored_rows)), 1) for key in ("input", "output")},
         },
     }
-    target = args.answers.with_name(args.answers.stem + f"_report_{args.judge_model.replace('/', '_')}.json")
+    target = args.answers.with_name(args.answers.stem + f"_report_{suffix}.json")
     target.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report["summary"].get("all_answerable", {}), indent=2))
     print(f"wrote {target}")
