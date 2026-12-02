@@ -178,3 +178,20 @@ def test_latency_summary_reports_percentiles_and_handles_empty_groups():
     assert summary([]) == {"samples": 0}
     result = summary([float(value) for value in range(1, 21)])
     assert result["samples"] == 20 and result["p50"] == 10.5 and result["max"] == 20.0
+
+
+def test_ablation_summary_merges_metric_passes_and_keeps_last_valid_row(tmp_path):
+    import json
+
+    from evaluation.summarize_ablation import load_rows, quality
+
+    first = {"metrics": ["faithfulness"], "summary": {"all_answerable": {"cases": 2, "faithfulness": {"mean": 0.9, "n": 2}}}}
+    second = {"metrics": ["context_recall"], "summary": {"all_answerable": {"cases": 2, "context_recall": {"mean": 0.5, "n": 2},
+                                                                           "faithfulness": {"mean": 0.1, "n": 2}}}}
+    merged = quality([first, second])["all_answerable"]
+    assert merged["faithfulness"]["mean"] == 0.9 and merged["context_recall"]["mean"] == 0.5
+
+    answers = tmp_path / "answers.jsonl"
+    rows = [{"case_id": "c1", "provider_failure": "429"}, {"case_id": "c1", "provider_failure": None, "answer": "ok"}]
+    answers.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    assert load_rows(answers) == [rows[1]]
