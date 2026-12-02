@@ -49,7 +49,12 @@ async def health_check():
     """Liveness plus what is actually switched on in this process (no secrets)."""
     return {
         "status": "healthy",
-        "pipeline_steps": ["research", "retrieval", "factcheck", "synthesis"],
+        "graph_mode": os.getenv("GRAPH_MODE", "agentic"),
+        "pipeline_steps": (
+            ["router", "research", "factcheck", "rewrite (loop)", "synthesis or refusal"]
+            if os.getenv("GRAPH_MODE", "agentic") == "agentic"
+            else ["research", "retrieval", "factcheck", "synthesis"]
+        ),
         "features": {
             "web_search": bool(os.getenv("TAVILY_API_KEY")),
             "vector_backend": os.getenv("VECTOR_BACKEND", "faiss").lower(),
