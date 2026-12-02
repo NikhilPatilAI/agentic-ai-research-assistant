@@ -110,6 +110,35 @@ def parse_json(content: str) -> dict:
     return json.loads(match.group(0))
 
 
+def load_previous(draft: Path, drop: set[str], reason: str) -> dict:
+    """State for a top-up run. Every chunk that was ever tried (accepted, rejected or dropped
+    after review, in any earlier round) counts as attempted, so a dropped chunk is never retried."""
+    previous = [json.loads(line) for line in draft.read_text(encoding="utf-8").splitlines() if line.strip()]
+    meta = json.loads(draft.with_suffix(".meta.json").read_text(encoding="utf-8"))
+    earlier_dropped = list(meta.get("dropped_after_review", []))
+    accepted, dropped = [], []
+    for item in previous:
+        item.setdefault("prompt_version", "v1")
+        if item["qid"] in drop:
+            dropped.append({**item, "drop_reason": reason or "named on the command line"})
+        else:
+            accepted.append(item)
+    all_dropped = earlier_dropped + dropped
+    attempted = {item["source_row_index"] for item in previous}
+    attempted |= {item["row_index"] for item in meta.get("rejections", [])}
+    attempted |= {item["source_row_index"] for item in all_dropped}
+    used_documents = {item["document_id"] for item in previous} | {item["document_id"] for item in all_dropped}
+    qids = [int(item["qid"][1:]) for item in previous + all_dropped]
+    return {
+        "accepted": accepted,
+        "rejected": list(meta.get("rejections", [])),
+        "dropped": all_dropped,
+        "attempted_rows": attempted,
+        "used_documents": used_documents,
+        "next_qid": max(qids) + 1 if qids else 1,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--corpus", type=Path, default=Path("benchmarks/corpus/chunks.jsonl"))
@@ -135,22 +164,11 @@ def main() -> int:
     attempted_rows: set[int] = set()
     dropped: list[dict] = []
     if args.top_up:
-        drop = {item.strip() for item in args.drop.split(",") if item.strip()}
-        previous = [json.loads(line) for line in args.top_up.read_text(encoding="utf-8").splitlines() if line.strip()]
-        previous_meta = json.loads(args.top_up.with_suffix(".meta.json").read_text(encoding="utf-8"))
-        attempted_rows = {item["source_row_index"] for item in previous}
-        attempted_rows |= {item["row_index"] for item in previous_meta.get("rejections", [])}
-        for item in previous:
-            used_documents.add(item["document_id"])
-            item.setdefault("prompt_version", "v1")
-            if item["qid"] in drop:
-                dropped.append({**item, "drop_reason": args.drop_reason or "named on the command line"})
-                continue
-            accepted.append(item)
-            seen_questions.add(item["question"].casefold())
-        rejected = list(previous_meta.get("rejections", []))
-        previous_meta_dropped = list(previous_meta.get("dropped_after_review", []))
-        next_qid = max(int(item["qid"][1:]) for item in previous) + 1
+        state = load_previous(args.top_up, {item.strip() for item in args.drop.split(",") if item.strip()}, args.drop_reason)
+        accepted, rejected, dropped = state["accepted"], state["rejected"], state["dropped"]
+        attempted_rows, used_documents = state["attempted_rows"], state["used_documents"]
+        seen_questions = {item["question"].casefold() for item in accepted}
+        next_qid = state["next_qid"]
     else:
         next_qid = 1
     usage_tokens = 0
@@ -236,7 +254,7 @@ def main() -> int:
         "output_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
         "rejections": rejected,
         "top_up_of": str(args.top_up) if args.top_up else None,
-        "dropped_after_review": dropped + previous_meta_dropped if args.top_up else dropped,
+        "dropped_after_review": dropped,
     }
     args.output.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({key: meta[key] for key in ("accepted", "rejected", "rejection_reasons", "total_tokens_used")}, indent=2))
