@@ -138,8 +138,45 @@ async def _meter_judge_usage(response) -> None:
         JUDGE_USAGE["output"] += int(usage.get("completion_tokens") or 0)
 
 
-def build_metrics(judge_model: str, base_url: str, embedding_model: str, model_args: dict | None = None):
+REFUSAL_PROMPT = """You are grading a question-answering system. Decide whether the response gives the
+specific information the question asks for, or declines to.
+
+DECLINED: the response says it cannot find, verify or determine the requested information, or that
+the sources do not contain it, even if it adds related background.
+ANSWERED: the response states the requested information (a name, number, date or fact), even if it
+adds that it could not cite a source, and even if the stated information is wrong.
+
+Question: {question}
+
+Response: {answer}
+
+Reply with exactly one word: ANSWERED or DECLINED."""
+
+
+def parse_refusal_verdict(text: str) -> bool:
+    """True for DECLINED, False for ANSWERED; anything else is an error, never a guess."""
+    word = (text or "").strip().split()[0].strip(".,:;*\"'").upper() if (text or "").strip() else ""
+    if word not in {"ANSWERED", "DECLINED"}:
+        raise ValueError(f"unparseable refusal verdict: {text[:60]!r}")
+    return word == "DECLINED"
+
+
+async def judge_refusal(client, judge_model: str, question: str, answer: str) -> bool:
+    response = await client.chat.completions.create(
+        model=judge_model, max_completion_tokens=16,
+        messages=[{"role": "user", "content": REFUSAL_PROMPT.format(question=question, answer=answer)}])
+    return parse_refusal_verdict(response.choices[0].message.content or "")
+
+
+def build_judge_client(base_url: str):
+    import httpx
     from openai import AsyncOpenAI
+
+    return AsyncOpenAI(base_url=base_url, api_key=os.getenv("AZURE_FOUNDRY_API_KEY") or "proxy-injected", max_retries=3,
+                       http_client=httpx.AsyncClient(timeout=180, event_hooks={"response": [_meter_judge_usage]}))
+
+
+def build_metrics(judge_model: str, client, embedding_model: str, model_args: dict | None = None):
     from ragas.embeddings import HuggingFaceEmbeddings
     from ragas.llms import llm_factory
     from ragas.metrics.collections import (
@@ -150,10 +187,6 @@ def build_metrics(judge_model: str, base_url: str, embedding_model: str, model_a
         Faithfulness,
     )
 
-    import httpx
-
-    client = AsyncOpenAI(base_url=base_url, api_key=os.getenv("AZURE_FOUNDRY_API_KEY") or "proxy-injected", max_retries=3,
-                         http_client=httpx.AsyncClient(timeout=180, event_hooks={"response": [_meter_judge_usage]}))
     llm = llm_factory(judge_model, provider="openai", client=client, **(model_args or {}))
     embeddings = HuggingFaceEmbeddings(model=embedding_model)
     return {
@@ -227,7 +260,8 @@ def main() -> int:
     rows = [json.loads(line) for line in args.answers.read_text(encoding="utf-8").splitlines() if line.strip()]
     rows = [row for row in rows if not row.get("provider_failure")][: args.limit or None]
     model_args = judge_model_args(args.judge_model, args.judge_max_tokens, args.reasoning_effort)
-    metrics = build_metrics(args.judge_model, args.judge_base_url, args.embedding_model, model_args)
+    client = build_judge_client(args.judge_base_url)
+    metrics = build_metrics(args.judge_model, client, args.embedding_model, model_args)
 
     suffix = f"{args.judge_model.replace('/', '_')}_{metric_tag(args.metrics)}"
     scored_path = args.answers.with_name(args.answers.stem + f"_scored_{suffix}.jsonl")
@@ -243,8 +277,16 @@ def main() -> int:
                 if row["case_id"] in done:
                     continue
                 started, before = time.perf_counter(), dict(JUDGE_USAGE)
+                row = {**row, "refused_pattern": row["refused"]}
+                refusal_error = None
+                try:
+                    row["refused"] = await judge_refusal(client, args.judge_model, row["question"], row["answer"])
+                except Exception as exc:  # keep the pattern's call and record why
+                    refusal_error = f"{type(exc).__name__}: {str(exc)[:200]}"
                 result = await score_case(row, metrics, args.max_contexts, tuple(args.metrics))
-                scored = {**{k: row[k] for k in ("case_id", "category", "expected_behavior", "refused", "latency_ms", "llm_calls", "tokens")},
+                if refusal_error:
+                    result["errors"]["refusal_judge"] = refusal_error
+                scored = {**{k: row[k] for k in ("case_id", "category", "expected_behavior", "refused", "refused_pattern", "latency_ms", "llm_calls", "tokens")},
                           "scores": result["scores"], "score_errors": result["errors"],
                           "judge_usage": {key: JUDGE_USAGE[key] - before[key] for key in JUDGE_USAGE},
                           "scoring_seconds": round(time.perf_counter() - started, 1)}
@@ -279,6 +321,9 @@ def main() -> int:
         "metrics": args.metrics,
         "cases_scored": len(scored_rows),
         "cases_with_score_errors": [row["case_id"] for row in scored_rows if row["score_errors"]],
+        "refusal_method": "judge classifies each answer as ANSWERED or DECLINED; refused_pattern keeps the earlier text-pattern call",
+        "refusal_pattern_disagreements": sorted(row["case_id"] for row in scored_rows if row.get("refused_pattern") is not None
+                                                and row["refused_pattern"] != row["refused"]),
         "summary": summarise(scored_rows),
         "operations": {
             "latency_ms_p50": _percentile([row["latency_ms"] for row in scored_rows], 0.5),
