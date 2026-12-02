@@ -17,5 +17,6 @@ data:
   # Input guardrails (NeMo self check input). Closed: refuse queries while the check is down.
   GUARDRAILS_ENABLED: "true"
   GUARDRAILS_FAIL_MODE: closed
-  GUARDRAILS_MODEL: DeepSeek-V4.1-Flash-1017
+  GUARDRAILS_MODEL: gpt-5.6-sol
+  GUARDRAILS_REASONING_EFFORT: none
   GUARDRAILS_TIMEOUT_SECONDS: "10"

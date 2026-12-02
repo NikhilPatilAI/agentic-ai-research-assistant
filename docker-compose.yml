@@ -35,7 +35,8 @@ services:
       - ADMIN_API_KEY=${ADMIN_API_KEY:-}
       - GUARDRAILS_ENABLED=${GUARDRAILS_ENABLED:-true}
       - GUARDRAILS_FAIL_MODE=${GUARDRAILS_FAIL_MODE:-closed}
-      - GUARDRAILS_MODEL=${GUARDRAILS_MODEL:-DeepSeek-V4.1-Flash-1017}
+      - GUARDRAILS_MODEL=${GUARDRAILS_MODEL:-gpt-5.6-sol}
+      - GUARDRAILS_REASONING_EFFORT=${GUARDRAILS_REASONING_EFFORT:-none}
     volumes:
       - ./data:/app/data
       - ./faiss_db:/app/faiss_db
