@@ -182,6 +182,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
         "settings": {
             "fail_mode": os.environ["GUARDRAILS_FAIL_MODE"],
             "timeout_seconds": float(os.getenv("GUARDRAILS_TIMEOUT_SECONDS", "10")),
+            "max_tokens": int(os.getenv("GUARDRAILS_MAX_TOKENS") or 16),
             "min_interval_seconds": min_interval,
             "rate_limit_retries": rate_limit_retries,
             "temperature": 0.0,
