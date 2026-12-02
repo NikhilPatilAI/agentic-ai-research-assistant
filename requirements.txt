@@ -23,6 +23,9 @@ PyStemmer==3.1.0
 # Guardrails
 nemoguardrails==0.25.0
 
+# Model Context Protocol server (python -m mcp_server)
+mcp==2.3.0
+
 # Cache
 redis==8.2.0
 

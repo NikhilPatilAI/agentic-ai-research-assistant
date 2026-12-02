@@ -25,8 +25,8 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements-dev.txt
-      - run: ruff check agents api cache core evaluation observability retrieval tests
-      - run: python -m compileall -q agents api cache core evaluation observability retrieval
+      - run: ruff check agents api cache core evaluation mcp_server observability retrieval tests
+      - run: python -m compileall -q agents api cache core evaluation mcp_server observability retrieval
       - run: pytest -q -m "not eval"
       - name: Audit serving and dev dependencies (must be clean)
         run: pip-audit --skip-editable
