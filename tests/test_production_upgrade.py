@@ -198,3 +198,10 @@ def test_mlflow_tracker_creates_local_run(tmp_path):
     )
     assert run_id
     assert tracker.get_run(run_id).data.metrics["latency_ms"] == 12.5
+
+
+def test_results_never_name_the_foundry_resource():
+    from core.model_provider import public_base_url
+
+    assert public_base_url("https://acme-123-resource.services.ai.azure.com/openai/v1/") == "https://<resource>.services.ai.azure.com/openai/v1/"
+    assert public_base_url("https://acme.openai.azure.com/openai/v1/") == "https://<resource>.openai.azure.com/openai/v1/"

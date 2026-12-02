@@ -140,7 +140,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
     import nemoguardrails
 
     import core.guardrails as guardrails
-    from core.model_provider import foundry_base_url
+    from core.model_provider import public_base_url
 
     guardrails.reset_guardrails()
     guardrails.reset_guardrail_stats()
@@ -188,7 +188,7 @@ async def run(model: str, min_interval: float, rate_limit_retries: int, rate_lim
         "git_sha": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": model,
-        "provider_base_url": foundry_base_url(),
+        "provider_base_url": public_base_url(),
         "dataset": {"path": str(DATASET), "sha256": sha256_file(DATASET), "version": dataset.get("version"), "size": len(rows)},
         "guardrail_config_sha256": sha256_files(CONFIG_FILES),
         "settings": {

@@ -7,15 +7,15 @@ data:
   VECTOR_BACKEND: faiss
   FAISS_PERSIST_DIR: /app/faiss_db
   READ_ONLY_KNOWLEDGE_BASE: "true"
-  PRIMARY_MODEL: qwen/qwen3.8-27b
-  RESEARCH_MODEL: qwen/qwen3.8-27b
-  FACT_CHECK_MODEL: qwen/qwen3.8-27b
-  SYNTHESIS_MODEL: qwen/qwen3.8-27b
+  # Azure AI Foundry: set the endpoint of your resource; the key comes from the secret.
+  AZURE_FOUNDRY_ENDPOINT: https://your-resource.services.ai.azure.com
+  PRIMARY_MODEL: gpt-6-sol
+  MODEL_REASONING_EFFORT: none
   MLFLOW_ENABLED: "true"
   RATE_LIMIT_PER_MINUTE: "60"
   PIPELINE_TIMEOUT_SECONDS: "120"
   # Input guardrails (NeMo self check input). Closed: refuse queries while the check is down.
   GUARDRAILS_ENABLED: "true"
   GUARDRAILS_FAIL_MODE: closed
-  GUARDRAILS_MODEL: qwen/qwen3.8-27b
+  GUARDRAILS_MODEL: DeepSeek-V4.1-Flash-1017
   GUARDRAILS_TIMEOUT_SECONDS: "10"

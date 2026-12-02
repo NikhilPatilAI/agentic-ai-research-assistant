@@ -17,6 +17,7 @@ Settings (environment):
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from typing import Any, AsyncIterator
 
@@ -50,6 +51,11 @@ def foundry_base_url() -> str:
     if not endpoint:
         return ""
     return endpoint if endpoint.endswith("/openai/v1") else endpoint + "/openai/v1/"
+
+
+def public_base_url(url: str | None = None) -> str:
+    """The base URL with the resource name hidden, for results files and health output."""
+    return re.sub(r"//[^./]+\.(services\.ai|openai)\.azure\.com", r"//<resource>.\1.azure.com", url if url is not None else foundry_base_url())
 
 
 def foundry_api_key() -> str:
@@ -114,7 +120,7 @@ class FoundryModelProvider:
         return {
             "provider": self.provider_name,
             "model": self.model,
-            "base_url": self.base_url,
+            "base_url": public_base_url(self.base_url),
             "temperature": None if self.settings.reasoning_effort else self.settings.temperature,
             "reasoning_effort": self.settings.reasoning_effort,
             "timeout_seconds": self.settings.timeout_seconds,

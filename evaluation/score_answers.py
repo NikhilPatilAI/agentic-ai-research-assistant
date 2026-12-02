@@ -125,6 +125,19 @@ def judge_model_args(judge_model: str, max_tokens: int, reasoning_effort: str | 
     return args
 
 
+JUDGE_USAGE = {"calls": 0, "input": 0, "output": 0}
+
+
+async def _meter_judge_usage(response) -> None:
+    """Count the judge's tokens from each chat completion response (for the spend cap)."""
+    if response.status_code == 200 and response.request.url.path.endswith("/chat/completions"):
+        await response.aread()
+        usage = response.json().get("usage") or {}
+        JUDGE_USAGE["calls"] += 1
+        JUDGE_USAGE["input"] += int(usage.get("prompt_tokens") or 0)
+        JUDGE_USAGE["output"] += int(usage.get("completion_tokens") or 0)
+
+
 def build_metrics(judge_model: str, base_url: str, embedding_model: str, model_args: dict | None = None):
     from openai import AsyncOpenAI
     from ragas.embeddings import HuggingFaceEmbeddings
@@ -137,7 +150,10 @@ def build_metrics(judge_model: str, base_url: str, embedding_model: str, model_a
         Faithfulness,
     )
 
-    client = AsyncOpenAI(base_url=base_url, api_key=os.getenv("AZURE_FOUNDRY_API_KEY") or "proxy-injected", max_retries=3)
+    import httpx
+
+    client = AsyncOpenAI(base_url=base_url, api_key=os.getenv("AZURE_FOUNDRY_API_KEY") or "proxy-injected", max_retries=3,
+                         http_client=httpx.AsyncClient(timeout=180, event_hooks={"response": [_meter_judge_usage]}))
     llm = llm_factory(judge_model, provider="openai", client=client, **(model_args or {}))
     embeddings = HuggingFaceEmbeddings(model=embedding_model)
     return {
@@ -168,11 +184,7 @@ async def score_case(row: dict, metrics: dict, max_contexts: int, selected: tupl
                 "answer_correctness": lambda m: m.ascore(user_input=row["question"], response=row["answer"], reference=row["reference"]),
             }
         )
-    for name, call in calls.items():
-        if name not in selected:
-            continue
-        if not contexts and name in {"faithfulness", "context_precision", "context_recall"}:
-            continue
+    async def one(name, call):
         try:
             result = await call(metrics[name])
             value = float(getattr(result, "value", result))
@@ -181,6 +193,9 @@ async def score_case(row: dict, metrics: dict, max_contexts: int, selected: tupl
             scores[name] = value
         except Exception as exc:
             errors[name] = f"{type(exc).__name__}: {str(exc)[:200]}"
+
+    await asyncio.gather(*(one(name, call) for name, call in calls.items() if name in selected
+                           and (contexts or name not in {"faithfulness", "context_precision", "context_recall"})))
     return {"scores": scores, "errors": errors}
 
 
@@ -196,7 +211,7 @@ def main() -> int:
     parser.add_argument("--reasoning-effort", choices=["low", "medium", "high"], default="low",
                         help="for gpt-oss judges only")
     parser.add_argument("--max-contexts", type=int, default=8)
-    parser.add_argument("--min-interval", type=float, default=4.0, help="seconds between cases (judge pacing)")
+    parser.add_argument("--min-interval", type=float, default=1.0, help="seconds between cases (judge pacing)")
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
 
@@ -222,21 +237,29 @@ def main() -> int:
             row = json.loads(line)
             if not row["score_errors"]:
                 done[row["case_id"]] = row
-    with scored_path.open("a", encoding="utf-8") as handle:
-        for index, row in enumerate(rows, start=1):
-            if row["case_id"] in done:
-                continue
-            started = time.perf_counter()
-            result = asyncio.run(score_case(row, metrics, args.max_contexts, tuple(args.metrics)))
-            scored = {**{k: row[k] for k in ("case_id", "category", "expected_behavior", "refused", "latency_ms", "llm_calls", "tokens")},
-                      "scores": result["scores"], "score_errors": result["errors"], "scoring_seconds": round(time.perf_counter() - started, 1)}
-            handle.write(json.dumps(scored) + "\n")
-            handle.flush()
-            done[row["case_id"]] = scored
-            print(f"[{index:02d}/{len(rows)}] {row['case_id']} {result['scores']} errors={list(result['errors'])}", flush=True)
-            time.sleep(args.min_interval)
+    async def score_all() -> None:
+        with scored_path.open("a", encoding="utf-8") as handle:
+            for index, row in enumerate(rows, start=1):
+                if row["case_id"] in done:
+                    continue
+                started, before = time.perf_counter(), dict(JUDGE_USAGE)
+                result = await score_case(row, metrics, args.max_contexts, tuple(args.metrics))
+                scored = {**{k: row[k] for k in ("case_id", "category", "expected_behavior", "refused", "latency_ms", "llm_calls", "tokens")},
+                          "scores": result["scores"], "score_errors": result["errors"],
+                          "judge_usage": {key: JUDGE_USAGE[key] - before[key] for key in JUDGE_USAGE},
+                          "scoring_seconds": round(time.perf_counter() - started, 1)}
+                handle.write(json.dumps(scored) + "\n")
+                handle.flush()
+                done[row["case_id"]] = scored
+                print(f"[{index:02d}/{len(rows)}] {row['case_id']} {result['scores']} errors={list(result['errors'])} "
+                      f"judge_tokens={scored['judge_usage']['input'] + scored['judge_usage']['output']}", flush=True)
+                await asyncio.sleep(args.min_interval)
+
+    asyncio.run(score_all())
 
     import ragas
+
+    from core.model_provider import public_base_url
 
     scored_rows = list(done.values())
     now = datetime.now(timezone.utc)
@@ -248,7 +271,7 @@ def main() -> int:
         "answers_sha256": hashlib.sha256(args.answers.read_bytes()).hexdigest(),
         "generation": {key: meta.get(key) for key in ("config", "settings", "models", "served_models", "web_search", "dataset", "dataset_sha256", "git_sha", "git_dirty")},
         "judge": {"model": args.judge_model, "served_model": judge_served, "family": model_family(judge_served or args.judge_model),
-                  "base_url": args.judge_base_url,
+                  "base_url": public_base_url(args.judge_base_url),
                   "model_args": model_args},
         "ragas_version": ragas.__version__,
         "embedding_model": args.embedding_model,
@@ -263,6 +286,7 @@ def main() -> int:
             "llm_calls_mean": round(sum(row["llm_calls"] for row in scored_rows) / max(1, len(scored_rows)), 2),
             "tokens_mean": {key: round(sum(row["tokens"][key] for row in scored_rows) / max(1, len(scored_rows)), 1) for key in ("input", "output")},
         },
+        "judge_usage_total": {key: sum((row.get("judge_usage") or {}).get(key, 0) for row in scored_rows) for key in JUDGE_USAGE},
     }
     target = args.answers.with_name(args.answers.stem + f"_report_{suffix}.json")
     target.write_text(json.dumps(report, indent=2), encoding="utf-8")

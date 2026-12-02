@@ -141,6 +141,8 @@ def main() -> int:
         "settings": CONFIGS[args.config],
         "web_search": args.web,
         "models": roles,
+        "provider": "azure_foundry",
+        "reasoning_effort": os.getenv("MODEL_REASONING_EFFORT") or None,
         "embedding_model": os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
         "vector_backend": os.getenv("VECTOR_BACKEND", "faiss"),
         "vector_path": os.getenv("FAISS_PERSIST_DIR") or os.getenv("CHROMA_PERSIST_DIR"),
