@@ -7,6 +7,10 @@ For each path (local only, web plus local) and each graph mode it streams real q
 - first_stage_ms: request start until the first completed stage event (what a user first sees),
 - LLM calls, tokens, route, tool calls and loop count.
 
+With --cache-samples it also times HTTP cache hits through the API (real Redis), once with the
+input guardrail off (how the August numbers were taken) and once with it on (how it serves now:
+the guardrail must allow the query before a cached answer is returned).
+
 Modes alternate query by query, so slow provider periods hit both modes alike. Two unmeasured
 warm-up runs per mode and path come first. Samples with a provider failure (rate limit, fallback)
 are marked invalid and excluded from the percentiles, and the count of those is reported.
@@ -118,6 +122,20 @@ async def one_run(query: str, mode: str, web: bool) -> dict:
     }
 
 
+def cache_hits(samples: int) -> dict:
+    """Time warm HTTP cache hits with the guardrail off and on (needs Redis at REDIS_URL)."""
+    from core.guardrails import reset_guardrails
+    from evaluation.latency_benchmark import _measure_cache_hits
+
+    results = {}
+    for label, enabled in (("guardrail_off", "false"), ("guardrail_on", "true")):
+        os.environ["GUARDRAILS_ENABLED"] = enabled
+        reset_guardrails()
+        measured = _measure_cache_hits(samples)
+        results[label] = {"samples": measured["sample_count"], "ms": measured["warm"]["end_to_end_completion_ms"]}
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", type=int, default=20, help="measured samples per mode and path")
@@ -125,11 +143,12 @@ def main() -> int:
     parser.add_argument("--modes", nargs="+", choices=["linear", "agentic"], default=["linear", "agentic"])
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--min-interval", type=float, default=8.0, help="seconds between runs (free-tier pacing)")
+    parser.add_argument("--cache-samples", type=int, default=0, help="also time HTTP cache hits (needs Redis)")
     parser.add_argument("--output-dir", type=Path, default=Path("evaluation/results/latency"))
     args = parser.parse_args()
 
     rows = []
-    for path in args.paths:
+    for path in args.paths if args.samples else []:
         web = path == "web"
         queries = QUERIES[path]
         for index in range(args.warmup):
@@ -147,7 +166,7 @@ def main() -> int:
                 time.sleep(args.min_interval)
 
     results = {}
-    for path in args.paths:
+    for path in args.paths if args.samples else []:
         for mode in args.modes:
             group = [row for row in rows if row["path"] == path and row["mode"] == mode]
             valid = [row for row in group if not row["provider_failure"]]
@@ -162,6 +181,10 @@ def main() -> int:
                 "refusals": sum(row["refused"] for row in valid),
             }
 
+    if args.cache_samples:
+        os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "1000")  # the harness, not users, sends these
+        results["cache_hit"] = cache_hits(args.cache_samples)
+
     from core.model_provider import get_model_provider
 
     now = datetime.now(timezone.utc)
@@ -171,8 +194,9 @@ def main() -> int:
         "git_sha": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "model": get_model_provider("synthesis").model,
-        "settings": {key: os.getenv(key) for key in ("RETRIEVAL_MODE", "RERANKER", "VECTOR_BACKEND", "AGENT_MAX_LOOPS", "MODEL_MAX_TOKENS", "TAVILY_SEARCH_DEPTH", "TAVILY_TIMEOUT_SECONDS")},
-        "conditions": "4-vCPU cloud container, CPU only; Groq free tier; Tavily for web; FAISS 50,511 chunks; guardrail and cache not included (pipeline only)",
+        "settings": {key: os.getenv(key) for key in ("RETRIEVAL_MODE", "RERANKER", "VECTOR_BACKEND", "AGENT_MAX_LOOPS", "MODEL_MAX_TOKENS", "TAVILY_SEARCH_DEPTH", "TAVILY_TIMEOUT_SECONDS", "RATE_LIMIT_PER_MINUTE")},
+        "conditions": ("4-vCPU cloud container, CPU only; Groq free tier; Tavily for web; FAISS 50,511 chunks. "
+                       "Pipeline paths exclude the guardrail and cache; cache_hit is a full HTTP request through the API."),
         "samples_per_group": args.samples,
         "warmup_runs_per_group": args.warmup,
         "min_interval_seconds": args.min_interval,
