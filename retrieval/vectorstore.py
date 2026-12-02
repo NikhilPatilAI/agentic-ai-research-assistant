@@ -58,7 +58,7 @@ def query_vectorstore(query: str, n_results: int = 10) -> list[dict]:
             "content": document.page_content,
             "metadata": document.metadata,
             "similarity_score": score,
-            "retrieval_mode": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+            "retrieval_mode": os.getenv("VECTOR_BACKEND", "faiss").lower(),
         }
         for document, score in get_vector_store().similarity_search_with_score(query, n_results)
     ]
@@ -108,7 +108,7 @@ def collection_stats() -> dict:
     backend = get_vector_store()
     sources = {str(item.get("metadata", {}).get("source")) for item in _all_records() if item.get("metadata", {}).get("source")}
     return {
-        "backend": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+        "backend": os.getenv("VECTOR_BACKEND", "faiss").lower(),
         "collection_name": "research_knowledge_base",
         "chunk_count": backend.count(),
         "document_count": len(sources),

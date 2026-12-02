@@ -132,7 +132,7 @@ def main() -> int:
         "web_search": args.web,
         "models": roles,
         "embedding_model": os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
-        "vector_backend": os.getenv("VECTOR_BACKEND", "chroma"),
+        "vector_backend": os.getenv("VECTOR_BACKEND", "faiss"),
         "vector_path": os.getenv("FAISS_PERSIST_DIR") or os.getenv("CHROMA_PERSIST_DIR"),
         "agent_max_loops": os.getenv("AGENT_MAX_LOOPS", "2"),
         "model_max_tokens": os.getenv("MODEL_MAX_TOKENS", "900"),
