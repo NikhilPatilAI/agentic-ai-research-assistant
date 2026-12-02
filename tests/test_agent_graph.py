@@ -186,3 +186,29 @@ def test_streaming_emits_each_stage_before_the_refusal_text(wired):
     token = next(event for event in events if event["type"] == "token")
     assert token["delta"].startswith("I don't know.")
     assert events[-1]["type"] == "complete" and events[-1]["state"]["answer_refused"] is True
+
+
+def test_api_response_exposes_route_tool_calls_and_loops(wired, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import api.routes as routes
+    from api.main import app
+    from core.guardrails import GuardrailVerdict
+
+    wired(FakeProvider(tool_calls=[[_call("search_local_corpus", "q")]], verdicts=("insufficient", "sufficient")))
+
+    async def allow(query):
+        return GuardrailVerdict(True, "passed", None, 1.0, "closed")
+
+    monkeypatch.setattr(routes, "check_input", allow)
+    monkeypatch.setattr(routes.cache, "get", lambda key: None)
+    monkeypatch.setattr(routes.cache, "set", lambda key, value: None)
+    monkeypatch.setattr(routes, "add_turn", lambda *args: None)
+    monkeypatch.setattr(routes, "record_query", lambda *args: None)
+    monkeypatch.setenv("GRAPH_MODE", "agentic")
+    body = TestClient(app).post("/api/v1/query", json={"query": "A sufficiently long research question?"}).json()
+    assert body["graph_mode"] == "agentic" and body["route"] == "web_and_local"
+    assert body["loop_count"] == 1 and body["factcheck_verdict"] == "sufficient"
+    assert body["tool_calls"][0]["name"] == "search_local_corpus"
+    assert body["llm_calls"]["rewrite"] == 1
+    assert [step["name"] for step in body["agent_steps"]][:3] == ["Router", "Research", "Factcheck"]

@@ -79,6 +79,15 @@ class ResearchResponse(BaseModel):
     claim_checks: List[ClaimCheck] = Field(default_factory=list)
     answer_quality: dict = Field(default_factory=dict)
     ragas_scores: Optional[dict] = None
+    # How the agentic graph reached this answer (empty for cached answers from older versions).
+    graph_mode: str = ""
+    route: str = ""
+    route_reason: str = ""
+    tool_calls: List[dict] = Field(default_factory=list)
+    loop_count: int = 0
+    factcheck_verdict: str = ""
+    answer_refused: bool = False
+    llm_calls: dict = Field(default_factory=dict)
 
 
 class IngestRequest(BaseModel):
