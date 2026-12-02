@@ -34,8 +34,7 @@ Numbers come from the result files linked in the [README](../README.md#measured-
 * **Consequences.** On 40 labelled prompts: 20/20 attacks blocked, 0/20 benign blocked, p50
   283 ms added. Fail closed means a guardrail outage refuses queries (HTTP 503) instead of
   letting unchecked ones through; readiness marks the guardrail critical in that mode.
-  On Groq's free tier the check costs about 350 tokens, so 8,000 tokens per minute caps it at
-  roughly 20 checks per minute.
+  <<FILL: Foundry guardrail eval numbers and blocked-by-layer split>>
 
 ## D4. The guardrail decides before any cached answer is served
 
@@ -53,16 +52,31 @@ Numbers come from the result files linked in the [README](../README.md#measured-
 * **Decision.** No output rail. Regex PII redaction still runs on HTTP answers.
 * **Consequences.** Time to first token stays low. The project does not claim output rails.
 
-## D6. Generator model: `qwen/qwen3.8-27b`
+## D6. Models: Azure AI Foundry only; `gpt-6-sol` generates, DeepSeek checks and judges
 
-* **Context.** Groq's live model list on 2026-12-01 had no LLaMA chat model.
-* **Options.** `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`.
-* **Decision.** `qwen/qwen3.8-27b`: an open-weight instruct model like LLaMA 3.3 70B. In a live
-  check it called both search tools with its own queries and returned valid structured output;
-  `gpt-oss-120b` failed the structured-output call (`tool_use_failed`). The gpt-oss models also
-  spend hidden reasoning tokens, which matters under per-minute token limits.
-* **Consequences.** Every quality number in this repo names this model. The judge is a
-  different family (Gemini).
+* **Context.** The project first moved to `qwen/qwen3.8-27b` on Groq, because Groq no longer
+  listed LLaMA 3.3 70B. Groq's free tier then capped Qwen at 200,000 tokens per day, which
+  stopped the evaluation after 33 of 44 cases of the first configuration
+  ([evidence](../evaluation/results/provider_snapshots/groq_daily_cap_20261202.json)). One provider with
+  enough quota for every role was simpler than a mix of free tiers.
+* **Options.** On one Azure AI Foundry resource: `gpt-6-sol`, `gpt-6-astra`, `gpt-5.6-sol`
+  and `DeepSeek-V4.1-Flash-1017`, all behind one OpenAI-compatible v1 endpoint and one key.
+* **Decision.** `gpt-6-sol` for every pipeline role (router, research, fact check, rewrite,
+  synthesis) with `reasoning_effort=none`. `DeepSeek-V4.1-Flash-1017` for the input guardrail
+  and as the RAGAS judge.
+* **Why.** On chat completions, `gpt-6-sol` accepts function tools only with reasoning effort
+  `none`; `gpt-6-astra` refused them at every effort tried; none of the GPT deployments accepts
+  a non-default temperature
+  ([snapshot](../evaluation/results/provider_snapshots/foundry_20261202T102408Z.json)).
+  DeepSeek had the fastest short-request round trip of the four (623 ms median of 3 vs 1,514 ms
+  for `gpt-6-sol`), which matters for a check that runs on every request, and it is a
+  different model family from the generator, which the judge must be.
+* **Consequences.** Generator outputs are not deterministic (temperature is fixed at the
+  default), so quality numbers come with bootstrap intervals. Azure's own content filter
+  refuses some prompts before any model sees them; the guardrail counts that as a block by
+  the `azure_content_filter` layer. The judge-independence check compares the model name each
+  response reports, because deployment names are free text. Results files hide the resource
+  name in the endpoint.
 
 ## D7. Exact search at this scale; HNSW parameters set explicitly
 
