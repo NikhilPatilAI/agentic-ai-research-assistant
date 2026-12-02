@@ -95,3 +95,48 @@ def test_generate_answers_helpers_detect_refusals_contexts_and_provider_failures
 
     assert CONFIGS["A"]["GRAPH_MODE"] == "linear"
     assert CONFIGS["C"] == {"GRAPH_MODE": "agentic", "RETRIEVAL_MODE": "hybrid", "RERANKER": "cross_encoder", "RERANK_POLICY": "never"}
+
+
+def test_judge_must_come_from_another_model_family():
+    import pytest
+
+    from evaluation.score_answers import check_judge_independence, model_family
+
+    assert model_family("qwen/qwen3.8-27b") == "alibaba-qwen"
+    assert model_family("gemini-2.5-pro") == "google"
+    assert model_family("opencode/nemotron-3.5-lightning-free") == "nvidia"
+    check_judge_independence("gemini-2.5-pro", {"synthesis": "qwen/qwen3.8-27b"})
+    with pytest.raises(SystemExit):
+        check_judge_independence("qwen/qwen3.8-32b", {"synthesis": "qwen/qwen3.8-27b"})
+    with pytest.raises(SystemExit):  # the August 2026 setup
+        check_judge_independence("opencode/nemotron-3.5-lightning-free", {"synthesis": "opencode/nemotron-3.5-lightning-free"})
+
+
+def test_scoring_counts_false_refusals_and_refusal_accuracy():
+    import asyncio
+
+    from evaluation.score_answers import score_case, summarise
+
+    class Fixed:
+        def __init__(self, value):
+            self.value = value
+
+        async def ascore(self, **kwargs):
+            return self
+
+    metrics = {name: Fixed(0.8) for name in ("faithfulness", "answer_relevancy", "context_precision", "context_recall", "answer_correctness")}
+    base = {"question": "q", "reference": "r", "answer": "a", "contexts": ["c"], "latency_ms": 1.0, "llm_calls": 3, "tokens": {"input": 1, "output": 1}}
+    answered = {**base, "case_id": "f1", "category": "factual", "expected_behavior": "answer", "refused": False}
+    false_refusal = {**base, "case_id": "f2", "category": "factual", "expected_behavior": "answer", "refused": True}
+    good_refusal = {**base, "case_id": "u1", "category": "unanswerable", "expected_behavior": "refuse", "refused": True}
+    hallucination = {**base, "case_id": "u2", "category": "unanswerable", "expected_behavior": "refuse", "refused": False}
+    rows = []
+    for row in (answered, false_refusal, good_refusal, hallucination):
+        rows.append({**row, **asyncio.run(score_case(row, metrics, 8))})
+    assert rows[0]["scores"]["faithfulness"] == 0.8
+    assert rows[1]["scores"] == {"answer_correctness": 0.0, "context_precision": 0.8, "context_recall": 0.8}
+    assert rows[2]["scores"] == {}
+    summary = summarise(rows)
+    assert summary["all_answerable"]["false_refusals"] == {"count": 1, "of": 2}
+    assert summary["all_answerable"]["answer_correctness"]["mean"] == 0.4
+    assert summary["unanswerable"]["refusal_accuracy"]["correct"] == 1 and summary["unanswerable"]["refusal_accuracy"]["of"] == 2
