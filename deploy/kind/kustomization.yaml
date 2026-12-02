@@ -1,0 +1,35 @@
+# CI overlay: run the real manifests on a local kind cluster.
+# Differences from production: the locally built image, one replica, an empty index volume
+# (kind has no ReadWriteMany storage), and a placeholder Secret. Nothing here calls a paid API.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../kubernetes
+  - secret.yaml
+images:
+  - name: ghcr.io/replace-me/agentic-ai-research-assistant
+    newName: research-assistant
+    newTag: ci
+patches:
+  - target: {kind: Deployment, name: research-assistant}
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+      - op: replace
+        path: /spec/template/spec/volumes/0
+        value: {name: faiss-index, emptyDir: {}}
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 3Gi}}
+  - target: {kind: HorizontalPodAutoscaler, name: research-assistant}
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2
