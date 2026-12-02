@@ -51,11 +51,12 @@ the file the number came from; each file records the git commit, model IDs and d
 | Retrieval methods | nDCG@10: dense 0.7221, BM25 0.9145, hybrid RRF 0.8759, hybrid plus MiniLM reranking of the top 20 0.930 (p50 412.83 ms) | 200 title queries; titles appear in their own chunks, which favours BM25 | [run](benchmarks/results/retrieval_methods_titles_20261202T062111Z.json) |
 | Retrieval methods, natural questions | Source chunk ranked first (Recall@1): dense 0.58, BM25 0.825, hybrid RRF 0.70, hybrid plus MiniLM reranking of the top 20 0.84 (p50 459.9 ms), plus `bge-reranker-base` 0.86 (p50 3,146.96 ms) | 200 frozen LLM-written questions, one source chunk each; generated questions share words with their passage, which favours BM25 | [run](benchmarks/results/retrieval_methods_questions_20261202T073341Z.json) |
 | Answer quality (RAGAS) | Pending: rerun with the new graph, `qwen/qwen3.8-27b` as generator and a Gemini judge | 44 cases including unanswerable and multi-hop | |
-| Latency | Pending: re-measure the new graph with at least 20 warm samples per path | | |
+| Latency | Agentic graph vs the August linear design, p50 / p95: local 5,875.9 / 8,296.2 ms vs 3,874.7 / 4,345.9 ms; with web search 10,678.7 / 27,297.9 ms vs 8,066.2 / 10,005.9 ms. The agentic graph is slower (more LLM calls, and the rewrite loop ran on 8 of 20 web queries) but its first progress event on the web path arrives at 1,460.4 ms vs 5,175.8 ms. A cache hit takes 999.6 ms at p50 because the guardrail runs first (34.6 ms without it) | 20 warm samples per path and mode, `gpt-6-sol`, Tavily, hybrid retrieval with reranking for the agentic graph | [run](evaluation/results/latency/latency_compare_20261202T110256Z.json) |
 
 Older numbers (an August 2026 RAGAS run in which one model generated and judged its own
-answers, and latency measured with LLaMA 3.3 70B, which Groq no longer serves) are kept as
-history in [docs/evaluation.md](docs/evaluation.md) and are not current results.
+answers, and a 27,056.69 ms latency measured with LLaMA 3.3 70B on Groq) are kept as history in
+[docs/evaluation.md](docs/evaluation.md#history) and are not current results. Most of the drop
+from that latency comes from the model and provider change, not from the new graph.
 
 ## Quick start
 

@@ -47,6 +47,20 @@ State lives in one `AgentState` TypedDict (`core/state.py`). LangGraph keeps onl
 so every key a node writes must be declared there. `route`, `tool_calls`, `loop_count`,
 `factcheck_verdict`, `llm_calls` and `timings` are returned in API responses.
 
+## Models
+
+All model calls go to one Azure AI Foundry resource through its OpenAI-compatible v1 endpoint
+(`core/model_provider.py`), with a deployment per role.
+
+| Role | Deployment | Notes |
+|---|---|---|
+| Router, research (tool calling), fact check, rewrite, synthesis | `gpt-6-sol` | reasoning effort `none`, which this deployment requires for function tools on chat completions; default temperature only |
+| Input guardrail (NeMo self check) | `gpt-5.6-sol` | chosen over `DeepSeek-V4.1-Flash` for its tighter latency tail ([evaluation](evaluation.md#input-guardrail)) |
+| RAGAS judge (offline evaluation only) | `DeepSeek-V4.1-Flash-1017` | a different model family from the generator |
+
+Azure applies its own content filter before any deployment sees a prompt. When it refuses one
+(HTTP 400, content policy), the guardrail records a block by the `azure_content_filter` layer.
+
 ## Tools
 
 | Tool | Backend |
@@ -74,7 +88,7 @@ search run in parallel, then fact check, then synthesis, always in that order.
 
 ## Cross-cutting pieces
 
-* **Guardrails** (`core/guardrails.py`): built once at startup; see [decisions](DECISIONS.md#d3-input-guardrail-nemo-self-check-structured-verdict-fail-closed).
+* **Guardrails** (`core/guardrails.py`): built once at startup; two layers on Azure (the platform content filter, then the NeMo self check); see [decisions](DECISIONS.md#d3-input-guardrail-nemo-self-check-structured-verdict-fail-closed).
 * **Rate limit** (`api/rate_limit.py`): Redis Lua sliding window shared by all replicas, also
   applied to each WebSocket query.
 * **Semantic cache** (`cache/redis_cache.py`): embedding similarity plus scope checks for model,
