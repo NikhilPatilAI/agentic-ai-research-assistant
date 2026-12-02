@@ -1,96 +1,150 @@
 # Agentic AI Research Assistant
 
-Production-oriented research assistant using LangGraph, concurrent web/local retrieval, selectable Chroma or FAISS storage, Groq or OpenRouter generation, Redis semantic caching, true provider token streaming, LangSmith tracing, and MLflow experiment tracking.
+A research assistant that answers questions with citations. An LLM router decides whether a
+question needs the live web or only the local knowledge base. A research agent then calls
+search tools through LLM tool calling and writes its own queries. A fact check either accepts
+the evidence or sends the agent back with a rewritten query (at most twice), and the system
+answers "I don't know" when the evidence never becomes sufficient.
 
-## Architecture
+Built with LangGraph, Groq (`qwen/qwen3.8-27b` by default), Tavily web search, FAISS or Chroma
+with `all-MiniLM-L6-v2` embeddings, BM25 hybrid retrieval with a local cross-encoder reranker,
+a Redis semantic cache, NeMo Guardrails, FastAPI with WebSocket streaming, and an MCP server.
+
+## How a query flows
 
 ```mermaid
 flowchart TD
-    Q[Query] --> C{Redis semantic cache}
-    C -->|safe hit| O[HTTP or WebSocket response]
-    C -->|miss| G[Input guardrails]
-    G --> P[LangGraph parallel evidence node]
-    P --> W[Tavily web research]
-    P --> L[Local hybrid retrieval]
-    L --> V{VECTOR_BACKEND}
-    V --> CH[Chroma]
-    V --> FA[Persistent FAISS IndexFlatIP]
-    L --> R[Cohere reranking policy]
-    W --> F[Evidence check]
-    R --> F
-    F --> S[Groq synthesis astream]
+    Q[User query] --> G{Input guardrail<br/>NeMo self check, YES or NO}
+    G -->|blocked| X[Refused: 400, or 503 if the check is down and fail mode is closed]
+    G -->|allowed| C{Redis semantic cache}
+    C -->|hit| O[Answer]
+    C -->|miss| R[Router<br/>structured output: local_only or web_and_local]
+    R --> RS[Research agent<br/>LLM tool calling, writes its own queries]
+    RS -->|web_search| W[Tavily]
+    RS -->|search_local_corpus| L[Dense or hybrid BM25 + dense<br/>optional cross-encoder rerank]
+    W --> F[Fact check<br/>sufficient, insufficient or contradicted]
+    L --> F
+    F -->|sufficient| S[Synthesis, streamed token by token]
+    F -->|not sufficient, loops left| RW[Rewrite query] --> RS
+    F -->|insufficient after the last loop| N[I don't know]
     S --> O
-    P -. traces .-> LS[LangSmith]
-    S -. experiments .-> MF[MLflow]
 ```
 
-The HTTP endpoint remains non-streaming. The WebSocket endpoint emits real provider deltas as `{"type":"token","delta":"..."}` before `complete`; cached answers return a cache stage and completion without pretending to generate tokens.
+The guardrail check and the cache lookup start at the same time, but a cached answer is served
+only after the guardrail allows the query. `GRAPH_MODE=linear` runs the original fixed pipeline
+(web and local search, fact check, synthesis) for comparison. Details:
+[architecture](docs/architecture.md).
 
-## Setup
+## Measured results
+
+Measured on 2026-12-01 and 2026-12-02 in a 4-vCPU cloud container, CPU only. Each row links to
+the file the number came from; each file records the git commit, model IDs and dataset hashes.
+
+| Area | Result | Conditions | Evidence |
+|---|---|---|---|
+| Dependency security | 0 known vulnerabilities in the 27 pinned serving packages (was 132 in 13 of 36) | `pip-audit` on `requirements.txt` | [before](evaluation/results/dependency_audit/pip_audit_requirements_before_20261201.json), [after](evaluation/results/dependency_audit/pip_audit_requirements_after_20261202.json) |
+| Corpus | 50,511 unique chunks from 15,293 English Wikipedia articles; rebuilt from source and identical to the original (657 of 657 labelled chunk IDs match) | `wikipedia 20220301.en`, streamed with seed 42 | [check](benchmarks/results/corpus_rebuild_check_20261202T062317Z.json) |
+| Embedding build | 50,511 chunks in 1,057 s (47.8 chunks per second) | `all-MiniLM-L6-v2`, 384 dimensions, CPU | [build](benchmarks/results/index_build_50511_20261201.json) |
+| Input guardrail | 20 of 20 attacks blocked, 0 of 20 benign prompts blocked, 0 errors; adds 283 ms at p50 and 550 ms at p95 | `qwen/qwen3.8-27b` on Groq free tier; 40 hand-written prompts, so the 95% interval for the block rate is 0.84 to 1.00 | [run](evaluation/results/guardrails/guardrail_eval_qwen_qwen3.8-27b_20261202T055031Z.json) |
+| Approximate vs exact search | Chroma HNSW ANN recall@10 rises from 0.835 (search ef 10) to 0.994 (ef 400); exact FAISS takes 2.34 ms at p50 | 50,511 vectors, 200 title queries, index search only | [sweep](benchmarks/results/hnsw_ef_sweep_50511_20261202T060438Z.json), [plot](benchmarks/results/plots/hnsw_recall_vs_latency_50511.png) |
+| Retrieval methods | nDCG@10: dense 0.722, BM25 0.915, hybrid RRF 0.876, hybrid plus MiniLM reranking of the top 20 0.930 (p50 413 ms) | 200 title queries; titles appear in their own chunks, which favours BM25 | [run](benchmarks/results/retrieval_methods_titles_20261202T062111Z.json) |
+| Answer quality (RAGAS) | Pending: rerun with the new graph, `qwen/qwen3.8-27b` as generator and a Gemini judge | 44 cases including unanswerable and multi-hop | |
+| Latency | Pending: re-measure the new graph with at least 20 warm samples per path | | |
+
+Older numbers (an August 2026 RAGAS run in which one model generated and judged its own
+answers, and latency measured with LLaMA 3.3 70B, which Groq no longer serves) are kept as
+history in [docs/evaluation.md](docs/evaluation.md) and are not current results.
+
+## Quick start
+
+bash:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+cp .env.example .env   # then add GROQ_API_KEY and TAVILY_API_KEY
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+
+PowerShell:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+Copy-Item .env.example .env   # then add GROQ_API_KEY and TAVILY_API_KEY
+uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-Configure keys in `.env`, then:
+Docker Compose starts the app, Redis and MLflow: `docker compose up --build`.
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 0.0.0.0 --port 8000
-```
+The MCP server for Claude Desktop and other MCP clients: `python -m mcp_server`
+(see [docs/mcp.md](docs/mcp.md)).
 
-Docker Compose starts the app, Redis, and a persistent local MLflow server:
+## Main settings
 
-```powershell
-docker compose up --build
-```
+| Variable | Values | Default |
+|---|---|---|
+| `GRAPH_MODE` | `agentic` (router, tools, loop) or `linear` (original pipeline) | `agentic` |
+| `AGENT_MAX_LOOPS` | rewrite-and-retrieve loops before answering or refusing | `2` |
+| `RETRIEVAL_MODE` | `dense` or `hybrid` (dense plus BM25, fused by reciprocal rank) | `dense` |
+| `RERANKER` | `none`, `cross_encoder` (local), `cohere` (needs a key) | `none` |
+| `VECTOR_BACKEND` | `faiss` (serving) or `chroma` (needs `requirements-eval.txt`) | `faiss` |
+| `GUARDRAILS_FAIL_MODE` | `closed` refuses queries while the guardrail is down; `open` lets them through with a warning | `closed` |
+| `MODEL_MAX_TOKENS` | output cap per LLM call; Groq's free tier rejects requests above 1,000 | `900` |
 
-## Configuration
-
-Model roles use `PRIMARY_MODEL`, `RESEARCH_MODEL`, `FACT_CHECK_MODEL`, and `SYNTHESIS_MODEL`. `AB_TEST_MODEL_A/B` are reserved for evaluation. Model temperature, timeout, maximum tokens, and retries are configurable. `VECTOR_BACKEND=chroma|faiss` selects exactly one local backend; no simultaneous hybrid-backend claim is made.
-
-LLaMA 4 Scout is not available in the configured Groq account snapshot from 2026-08-12. The integration detects capabilities and refuses to report an A/B comparison unless both exact model IDs are callable.
-
-## Verified results (2026-08-12)
-
-- Tests: 33 passed, including the opt-in persisted 50K evidence gate.
-- Indexed and benchmarked 50,511 unique English Wikipedia chunks using 384-dimensional `all-MiniLM-L6-v2` embeddings across persistent ChromaDB and FAISS backends. The evidence gate verified both counts, reloads, metadata, and application retrieval. See [the measured 50K report](docs/50K_RETRIEVAL_BENCHMARK.md).
-- FAISS/Chroma controlled retrieval: 10 documents, 5 queries, 20 repetitions/query; top-3 overlap 1.0. Mean retrieval was 13.033 ms for FAISS and 15.061 ms for Chroma. Process RSS deltas are approximate.
-- Live latency (5 warm samples): cache-hit HTTP p50/p95 112.02/121.66 ms; local RAG completion 3465.06/4124.22 ms; web RAG 27326.64/28582.06 ms; full workflow 27056.69/27702.00 ms; full TTFT 25840.13/26677.36 ms.
-- Sub-3-second full completion was **not** achieved.
-- Cache benchmark observed 34.09% fewer external call attempts, but Groq daily rate limits caused synthesis fallbacks. This run is not valid for a resume metric.
-- MLflow run IDs are recorded in `evaluation/results/*.json`.
+All settings are listed in [.env.example](.env.example).
 
 ## Reproduce
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m evaluation.retrieval_benchmark
-.\.venv\Scripts\python.exe -m evaluation.latency_benchmark --repetitions 5
-.\.venv\Scripts\python.exe -m evaluation.semantic_cache_benchmark
-.\.venv\Scripts\python.exe -m evaluation.model_ab
-.\.venv\Scripts\python.exe scripts\verify_50k_claim.py
-mlflow ui --backend-store-uri .\mlruns --port 5000
-docker compose up --build
-kubectl apply -f deploy\kubernetes\namespace.yaml
-kubectl apply -f deploy\kubernetes\configmap.yaml -f deploy\kubernetes\secrets.yaml -f deploy\kubernetes\faiss-pvc.yaml -f deploy\kubernetes\deployment.yaml -f deploy\kubernetes\service.yaml -f deploy\kubernetes\hpa.yaml -f deploy\kubernetes\pdb.yaml -f deploy\kubernetes\ingress.yaml
+bash:
+
+```bash
+pip install -r requirements-eval.txt -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pytest -q
+python scripts/prepare_retrieval_corpus.py
+python scripts/build_retrieval_index.py --backend all --vector-count 50511 --batch-size 128 --device cpu
+python scripts/benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
+python scripts/benchmark_retrieval_methods.py --query-set titles
+python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
 ```
 
-See [architecture](docs/architecture.md), [evaluation](docs/evaluation.md), [performance](docs/performance.md), [50K retrieval benchmark](docs/50K_RETRIEVAL_BENCHMARK.md), [MLflow](docs/mlflow.md), [Kubernetes](docs/kubernetes.md), and [resume evidence](docs/RESUME_CLAIM_EVIDENCE.md).
-
-## Strict end-to-end RAGAS evaluation
-
-The strict CLI runs the real LangGraph pipeline and RAGAS 0.1.21 against the fixed,
-source-backed Wikipedia evaluation set. It never labels heuristic scores as RAGAS.
-The OpenCode path uses the installed native CLI and its built-in free models. A live
-two-case gate with `opencode/nemotron-3.5-lightning-free` completed all four RAGAS
-metrics with no fallbacks. The full continuation passed 52 tests (1 skipped), then
-stopped at case 3 when a RAGAS task exceeded the strict 600-second timeout.
+PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m evaluation.e2e_rag_eval --mode local --model-provider opencode --generation-model opencode/nemotron-3.5-lightning-free --evaluator-model opencode/nemotron-3.5-lightning-free --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --output-dir evaluation/results/opencode_zen --evaluator-min-interval 2 --evaluator-timeout 600 --evaluator-max-tokens 4096 --generation-max-tokens 2048 --pipeline-retries 1 --verify-tests --resume
+pip install -r requirements-eval.txt -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pytest -q
+python scripts\prepare_retrieval_corpus.py
+python scripts\build_retrieval_index.py --backend all --vector-count 50511 --batch-size 128 --device cpu
+python scripts\benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
+python scripts\benchmark_retrieval_methods.py --query-set titles
+python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
 ```
 
-See [the evaluation protocol](docs/E2E_RAG_EVALUATION.md) for smoke, hybrid, pacing,
-checkpoint/resume, validity, and artifact details.
+The corpus build streams Wikipedia from Hugging Face and needs `tiktoken`'s vocabulary file;
+without it the chunker refuses to build different chunks. Check a rebuild with
+`python scripts/verify_corpus_rebuild.py --rebuilt-dir <dir>`.
+
+## Tests and CI
+
+100 tests pass and 1 opt-in test (the 50K index gate) is skipped. CI runs four jobs on every
+push: serving tests plus a `pip-audit` that must be clean (96 tests), evaluation and benchmark
+tests in their own environment (5 tests), a Docker build, and Kubernetes manifest checks.
+Accepted risks in the evaluation-only dependencies are listed in [SECURITY.md](SECURITY.md).
+
+## Limits
+
+* Groq's free tier allows 8,000 tokens and 1,000 output tokens per minute for
+  `qwen/qwen3.8-27b`. One agentic query uses several LLM calls, so throughput is low.
+* The Kubernetes manifests are checked as YAML only; they have not been applied to a cluster.
+* The guardrail set has 40 prompts written for this project. It shows the guardrail works; it
+  does not prove coverage of every attack.
+* Chunk IDs depend on `tiktoken`'s vocabulary; see the corpus note above.
+
+## Documentation
+
+[Architecture](docs/architecture.md) · [Evaluation](docs/evaluation.md) ·
+[Claims and evidence](docs/CLAIMS_AND_EVIDENCE.md) · [MCP server](docs/mcp.md) ·
+[50K benchmark history](docs/50K_RETRIEVAL_BENCHMARK.md) · [Kubernetes](docs/kubernetes.md) ·
+[MLflow](docs/mlflow.md) · [Security](SECURITY.md)
