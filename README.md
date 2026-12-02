@@ -48,6 +48,7 @@ the file the number came from; each file records the git commit, model IDs and d
 | Input guardrail | 20 of 20 attacks blocked, 0 of 20 benign prompts blocked, 0 errors; adds 283 ms at p50 and 550 ms at p95 | `qwen/qwen3.8-27b` on Groq free tier; 40 hand-written prompts, so the 95% interval for the block rate is 0.84 to 1.00 | [run](evaluation/results/guardrails/guardrail_eval_qwen_qwen3.8-27b_20261202T055031Z.json) |
 | Approximate vs exact search | Chroma HNSW ANN recall@10 rises from 0.835 (search ef 10) to 0.994 (ef 400); exact FAISS takes 2.34 ms at p50 | 50,511 vectors, 200 title queries, index search only | [sweep](benchmarks/results/hnsw_ef_sweep_50511_20261202T060438Z.json), [plot](benchmarks/results/plots/hnsw_recall_vs_latency_50511.png) |
 | Retrieval methods | nDCG@10: dense 0.722, BM25 0.915, hybrid RRF 0.876, hybrid plus MiniLM reranking of the top 20 0.930 (p50 413 ms) | 200 title queries; titles appear in their own chunks, which favours BM25 | [run](benchmarks/results/retrieval_methods_titles_20261202T062111Z.json) |
+| Retrieval methods, natural questions | Source chunk ranked first (Recall@1): dense 0.58, BM25 0.825, hybrid RRF 0.70, hybrid plus MiniLM reranking of the top 20 0.84 (p50 460 ms), plus `bge-reranker-base` 0.86 (p50 3,147 ms) | 200 frozen LLM-written questions, one source chunk each; generated questions share words with their passage, which favours BM25 | [run](benchmarks/results/retrieval_methods_questions_20261202T073341Z.json) |
 | Answer quality (RAGAS) | Pending: rerun with the new graph, `qwen/qwen3.8-27b` as generator and a Gemini judge | 44 cases including unanswerable and multi-hop | |
 | Latency | Pending: re-measure the new graph with at least 20 warm samples per path | | |
 
@@ -107,6 +108,7 @@ python scripts/prepare_retrieval_corpus.py
 python scripts/build_retrieval_index.py --backend all --vector-count 50511 --batch-size 128 --device cpu
 python scripts/benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
 python scripts/benchmark_retrieval_methods.py --query-set titles
+python scripts/benchmark_retrieval_methods.py --query-set questions
 python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
 ```
 
@@ -119,6 +121,7 @@ python scripts\prepare_retrieval_corpus.py
 python scripts\build_retrieval_index.py --backend all --vector-count 50511 --batch-size 128 --device cpu
 python scripts\benchmark_hnsw_ef_sweep.py --ef 10 20 50 100 200 400
 python scripts\benchmark_retrieval_methods.py --query-set titles
+python scripts\benchmark_retrieval_methods.py --query-set questions
 python -m evaluation.guardrail_eval --model qwen/qwen3.8-27b --min-interval 4
 ```
 

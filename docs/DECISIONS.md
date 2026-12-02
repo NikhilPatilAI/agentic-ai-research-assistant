@@ -80,15 +80,22 @@ Numbers come from the result files linked in the [README](../README.md#measured-
 * **Decision.** BM25 (bm25s, Lucene variant, stemming) plus dense search, fused by reciprocal
   rank fusion with k = 60 so the two score scales never need calibrating.
 * **Consequences.** On title queries BM25 alone beats hybrid (nDCG@10 0.915 vs 0.876), because
-  titles appear in their own chunks. The serving default stays `dense` until the
-  natural-question comparison decides it.
+  titles appear in their own chunks. On the 200 frozen natural questions BM25 still leads on the
+  first hit (source-chunk Recall@1: BM25 0.825, hybrid 0.70, dense 0.58), and hybrid leads on
+  graded nDCG@10 by a hair (0.760 vs 0.756 for BM25 and 0.696 for dense). The questions were
+  written by an LLM from the source passage, so they share words with it; that favours BM25 and
+  is a known bias of generated benchmarks. Hybrid costs about 2 ms more than dense at p50
+  ([results](../benchmarks/results/retrieval_methods_questions_20261202T073341Z.json)).
 
 ## D9. Local cross-encoder reranker
 
 * **Decision.** `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top 20 by default; Cohere stays
   optional. A reranker failure keeps the original candidates instead of failing retrieval.
 * **Consequences.** On title queries it lifts hybrid nDCG@10 from 0.876 to 0.930 for about
-  400 ms of CPU at p50. `bge-reranker-base` scores 0.932 at 2,770 ms, so it is not worth it here.
+  400 ms of CPU at p50. On the 200 frozen questions it lifts hybrid Recall@1 from 0.70 to 0.84 and
+  MRR@10 from 0.805 to 0.891, at 460 ms p50 for the whole retrieval step. Fifty candidates add
+  0.01 Recall@1 for more than twice the time (1,078 ms). `bge-reranker-base` reaches 0.86
+  Recall@1 at 3,147 ms, so it is not worth it on CPU.
 
 ## D10. Agentic graph: router, one tool-calling turn per pass, loop at the graph level
 
