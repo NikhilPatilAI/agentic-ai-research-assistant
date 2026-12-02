@@ -163,3 +163,10 @@ def test_scored_files_are_named_per_metric_set():
     assert metric_tag(ANSWER_METRICS) == "all"
     assert metric_tag(["answer_correctness", "faithfulness"]) == "faith-correct"
     assert metric_tag(["context_recall", "answer_relevancy", "context_precision"]) == "relevancy-cprec-crecall"
+
+
+def test_reasoning_judge_gets_a_larger_output_budget():
+    from evaluation.score_answers import judge_model_args
+
+    assert judge_model_args("openai/gpt-oss-120b", 4096, "low") == {"max_tokens": 4096, "reasoning_effort": "low"}
+    assert judge_model_args("gemini-2.5-pro", 4096, "low") == {"max_tokens": 4096}
