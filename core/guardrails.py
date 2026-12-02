@@ -16,6 +16,8 @@ Settings (environment):
     GUARDRAILS_FAIL_MODE          closed (default) or open
     GUARDRAILS_MODEL              overrides the model in config/guardrails/config.yml
     GUARDRAILS_TIMEOUT_SECONDS    per-check timeout, default 10
+    GUARDRAILS_MAX_TOKENS         output cap for the check (default 16 from prompts.yml;
+                                  reasoning models need a few hundred)
     GROQ_API_KEY                  key for the guardrail model (OpenAI-compatible Groq API)
 """
 
@@ -161,6 +163,11 @@ def _build_rails():
             "timeout": _timeout_seconds(),
             "max_retries": 1,
         }
+    max_tokens = os.getenv("GUARDRAILS_MAX_TOKENS", "").strip()
+    if max_tokens:
+        for prompt in config.prompts or []:
+            if prompt.task == "self_check_input":
+                prompt.max_tokens = int(max_tokens)
     rails = LLMRails(config)
     rails.register_output_parser(strict_yes_no, "strict_yes_no")
     return rails

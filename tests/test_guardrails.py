@@ -133,6 +133,7 @@ def test_repo_config_loads_and_defines_the_input_rail():
     assert config.rails.output.flows == []
     task = next(prompt for prompt in config.prompts if prompt.task == "self_check_input")
     assert task.output_parser == "strict_yes_no"
+    assert task.max_tokens == 16
     assert "YES or NO" in task.content
 
 
