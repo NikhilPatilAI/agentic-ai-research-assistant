@@ -97,7 +97,15 @@ def summarise(rows: list[dict]) -> dict:
     return summary
 
 
-def build_metrics(judge_model: str, base_url: str, embedding_model: str):
+def judge_model_args(judge_model: str, max_tokens: int, reasoning_effort: str | None) -> dict:
+    """Reasoning judges spend output tokens on hidden reasoning; RAGAS' default of 1,024 truncates them."""
+    args = {"max_tokens": max_tokens}
+    if reasoning_effort and "gpt-oss" in judge_model.casefold():
+        args["reasoning_effort"] = reasoning_effort
+    return args
+
+
+def build_metrics(judge_model: str, base_url: str, embedding_model: str, model_args: dict | None = None):
     from openai import AsyncOpenAI
     from ragas.embeddings import HuggingFaceEmbeddings
     from ragas.llms import llm_factory
@@ -110,7 +118,7 @@ def build_metrics(judge_model: str, base_url: str, embedding_model: str):
     )
 
     client = AsyncOpenAI(base_url=base_url, api_key=os.getenv("JUDGE_API_KEY") or "proxy-injected", max_retries=3)
-    llm = llm_factory(judge_model, provider="openai", client=client)
+    llm = llm_factory(judge_model, provider="openai", client=client, **(model_args or {}))
     embeddings = HuggingFaceEmbeddings(model=embedding_model)
     return {
         "faithfulness": Faithfulness(llm=llm),
@@ -164,6 +172,9 @@ def main() -> int:
     parser.add_argument("--metrics", nargs="+", choices=ANSWER_METRICS, default=list(ANSWER_METRICS),
                         help="subset of metrics to score (refusal accuracy is always computed)")
     parser.add_argument("--embedding-model", default="sentence-transformers/all-MiniLM-L6-v2")
+    parser.add_argument("--judge-max-tokens", type=int, default=4096)
+    parser.add_argument("--reasoning-effort", choices=["low", "medium", "high"], default="low",
+                        help="for gpt-oss judges only; low keeps each case inside the free-tier token rate")
     parser.add_argument("--max-contexts", type=int, default=8)
     parser.add_argument("--min-interval", type=float, default=4.0, help="seconds between cases (judge pacing)")
     parser.add_argument("--limit", type=int)
@@ -173,7 +184,8 @@ def main() -> int:
     check_judge_independence(args.judge_model, meta.get("models", {}))
     rows = [json.loads(line) for line in args.answers.read_text(encoding="utf-8").splitlines() if line.strip()]
     rows = [row for row in rows if not row.get("provider_failure")][: args.limit or None]
-    metrics = build_metrics(args.judge_model, args.judge_base_url, args.embedding_model)
+    model_args = judge_model_args(args.judge_model, args.judge_max_tokens, args.reasoning_effort)
+    metrics = build_metrics(args.judge_model, args.judge_base_url, args.embedding_model, model_args)
 
     suffix = f"{args.judge_model.replace('/', '_')}_{metric_tag(args.metrics)}"
     scored_path = args.answers.with_name(args.answers.stem + f"_scored_{suffix}.jsonl")
@@ -208,7 +220,8 @@ def main() -> int:
         "answers_file": str(args.answers),
         "answers_sha256": hashlib.sha256(args.answers.read_bytes()).hexdigest(),
         "generation": {key: meta.get(key) for key in ("config", "settings", "models", "web_search", "dataset", "dataset_sha256", "git_sha", "git_dirty")},
-        "judge": {"model": args.judge_model, "family": model_family(args.judge_model), "base_url": args.judge_base_url},
+        "judge": {"model": args.judge_model, "family": model_family(args.judge_model), "base_url": args.judge_base_url,
+                  "model_args": model_args},
         "ragas_version": ragas.__version__,
         "embedding_model": args.embedding_model,
         "max_contexts": args.max_contexts,
