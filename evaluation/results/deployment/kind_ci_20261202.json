@@ -81,5 +81,21 @@
     "no ingress controller, so the Ingress object was validated but not exercised",
     "no Redis or real model keys in the cluster",
     "empty FAISS index"
-  ]
+  ],
+  "latest_run_after_foundry_switch": {
+    "commit": "120d3dd",
+    "github_actions": {
+      "run_id": 46862720446,
+      "job_id": 143395920624,
+      "job": "deploy to a local kind cluster",
+      "conclusion": "success"
+    },
+    "cluster": {
+      "tool": "kind",
+      "node_image": "kindest/node:v1.35.0"
+    },
+    "rollout": "deployment \"research-assistant\" successfully rolled out",
+    "readiness": "ready (model_provider configured with the Azure AI Foundry placeholder endpoint and secret)",
+    "note": "Commits 82ec393 and 89e640c failed this job: their config map had no AZURE_FOUNDRY_ENDPOINT, so readiness reported the model provider missing and the rollout timed out. Fixed in 4caaf5d."
+  }
 }
