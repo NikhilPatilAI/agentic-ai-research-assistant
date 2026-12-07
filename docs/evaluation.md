@@ -11,6 +11,9 @@ Measurements ran on 2026-12-01 and 2026-12-02 in a 4-vCPU cloud container, CPU o
   changes. A changed set gets a new version name.
 * **Clean commits.** Measurements run from a git worktree pinned to a commit, so results never
   come from uncommitted code (`git_dirty: false` in every current file).
+  The branch's commit authorship was rewritten on 2026-12-07 without changing any code, so the
+  `git_sha` in earlier results files is an old ID; [the commit map](../evaluation/results/commit_map_20261207.json)
+  gives the matching commit, whose code tree is identical.
 * **No self-grading.** The judge must be from a different model family than every generator. The
   scorer refuses to run otherwise, and it checks the model name each response reports, because
   Azure AI Foundry deployment names are free text.
