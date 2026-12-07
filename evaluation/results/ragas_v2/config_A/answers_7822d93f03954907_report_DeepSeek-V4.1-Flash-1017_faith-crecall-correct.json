@@ -2,7 +2,7 @@
   "step": "score_answers",
   "scored_at": "2026-12-02T11:09:10.728394+00:00",
   "git_sha": "8e56d4938d63899acf1cb822148c21aa169dc626",
-  "answers_file": "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_A/answers_7822d93f03954907.jsonl",
+  "answers_file": "evaluation/results/ragas_v2/config_A/answers_7822d93f03954907.jsonl",
   "answers_sha256": "0cbfba67e76c3ad7fdc3861bf036ff63b77ab94bc2f79b1b8b51a47ef052278c",
   "generation": {
     "config": "A",

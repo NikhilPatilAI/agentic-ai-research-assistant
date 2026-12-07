@@ -7,10 +7,10 @@
   "configs": {
     "A": {
       "description": "linear pipeline, dense retrieval (August design)",
-      "answers_file": "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_A/answers_7822d93f03954907.jsonl",
+      "answers_file": "evaluation/results/ragas_v2/config_A/answers_7822d93f03954907.jsonl",
       "answers_sha256": "0cbfba67e76c3ad7fdc3861bf036ff63b77ab94bc2f79b1b8b51a47ef052278c",
       "report_files": [
-        "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_A/answers_7822d93f03954907_report_DeepSeek-V4.1-Flash-1017_faith-crecall-correct.json"
+        "evaluation/results/ragas_v2/config_A/answers_7822d93f03954907_report_DeepSeek-V4.1-Flash-1017_faith-crecall-correct.json"
       ],
       "generation": {
         "git_sha": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
@@ -244,10 +244,10 @@
     },
     "B": {
       "description": "agentic graph (router, tool calling, bounded loop), dense retrieval",
-      "answers_file": "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_B/answers_3a488ce741351b10.jsonl",
+      "answers_file": "evaluation/results/ragas_v2/config_B/answers_3a488ce741351b10.jsonl",
       "answers_sha256": "77fb33d1bb9bc077a2f943f3ca50630141e5782aabc32e5e5e6ae9d2cdad91e4",
       "report_files": [
-        "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_B/answers_3a488ce741351b10_report_DeepSeek-V4.1-Flash-1017_faith-crecall-correct.json"
+        "evaluation/results/ragas_v2/config_B/answers_3a488ce741351b10_report_DeepSeek-V4.1-Flash-1017_faith-crecall-correct.json"
       ],
       "generation": {
         "git_sha": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
@@ -463,10 +463,10 @@
     },
     "C": {
       "description": "agentic graph, hybrid BM25 + dense (RRF), MiniLM cross-encoder over 20",
-      "answers_file": "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_C/answers_e797c1bd9e75cab4.jsonl",
+      "answers_file": "evaluation/results/ragas_v2/config_C/answers_e797c1bd9e75cab4.jsonl",
       "answers_sha256": "b82e98e91232e89ceb406ad3805fdd02c05f8dda836b5a8eea50c2b5a8d313a5",
       "report_files": [
-        "/tmp/claude-0/-home-user-agentic-ai-research-assistant/512b758e-b16d-5271-91a6-aa8e5f75151c/scratchpad/wt-gen/evaluation/results/ragas_v2/config_C/answers_e797c1bd9e75cab4_report_DeepSeek-V4.1-Flash-1017_all.json"
+        "evaluation/results/ragas_v2/config_C/answers_e797c1bd9e75cab4_report_DeepSeek-V4.1-Flash-1017_all.json"
       ],
       "generation": {
         "git_sha": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
