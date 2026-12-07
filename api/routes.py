@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
+from api.rate_limit import limiter
 from api.schemas import (
     CacheStats,
     EvaluationResponse,
@@ -26,8 +27,8 @@ from api.schemas import (
 )
 from cache.redis_cache import cache
 from core.graph import run_pipeline, stream_pipeline
-from core.model_provider import get_model_provider
-from core.guardrails import apply_input_guardrails
+from core.model_provider import get_model_provider, has_model_credentials
+from core.guardrails import GuardrailVerdict, check_input, guardrail_stats
 from core.metrics import record_query, reset as reset_metrics, summary as metrics_summary
 from core.security import input_risk, redact_pii
 from core.session_store import add_turn, delete_session, ensure_session, get_session, list_sessions
@@ -67,6 +68,20 @@ async def require_admin(x_admin_key: str | None = Header(default=None)) -> None:
 def _agent_steps(result: dict) -> list[dict]:
     timings = result.get("agent_timings", {})
     statuses = result.get("agent_statuses", {})
+    if result.get("graph_mode") == "agentic":
+        details = {
+            "router": f"route: {result.get('route') or 'n/a'}",
+            "research": f"{len(result.get('tool_calls') or [])} tool calls, {len(result.get('web_results', []))} web, {len(result.get('retrieved_chunks', []))} local",
+            "factcheck": f"verdict: {result.get('factcheck_verdict') or 'n/a'}",
+            "rewrite": f"{result.get('loop_count', 0)} loop(s)",
+            "synthesis": f"{result.get('confidence_score', 0.0):.0%} confidence",
+            "refuse": "answered I don't know",
+        }
+        return [
+            {"name": name.capitalize(), "status": statuses.get(name, "complete"), "detail": detail, "latency_ms": float(timings.get(name, 0.0))}
+            for name, detail in details.items()
+            if name in timings
+        ]
     return [
         {
             "name": "Research",
@@ -141,6 +156,14 @@ def _research_response(request: QueryRequest, result: dict) -> ResearchResponse:
         agent_steps=_agent_steps(result),
         claim_checks=claim_checks(answer, evidence),
         answer_quality=answer_quality(result, evidence),
+        graph_mode=result.get("graph_mode", ""),
+        route=result.get("route", ""),
+        route_reason=result.get("route_reason", ""),
+        tool_calls=list(result.get("tool_calls") or []),
+        loop_count=int(result.get("loop_count", 0)),
+        factcheck_verdict=result.get("factcheck_verdict", ""),
+        answer_refused=bool(result.get("answer_refused", False)),
+        llm_calls=dict(result.get("llm_calls") or {}),
     )
 
 
@@ -153,6 +176,29 @@ def _cache_key(request: QueryRequest) -> str:
         web_enabled=request.include_web_search,
         vector_enabled=request.include_vector_search,
     )
+
+
+FAIL_OPEN_WARNING = "The input safety check was unavailable; this request was processed in fail-open mode."
+
+
+async def _guarded_cache_lookup(request: QueryRequest) -> tuple[GuardrailVerdict, dict | None]:
+    """Run the input guardrail before any cached answer can be served.
+
+    The guardrail check and the cache lookup start together to save time, but the cached
+    answer is returned only if the guardrail allows the query.
+    """
+    guard = asyncio.create_task(check_input(request.query))
+    try:
+        cached = await asyncio.to_thread(cache.get, _cache_key(request))
+    except Exception:
+        cached = None
+    verdict = await guard
+    return verdict, (cached if verdict.allowed else None)
+
+
+def _guardrail_http_error(verdict: GuardrailVerdict) -> HTTPException:
+    status_code = 503 if verdict.status == "error" else 400
+    return HTTPException(status_code=status_code, detail=verdict.reason or "Request blocked.")
 
 
 def _as_bool(value, default: bool = True) -> bool:
@@ -204,17 +250,18 @@ async def query_endpoint(request: QueryRequest):
     if risk["blocked"]:
         raise HTTPException(status_code=400, detail="Prompt-injection pattern detected.")
 
-    cached = cache.get(_cache_key(request))
+    verdict, cached = await _guarded_cache_lookup(request)
+    if not verdict.allowed:
+        raise _guardrail_http_error(verdict)
+
     if cached:
         session_id = ensure_session(request.session_id, request.query)
         cached["session_id"] = session_id
+        if verdict.status == "error":
+            cached.setdefault("warnings", []).append(FAIL_OPEN_WARNING)
         add_turn(session_id, request.query, cached)
         record_query(cached)
         return ResearchResponse(**cached)
-
-    guardrail_result = await apply_input_guardrails(request.query)
-    if not guardrail_result["safe"]:
-        raise HTTPException(status_code=400, detail=guardrail_result["blocked_reason"])
 
     try:
         result = await asyncio.wait_for(
@@ -234,6 +281,8 @@ async def query_endpoint(request: QueryRequest):
     response = _research_response(request, result)
     if risk["flags"]:
         response.warnings.append("Potential prompt-injection language detected and isolated.")
+    if verdict.status == "error":
+        response.warnings.append(FAIL_OPEN_WARNING)
     response.answer = redact_pii(response.answer)
     dumped = response.model_dump()
     cache.set(_cache_key(request), dumped)
@@ -271,16 +320,36 @@ async def websocket_query(websocket: WebSocket):
                 await websocket.send_json({"type": "error", "message": exc.errors()[0].get("msg", "Invalid request.")})
                 continue
 
+            # The HTTP rate-limit middleware never sees WebSocket traffic, so each query is
+            # checked here against the same shared limiter.
+            decision = limiter.hit(websocket.client.host if websocket.client else "unknown")
+            if not decision.allowed:
+                await websocket.send_json(
+                    {"type": "error", "code": "rate_limited", "message": "Rate limit exceeded. Try again shortly.",
+                     "retry_after_seconds": decision.retry_after_seconds}
+                )
+                continue
+
             risk = input_risk(request.query)
             if risk["blocked"]:
                 await websocket.send_json({"type": "error", "message": "Prompt-injection pattern detected."})
                 continue
 
-            cached = cache.get(_cache_key(request))
+            verdict, cached = await _guarded_cache_lookup(request)
+            if not verdict.allowed:
+                code = "guardrail_unavailable" if verdict.status == "error" else "guardrail_block"
+                await websocket.send_json({"type": "error", "code": code, "message": verdict.reason})
+                continue
+            await websocket.send_json(
+                {"type": "stage", "stage": "guardrails", "status": verdict.status, "latency_ms": verdict.latency_ms}
+            )
+
             if cached:
                 session_id = ensure_session(request.session_id, request.query)
                 cached["session_id"] = session_id
                 cached["cache_hit"] = True
+                if verdict.status == "error":
+                    cached.setdefault("warnings", []).append(FAIL_OPEN_WARNING)
                 cached_response = ResearchResponse(**cached)
                 dumped = cached_response.model_dump()
                 add_turn(session_id, request.query, dumped)
@@ -288,12 +357,6 @@ async def websocket_query(websocket: WebSocket):
 
                 await websocket.send_json({"type": "stage", "stage": "cache", "status": "hit"})
                 await websocket.send_json({"type": "complete", **dumped})
-                continue
-
-
-            guardrail_result = await apply_input_guardrails(request.query)
-            if not guardrail_result["safe"]:
-                await websocket.send_json({"type": "error", "code": "guardrail_block", "message": guardrail_result["blocked_reason"]})
                 continue
 
             try:
@@ -320,6 +383,8 @@ async def websocket_query(websocket: WebSocket):
                     response = _research_response(request, result)
                     if risk["flags"]:
                         response.warnings.append("Potential prompt-injection language detected and isolated.")
+                    if verdict.status == "error":
+                        response.warnings.append(FAIL_OPEN_WARNING)
                     response.answer = redact_pii(response.answer)
                     dumped = response.model_dump()
                     dumped["timings"] = event.get("timings", {})
@@ -343,7 +408,7 @@ async def websocket_query(websocket: WebSocket):
 def dependency_health() -> list[dict]:
     """Dependency status with explicit traffic-impact classification."""
     items = []
-    model_configured = bool(os.getenv("GROQ_API_KEY")) and not os.getenv("GROQ_API_KEY", "").startswith("your_")
+    model_configured = has_model_credentials()
     items.append({"name": "model_provider", "status": "configured" if model_configured else "missing", "criticality": "critical"})
     try:
         stats = collection_stats()
@@ -355,6 +420,22 @@ def dependency_health() -> list[dict]:
         redis_status = "reachable"
     except Exception:
         redis_status = "unreachable"
+    guard = guardrail_stats()
+    if not guard["enabled"]:
+        guard_status = "disabled"
+    elif guard["loaded"]:
+        guard_status = "ready"
+    else:
+        guard_status = "unavailable" if guard["load_error"] else "not_loaded"
+    items.append(
+        {
+            "name": "guardrails",
+            "status": guard_status,
+            # Fail closed means every query is refused while the guardrail is down.
+            "criticality": "critical" if guard["fail_mode"] == "closed" and guard["enabled"] else "degradable",
+            "detail": f"fail mode {guard['fail_mode']}",
+        }
+    )
     items.extend(
         [
             {"name": "redis", "status": redis_status, "criticality": "degradable"},
@@ -448,7 +529,7 @@ async def cache_stats_endpoint():
 
 @router.get("/metrics")
 async def metrics_endpoint():
-    return metrics_summary()
+    return {**metrics_summary(), "guardrails": guardrail_stats()}
 
 
 @router.delete("/metrics")
@@ -529,7 +610,7 @@ async def delete_session_endpoint(session_id: str, _: None = Depends(require_adm
 
 def _provider_statuses() -> list[dict]:
     checks = [
-        ("Groq", "GROQ_API_KEY", os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")),
+        ("Azure AI Foundry", "AZURE_FOUNDRY_API_KEY", os.getenv("PRIMARY_MODEL", "deployment not set")),
         ("Tavily", "TAVILY_API_KEY", "live web search"),
         ("Cohere", "COHERE_API_KEY", "cross-encoder reranking"),
         ("LangSmith", "LANGCHAIN_API_KEY", os.getenv("LANGCHAIN_PROJECT", "agentic-ai-research-assistant")),
@@ -577,7 +658,7 @@ async def readiness_endpoint():
     providers = _provider_statuses()
     retrieval = collection_stats()
     cache_stats = cache.get_stats()
-    required = {"Groq", "Tavily", "Redis"}
+    required = {"Azure AI Foundry", "Tavily", "Redis"}
     ready = all(
         provider["status"] in {"configured", "reachable"}
         for provider in providers

@@ -1,0 +1,173 @@
+{
+  "benchmark": "retrieval_methods",
+  "measured_at": "2026-12-02T07:33:41.452655+00:00",
+  "git_sha": "861d1635f68a0d45ad9b5a12f019c03e93b01c91",
+  "git_dirty": false,
+  "query_set": "questions",
+  "query_file": "benchmarks/corpus/retrieval_questions_v2.jsonl",
+  "query_file_sha256": "594dc95a2d1db7326ff70bae0eb126793dc1341303662e4033032bbb9ce64015",
+  "query_count": 200,
+  "label_method": "generated question; source chunk grade 2 and the only Recall/MRR target; other chunks of the same article grade 1 (count for Hit@k and nDCG)",
+  "corpus_chunks_sha256": "b9f89b94ad165b1b68b29807285a0183c30ecf78ed7e6a93e72c1b25e356be58",
+  "vector_count": 50511,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "dense_index": "FAISS IndexFlatIP (exact)",
+  "bm25": {
+    "library": "bm25s",
+    "method": "lucene",
+    "stopwords": "en",
+    "stemmer": "PyStemmer english",
+    "loaded_from_disk": true
+  },
+  "fusion": "reciprocal rank fusion, k=60, dense top 50 + BM25 top 50",
+  "first_stage_k": 50,
+  "latency_scope": "per query, CPU, one query at a time, after warm-up; method latency is the sum of its stages (embed, dense, bm25, rrf, rerank)",
+  "stage_latency_ms": {
+    "embed": {
+      "p50": 9.69,
+      "p95": 12.04
+    },
+    "dense": {
+      "p50": 4.22,
+      "p95": 5.47
+    },
+    "bm25": {
+      "p50": 1.09,
+      "p95": 3.28
+    },
+    "rrf": {
+      "p50": 0.1,
+      "p95": 0.17
+    }
+  },
+  "versions": {
+    "faiss": "1.16.0",
+    "sentence_transformers": "6.3.0",
+    "python": "3.12.3"
+  },
+  "machine": {
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39"
+  },
+  "results": [
+    {
+      "method": "dense",
+      "recall_at_1": 0.58,
+      "hit_at_1": 0.855,
+      "recall_at_5": 0.855,
+      "hit_at_5": 0.935,
+      "recall_at_10": 0.905,
+      "hit_at_10": 0.95,
+      "recall_at_20": 0.93,
+      "hit_at_20": 0.965,
+      "mrr_at_10": 0.6932,
+      "ndcg_at_10": 0.6957,
+      "latency_p50_ms": 14.0,
+      "latency_p95_ms": 17.0
+    },
+    {
+      "method": "bm25",
+      "recall_at_1": 0.825,
+      "hit_at_1": 0.93,
+      "recall_at_5": 0.95,
+      "hit_at_5": 0.97,
+      "recall_at_10": 0.965,
+      "hit_at_10": 0.975,
+      "recall_at_20": 0.98,
+      "hit_at_20": 0.99,
+      "mrr_at_10": 0.8802,
+      "ndcg_at_10": 0.7557,
+      "latency_p50_ms": 1.09,
+      "latency_p95_ms": 3.28
+    },
+    {
+      "method": "hybrid_rrf",
+      "recall_at_1": 0.7,
+      "hit_at_1": 0.905,
+      "recall_at_5": 0.93,
+      "hit_at_5": 0.98,
+      "recall_at_10": 0.96,
+      "hit_at_10": 0.98,
+      "recall_at_20": 0.975,
+      "hit_at_20": 0.995,
+      "mrr_at_10": 0.8047,
+      "ndcg_at_10": 0.7595,
+      "latency_p50_ms": 15.9,
+      "latency_p95_ms": 19.07
+    },
+    {
+      "method": "dense+ms-marco-MiniLM-L-6-v2@20",
+      "recall_at_1": 0.8,
+      "hit_at_1": 0.905,
+      "recall_at_5": 0.91,
+      "hit_at_5": 0.945,
+      "recall_at_10": 0.925,
+      "hit_at_10": 0.965,
+      "recall_at_20": 0.93,
+      "hit_at_20": 0.965,
+      "mrr_at_10": 0.8494,
+      "ndcg_at_10": 0.7625,
+      "latency_p50_ms": 479.62,
+      "latency_p95_ms": 631.67
+    },
+    {
+      "method": "hybrid_rrf+ms-marco-MiniLM-L-6-v2@20",
+      "recall_at_1": 0.84,
+      "hit_at_1": 0.95,
+      "recall_at_5": 0.955,
+      "hit_at_5": 0.975,
+      "recall_at_10": 0.975,
+      "hit_at_10": 0.995,
+      "recall_at_20": 0.975,
+      "hit_at_20": 0.995,
+      "mrr_at_10": 0.8913,
+      "ndcg_at_10": 0.8001,
+      "latency_p50_ms": 459.9,
+      "latency_p95_ms": 572.55
+    },
+    {
+      "method": "dense+ms-marco-MiniLM-L-6-v2@50",
+      "recall_at_1": 0.81,
+      "hit_at_1": 0.92,
+      "recall_at_5": 0.915,
+      "hit_at_5": 0.95,
+      "recall_at_10": 0.935,
+      "hit_at_10": 0.96,
+      "recall_at_20": 0.94,
+      "hit_at_20": 0.965,
+      "mrr_at_10": 0.8589,
+      "ndcg_at_10": 0.7717,
+      "latency_p50_ms": 1041.85,
+      "latency_p95_ms": 1949.54
+    },
+    {
+      "method": "hybrid_rrf+ms-marco-MiniLM-L-6-v2@50",
+      "recall_at_1": 0.85,
+      "hit_at_1": 0.96,
+      "recall_at_5": 0.96,
+      "hit_at_5": 0.98,
+      "recall_at_10": 0.98,
+      "hit_at_10": 0.99,
+      "recall_at_20": 0.985,
+      "hit_at_20": 1.0,
+      "mrr_at_10": 0.8994,
+      "ndcg_at_10": 0.8019,
+      "latency_p50_ms": 1077.61,
+      "latency_p95_ms": 1392.46
+    },
+    {
+      "method": "hybrid_rrf+bge-reranker-base@20",
+      "recall_at_1": 0.86,
+      "hit_at_1": 0.96,
+      "recall_at_5": 0.975,
+      "hit_at_5": 0.99,
+      "recall_at_10": 0.975,
+      "hit_at_10": 0.995,
+      "recall_at_20": 0.975,
+      "hit_at_20": 0.995,
+      "mrr_at_10": 0.9133,
+      "ndcg_at_10": 0.8058,
+      "latency_p50_ms": 3146.96,
+      "latency_p95_ms": 3730.6
+    }
+  ]
+}

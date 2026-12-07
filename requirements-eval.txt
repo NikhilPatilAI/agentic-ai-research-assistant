@@ -1,0 +1,13 @@
+# Offline evaluation and benchmarks only. Never installed in the serving image.
+# Installed in its own CI job. Accepted risks are recorded in SECURITY.md.
+-r requirements.txt
+ragas==0.4.4
+datasets==5.2.0
+langchain-huggingface==1.3.0
+mlflow==3.18.0
+pandas==3.1.2
+psutil==7.2.2
+tqdm==4.70.1
+matplotlib==3.11.2
+# Optional Chroma backend and the Chroma vs FAISS benchmark.
+chromadb==1.5.9

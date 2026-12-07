@@ -1,0 +1,463 @@
+{
+  "what": "Commit IDs before and after the 2026-12-07 authorship rewrite of the improve/interview-ready branch",
+  "why": "Commit author and trailer lines were changed; code, messages and dates were not. Results files measured before the rewrite record the old IDs in git_sha. Look an old ID up here to find the commit with the identical code tree.",
+  "check": "For every pair the commit subject and the tree hash are identical.",
+  "commits": [
+    {
+      "old": "7e4ff7ff06cac8bb1ed1dbd2fcbf5bb602c47192",
+      "new": "9519848fbd3eeb988719737895be3ff67328b466",
+      "subject": "chore: ignore local progress log and private interview notes",
+      "tree": "1ea5703c1b02d083d292596f0fc700113d5f6516"
+    },
+    {
+      "old": "475247c1891dbe2cf73e08aaeb2fbb8e5ef83db1",
+      "new": "254a480bf7a134cc9a93dc0d2dfdf934ea4b3daf",
+      "subject": "fix(ci): put the repo root on the pytest import path",
+      "tree": "681a479f7eb3167772325231fc6dedae608e7e9c"
+    },
+    {
+      "old": "7c91b0eb99abdd914dc97a71c51b2ecc0d8e1424",
+      "new": "4775ea0bbbe48171862574e0e3c60622eb0d8acd",
+      "subject": "refactor: drop langchain-community from the serving path",
+      "tree": "e3e40a7b593f2380d5b1f066bb02557c449f6829"
+    },
+    {
+      "old": "a18ac50225169b446ad4c8c36c9ce0f8146c168e",
+      "new": "8dfcd13b455bb39b2df9d7f69fdc7c9e9951ddf6",
+      "subject": "build(deps): upgrade to patched versions on Python 3.12 and split serving from eval",
+      "tree": "aa0b7fe34d1dcfd30e87df6fec1096867a8a241f"
+    },
+    {
+      "old": "9d3341754bcefff271ff4425c6f6958d4cd29fb3",
+      "new": "d5e89c0e43e9be6086b94d9a3b7059ed850d107e",
+      "subject": "fix(guardrails): load NeMo input rail once, read a structured verdict, fail closed",
+      "tree": "dabbbfcdf08e71f3f62fc8c594f26baa6216768d"
+    },
+    {
+      "old": "d903a4a966fae5eeb2689b14051496d8fff5e526",
+      "new": "a3bc2bef2c07b0b03afdc737512b438823881b1f",
+      "subject": "fix(config): default to qwen/qwen3.8-27b; Groq no longer serves LLaMA 3.3 70B",
+      "tree": "351966ffe0c85c54905d5f6e8f62e9e7fccc7197"
+    },
+    {
+      "old": "3788f6eaee1fb412d3e477e515f047205fa378ed",
+      "new": "b72298c706de2858fb592bf954ed01691dbc445a",
+      "subject": "feat(eval): labelled 40-prompt guardrail set and measurement harness",
+      "tree": "84d2bd9d4f2ba8de44d696feec81900cd5aad526"
+    },
+    {
+      "old": "604c1669e9a6eba63ccf032482dee5fdacb2096a",
+      "new": "6ee1a0ac9e5a38729edf6fc4c1ad85eac7ea0c2c",
+      "subject": "chore(results): archive smoke, failed and partial RAGAS runs; point latest at the canonical run",
+      "tree": "f67ed34915a286c158fa7c2832d0fce4d1a35e0b"
+    },
+    {
+      "old": "3d39fb55bf73cc4beb75ac4250c523a2aa324efb",
+      "new": "f704b85c3f16dd3d07f25c182b5343510b3bcf6e",
+      "subject": "chore(results): make recorded command paths repo-relative",
+      "tree": "f77919abf605c83b3897612e163901b26ef449b5"
+    },
+    {
+      "old": "63610924960f152577816efac895f6a00e040506",
+      "new": "f81585d74c71b7b476ffdcbcd1ccf792b224bfff",
+      "subject": "refactor(eval): rename the strict reporting gate to valid_for_reporting",
+      "tree": "af02a4dca016f7ccb8d15d4540b9d448b2e4af9e"
+    },
+    {
+      "old": "1c5f50ead59d3f1bf0977962127a2ef39a647ce4",
+      "new": "e44b291a3e81346b9ee8bb2097906aed71e21720",
+      "subject": "fix(retrieval): stop chunk IDs from depending on network access",
+      "tree": "dea338fe9b857b6c8526e16eb3ed50fc68ff58ec"
+    },
+    {
+      "old": "ac657aafbe01127e4931ee88bfef8ecf1563ef35",
+      "new": "ff0044760378e011ce22b18483a51558341af852",
+      "subject": "feat(bench): HNSW search-ef sweep against exact FAISS",
+      "tree": "add2f8cd9ea834379bf9a8d4e104a36ccaf3139a"
+    },
+    {
+      "old": "9bd0b3c01256a79b8cda137546a225e8e7f9c557",
+      "new": "b45a4327be8569ca593647f69f7b505cc2c2c6e0",
+      "subject": "feat(bench): generate paraphrased retrieval questions from random chunks",
+      "tree": "f72432282cf1f04a2c20e7a4fbacc330996130cd"
+    },
+    {
+      "old": "1743d1c46ab6d949f1ffa8b0ab415fb39f23fae4",
+      "new": "d84b99609650c95add164de491da9ab1e3e811a6",
+      "subject": "feat(retrieval): BM25 retriever and reciprocal rank fusion",
+      "tree": "6ae5154589a40adce806286eecf6ebc72e7a4d78"
+    },
+    {
+      "old": "f72e8c5da6f31df7b614e73bcc753f067f83e6ef",
+      "new": "36a8c853a5b418cf6468f95d0acf22acecd2d9df",
+      "subject": "feat(retrieval): local cross-encoder reranker; reranker failures keep candidates",
+      "tree": "ef703e6eeb1d54de0f88c352376d366a4a07d473"
+    },
+    {
+      "old": "dbff418c08c5c23d9bf832220d0f094d882b91ca",
+      "new": "675f15f6b4b78b6ff521083e9d07b84229219cf0",
+      "subject": "feat(bench): compare dense, BM25, hybrid RRF and cross-encoder reranking",
+      "tree": "11ea2a0ceeef95f0bd4f621d3f50f5781de37492"
+    },
+    {
+      "old": "41a5c2a3d659a0dcf513af2c05fde598197107b9",
+      "new": "2f4aa10232f5d7c41a84ad2c69a58f4409870337",
+      "subject": "fix(eval): ignore untracked files when recording git_dirty",
+      "tree": "73710fbeee92f491f267d0fe5f3887ee7f657e1f"
+    },
+    {
+      "old": "3a395547999a843be2489cc2695c1ea9617f1130",
+      "new": "fb28e260392b66e974e2f28cf5b83b4df3c10d92",
+      "subject": "feat(bench): reject circular and vague generated questions; add top-up mode",
+      "tree": "d05b464b285d50fcbaab0b44337d93cfbc3f099c"
+    },
+    {
+      "old": "b1e4ffa056bd812beb4b551cb72a0f65e2d7ba3d",
+      "new": "108ba12db5796abda5b8facef79f611dc89c9136",
+      "subject": "fix(guardrails): cap the YES/NO check at 16 output tokens",
+      "tree": "4066ae4ecafa1346a1895d4f9620736c0b5a696a"
+    },
+    {
+      "old": "98ec6181142b39e3a95103fca90df1da052da086",
+      "new": "66617ae4f1d2950bdde60ea5818c2d8df658dcf9",
+      "subject": "fix(eval): exclude one warm-up call from guardrail latency",
+      "tree": "4d8dd8f5ad81144f1aa1f0c522639a26fddb739e"
+    },
+    {
+      "old": "c0c9d3e7d7324fd1f4b7138b32eeee90d288798e",
+      "new": "a86839de7a3b9aec984a75e2a727b9bd15ced668",
+      "subject": "feat(retrieval): local corpus search with dense or hybrid retrieval and reranking",
+      "tree": "71a406fa8793481824a62c85e3c90edd83997fa4"
+    },
+    {
+      "old": "5d9169e3913d10c24882f4c831ccc84aee5f8342",
+      "new": "b22d3f871e9698c7522b2f91c45c0cc1f68e7645",
+      "subject": "feat(agents): router, tool-calling research and a bounded self-correction loop",
+      "tree": "cc0f043308b446cf0e848a034ebb1a7e83769813"
+    },
+    {
+      "old": "19361eff4d9ede814fb892da671031a65540d9fa",
+      "new": "b05c6d0b4a4c7e3f6b893480d4801ec9aa855699",
+      "subject": "feat(api): return route, tool calls, loop count and LLM calls per query",
+      "tree": "9cff523c987aa9c54f1f937d10fed32bc23ba662"
+    },
+    {
+      "old": "d85abaa14d56653cb02750d6d4d46504875e4035",
+      "new": "10d50e0d22819b860d706136d054a7ede5595de8",
+      "subject": "feat(mcp): expose search_local_corpus and research as an MCP server",
+      "tree": "e7cf99b12f4394237cd5eb9115313dec85e8874a"
+    },
+    {
+      "old": "d0c76f8c034b1b181fb2ec116fee2d55fe504165",
+      "new": "074727dca0682b555e2fe8b7dc0573bb9b7d009e",
+      "subject": "feat(eval): answer generation step with ablation configs A, B and C",
+      "tree": "2982d3defcfcab8096edbc90afa3a029174ec430"
+    },
+    {
+      "old": "1a2d981a7c101e9b4d518d419a860405c73944bb",
+      "new": "c0d7e8b822b45f5065c04bc40e23b4f63860adcf",
+      "subject": "results(guardrails): 40-prompt measurement for two guardrail models",
+      "tree": "0f9c5a28ebe4ced45e896bfeae6b4870f9fefef0"
+    },
+    {
+      "old": "69a5d9372fba0bc9d7666e7f0da48db3d66eb281",
+      "new": "1e7123d2f47614a382d110beae899de36c5ad643",
+      "subject": "results(retrieval): HNSW search-ef sweep at 50,511 vectors",
+      "tree": "1e06f3200691d2c34f2c887396e3643fe59e7620"
+    },
+    {
+      "old": "85cebdfb8d99ee28012f3a8c40cbcf7ced4d6f6e",
+      "new": "690e568a30ab45e998f8f25435fee438fd382ae2",
+      "subject": "results(retrieval): dense vs BM25 vs hybrid vs reranking on title queries",
+      "tree": "e348acbaced9603ec1ab5ce8e106252546c54a96"
+    },
+    {
+      "old": "f88a8ed2a6629ce44fbfd3b10c4fff039739a1d3",
+      "new": "82cdaec816f7aa724e051873d4999499e6d57b58",
+      "subject": "feat(bench): script that proves a rebuilt corpus matches the labelled one",
+      "tree": "6befa276b5b87bfa7d296866a8df22abff9e7bce"
+    },
+    {
+      "old": "a75c441a4a6ef8c014144fc1f986c42735b3529e",
+      "new": "16fd1fd47977a76f01a592137ac4183a3093007a",
+      "subject": "chore(results): save corpus rebuild proof, index build stats and dependency audits",
+      "tree": "3c0c956907e8fded540e4003f185744cbd7d1060"
+    },
+    {
+      "old": "7d837d36d43e24c24af44e07318954bcea841e8e",
+      "new": "e9f363adefdd7d7e93848d9e65e8f066b74e5680",
+      "subject": "fix(retrieval): default VECTOR_BACKEND to faiss",
+      "tree": "cc5834087428fb375f1514a3d3bdb2dcebcb435d"
+    },
+    {
+      "old": "02b8bc137d9ba9d5787abcf2d3f84c4cd86a97a6",
+      "new": "3918674aee25026b19655f137449248f346da44b",
+      "subject": "docs(readme): rewrite with current measured results, bash and PowerShell",
+      "tree": "163003e3046f3b4482092bc89f9ecfb1145012c9"
+    },
+    {
+      "old": "603196853fefdbbd5e73693a81ec35653e674501",
+      "new": "d349e718f9ff36cffca9c5acdaf549f37eb09339",
+      "subject": "docs: replace the resume evidence file with a neutral claims and evidence table",
+      "tree": "860a9ad3f061de1162e3ee14fd2f69c3eeb79ecd"
+    },
+    {
+      "old": "fa25b41badfe67dbcc556eb643b8adcf9efa6fd4",
+      "new": "c292c45245bb37e670d93c29630c57745891b3a5",
+      "subject": "docs: label August 2026 results as history and fix stale statements",
+      "tree": "64cb106fe94a7ae8aac9daa669b1800263a8d98c"
+    },
+    {
+      "old": "0849db519f802f8e95f37f28db33ff38f3133d41",
+      "new": "52efbc877783944926c7b20a6b4822c3241642ba",
+      "subject": "feat(api): rate limit shared across replicas in Redis, applied to WebSockets too",
+      "tree": "904847251373a67079b74aa4f8e2420b7fb289be"
+    },
+    {
+      "old": "feab2d1598e3bc200a19b746a0d753f55ea2664f",
+      "new": "63a2f4806e43cbb111d2a44718478f9bf7d6038b",
+      "subject": "ci: deploy the manifests to a local kind cluster and call /health",
+      "tree": "224251caff72f349b4ab1b3509ff8b1dbb6fdb86"
+    },
+    {
+      "old": "ff2df807249f2b7969f428ad7593bbb07c3b511c",
+      "new": "eba3b42378704a97567ed1b7a25dabe4d9fbd9cf",
+      "subject": "feat(eval): RAGAS 0.4 scoring step that refuses a same-family judge",
+      "tree": "1626cf77727bdc67028129b622dc504df8ce2483"
+    },
+    {
+      "old": "0e31446f484519ebe45a4cf2f237ec853fb7f7ac",
+      "new": "42a7b4c067b7f9a76475b540ac99f86fed84c110",
+      "subject": "chore(results): record the first successful kind deployment in CI",
+      "tree": "0ccb361bcb852ff8da2572fab053ccfaff87690d"
+    },
+    {
+      "old": "3dbe4e6837b86e4fa991a57d998622cd9f4db8f1",
+      "new": "05d5eff94469fb9d7db6296e50a1392792b8b31e",
+      "subject": "docs: Kubernetes manifests are now deployed to a local kind cluster in CI",
+      "tree": "87a12b903453dc9e1db066474978f04102e0f09d"
+    },
+    {
+      "old": "fb98aa8771aea72c5de2220d316534c8fe77128b",
+      "new": "9915165f46655895f769129fadc4fd8cd5c00fad",
+      "subject": "docs: decision records and an architecture page for the agentic graph",
+      "tree": "1a0db8a080e67375ea1655a33df194767a32ef37"
+    },
+    {
+      "old": "aadd05f434a402d5843cf0e6b1bd0668225fe5b5",
+      "new": "cd1841b21d5108e25e2329f03ac9ab42d26fe14c",
+      "subject": "chore(results): safeguard guardrail rerun paced under its token limit",
+      "tree": "80b69be8cd046be7f9fade657f9f80509fe73aaa"
+    },
+    {
+      "old": "9331d8f25681ac47e9074c61398a9f7fc3b01855",
+      "new": "9d7ee684107c70ab3c76845a8589e2a8753f1791",
+      "subject": "feat(bench): analyse why HNSW misses chunks that exact search ranks first",
+      "tree": "e1dd6c8d3870ca4ebc9034f557872a97ad0fed68"
+    },
+    {
+      "old": "cbaf79a52e886f5e978f86156a66bf08b1cefa96",
+      "new": "5e148395001d2d76fa1a542d6ffa720b6e7e9e82",
+      "subject": "chore(results): HNSW misses come from search breadth, not unreachable nodes",
+      "tree": "55a5ace4d8414b45ecd5b64138aa89d46df69ada"
+    },
+    {
+      "old": "d5743802659206338781872f41bea031c393b61d",
+      "new": "716cea7bc697a0a774d209ac6eb41e3e4b1aef65",
+      "subject": "feat(bench): question prompt v2 requires naming the subject; record drop reasons",
+      "tree": "1270d07fdb13b03200e962f54f402ee69043b6e6"
+    },
+    {
+      "old": "eb4d8855f3abc867403f7bb683df06164fef30dc",
+      "new": "78ae7bb4928d55d81f682a1b8aa351b139193410",
+      "subject": "fix(bench): top-up never retries a chunk dropped in an earlier round",
+      "tree": "278346622eb854cc8207838f2819d1cd43e2b52b"
+    },
+    {
+      "old": "38c7f7f271eabcf3b0cf7a346532cc0b65791d0c",
+      "new": "c904f6255abe4a5c2c1b5262466df3e31d0a472b",
+      "subject": "chore(data): add draft question sets pending human review (not frozen)",
+      "tree": "bbb7293da598be2642cf95a54366433a6b9c50ac"
+    },
+    {
+      "old": "861d1635f68a0d45ad9b5a12f019c03e93b01c91",
+      "new": "7112ef6c46ed20cfdb5ec70ab19b6ad049735893",
+      "subject": "chore(data): freeze the v2 retrieval questions and the v2 RAGAS set",
+      "tree": "b874b2e6b97c530ec7b9ed41b99d6af48f3cdddb"
+    },
+    {
+      "old": "3d4e235b9b3f4489f4ef85b1ee2185bd4b4be33f",
+      "new": "f9a89d139eab796ab1eb94b5313eeec1a88da4d5",
+      "subject": "feat(eval): score with gpt-oss-120b on Groq by default and allow a metric subset",
+      "tree": "a98ff22258cecb524388c0aec4a60b0ee5d6cfc5"
+    },
+    {
+      "old": "29c5815899f3325129803ce32a142be130b0b8ba",
+      "new": "3385db434b1fed1e2f4dd49bf18e8b5dd8730c1b",
+      "subject": "feat(eval): latency harness comparing the linear pipeline and the agentic graph",
+      "tree": "8b98b0fee532d0da3307234644da2efa9a1ac0d8"
+    },
+    {
+      "old": "e38fb8368a966308acc9bef4446f026bdfafef8c",
+      "new": "1fb4bfe29c2a9562f59a2201556f86515416c57e",
+      "subject": "fix(eval): include reranker model, candidates and BM25 index in the run fingerprint",
+      "tree": "0012f75d247c05379f52a611b35cc65d1cba929c"
+    },
+    {
+      "old": "374eae02962b0e4d4e531fbeb22c2a0e6114b167",
+      "new": "3931eaad9d05e167b454b02e44fd43343bf0e1eb",
+      "subject": "feat(eval): name scored answers and reports per judge and metric set",
+      "tree": "f580968ca94a56a410b6552f4f1362b71e477386"
+    },
+    {
+      "old": "4584cdb00b34a4a77f0e07f0c82b08821725a950",
+      "new": "772aab762a544c4f94537748d6b691d9e22accd7",
+      "subject": "fix(eval): give the reasoning judge a 4,096-token output budget",
+      "tree": "a73f5489f539ea75f449cd52c0da3ec9897c8c5d"
+    },
+    {
+      "old": "2a43f248b04bfc8a14062c830c2febcef8084739",
+      "new": "35997adb536dff4965af56ed3e1a2527993a7b52",
+      "subject": "chore(results): retrieval methods on the 200 frozen questions",
+      "tree": "4427a8a64d62e821fde62b32e25db24a1ac1805c"
+    },
+    {
+      "old": "5088b29b1aa84610d8877899db3b95e272ec61bf",
+      "new": "44b999b78e6aa96ff52e39566a675217db274bbd",
+      "subject": "docs: report retrieval results on the 200 frozen questions",
+      "tree": "b47e83c58f669fd4c0f12a3722cb47d1d15659e0"
+    },
+    {
+      "old": "ea417d142ee8ffbd115d47f1d893887646d2c521",
+      "new": "02d2587561437a41d3365f86768a2ac3a458ea06",
+      "subject": "feat(eval): time HTTP cache hits with the guardrail off and on",
+      "tree": "f96d513265feab552d49ca16f8354bf8d7b28bd1"
+    },
+    {
+      "old": "78712a4180c996387ea3d314cc1e3bdfbf08c1d3",
+      "new": "094b138686580f361055db01005098826d789933",
+      "subject": "docs: move the interview answer bank out of the repository",
+      "tree": "23d3cb25786c8729c8d352e4dea8cd6f9147337c"
+    },
+    {
+      "old": "98ec7ab3b14631eaabc905a42212d1ca5254ceae",
+      "new": "341c5edf194c41165946dbc87899ee63b9ebe3f3",
+      "subject": "feat(eval): combine the A/B/C scoring reports into one ablation table",
+      "tree": "0769a4cea8715b24521a9bc50cd5a15eed8819d8"
+    },
+    {
+      "old": "82ec393adf42565dfcc37e01b74c60569d7b61ff",
+      "new": "148a10290f9c2da88496e3aa155f74857a92950d",
+      "subject": "feat!: serve and evaluate on Azure AI Foundry only",
+      "tree": "360a85ca3025202b007bc0dfe84467469cf36d56"
+    },
+    {
+      "old": "89e640c2f849538f59e44d8a834cbf23c93cc438",
+      "new": "07dcf91460b6a9b0a1cf4a740d8c089c8c423b27",
+      "subject": "feat(guardrails): count Azure content-filter refusals as blocks",
+      "tree": "2f84a7c45742e59d7496afa45a6b72c5e73fa88f"
+    },
+    {
+      "old": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
+      "new": "001e9d9b1771cbeadaaaae5fafcf58b4c8527946",
+      "subject": "feat(eval): meter judge tokens, score metrics concurrently, set Foundry deployments",
+      "tree": "e67e1a92cd10cbe6e375a26300cd4f391743c295"
+    },
+    {
+      "old": "9ae188a472703025d6c02003803b404e40a7bbfe",
+      "new": "780c334ceca98ce8e699b956f82600539a13d2e9",
+      "subject": "feat(scripts): record Foundry deployment capabilities as evidence",
+      "tree": "a6c347ed338ae44e675bf0e9990afee2207bbf35"
+    },
+    {
+      "old": "fc8d3994dee58ce48d4517ce4649f934385df444",
+      "new": "8ac27399976bf2de76d2038bd360346f15f226ad",
+      "subject": "chore(results): Foundry deployment capability snapshot",
+      "tree": "36c89902a8ac778bfc26ef9252fef64cf47e0e85"
+    },
+    {
+      "old": "11e41c08717f77386abe2b87ae01b247b264a924",
+      "new": "ef665122cb38cf4c5defd3659637b5066030cd17",
+      "subject": "docs(decisions): models move to Azure AI Foundry",
+      "tree": "a2c983f8b9c339e2e6a99da5e960031426529e55"
+    },
+    {
+      "old": "836c0db71785ef4b017d6342bd5f7a7180e3bc6f",
+      "new": "9bcc9c5f3c88f4f49a0b68dc5a288be7b3843f60",
+      "subject": "chore(results): guardrail on Azure AI Foundry; gpt-5.6-sol runs the check",
+      "tree": "2e947760a41da9817ccc02cc757e09c884fb5ead"
+    },
+    {
+      "old": "31de539d9aa6785f2892b5fbab135f8f6ff741ed",
+      "new": "c460b03a8e7401df3a70392f357dd8fa9458114f",
+      "subject": "chore(results): pip-audit after dropping the Groq client",
+      "tree": "699a762bcc610c83be6fbeb24f17261427da6218"
+    },
+    {
+      "old": "120d3dd5686882166e05e4b14ea48ff9f12aa0ad",
+      "new": "57a16ead1f05d7c66a770f890c0ce5440f5f0de3",
+      "subject": "docs: quote metrics exactly as their results files record them",
+      "tree": "6798323e85e7ab204f0687d7b9d7804aa8d9a3de"
+    },
+    {
+      "old": "8e56d4938d63899acf1cb822148c21aa169dc626",
+      "new": "54406540710e703d9fdeb6e794be0ee04e8f3333",
+      "subject": "fix(eval): the judge decides whether an answer is a refusal",
+      "tree": "2fc67b29fbf079a6951cb9600a4d041d65120c09"
+    },
+    {
+      "old": "810668e486c53d90078b6ea9104ec21b6e3b2b50",
+      "new": "e57831cad9834ee8c84c8b177d2160c39f2e7688",
+      "subject": "chore(results): record the kind CI deployment after the Foundry switch",
+      "tree": "5fe511b1ae526431248b11598885039d9cf31a4b"
+    },
+    {
+      "old": "1cc8468ccb095e53d7cd2c26f47857c217114dbd",
+      "new": "482979edc9b8f02d3a9fd063d7746328c9a23cb0",
+      "subject": "chore(results): latency, linear pipeline vs agentic graph, on Azure AI Foundry",
+      "tree": "b603e0ae2203a6b9c51217612af726cfcffb5ad5"
+    },
+    {
+      "old": "a87f0db37bdb7844a430cbf4e9fad09b0ed026ad",
+      "new": "5930321ae18a84660a24a6117530e0141bfbc50b",
+      "subject": "docs: latency results, model roles on Azure AI Foundry",
+      "tree": "2047f9e04b6ba95c53f93f31b7a46f8c289c0339"
+    },
+    {
+      "old": "1c6e88ae79406776a2c132322fce5ae51eae0329",
+      "new": "9b4ce0d8998aaca9f1898b0100fe38f8ec3b08a6",
+      "subject": "fix(eval): never let the judge see fewer contexts than the generator did",
+      "tree": "f94720635cad2c416867d2c5737cf71ba44e4689"
+    },
+    {
+      "old": "33709b2e61fff1ba02af5deaddfe4ea24761806e",
+      "new": "63f198782a04a412397c2c915e9f0e06dc45843e",
+      "subject": "chore: ignore the local PR description draft",
+      "tree": "44737a67ad5f732f8e0f97aa74e2c7ab621bc512"
+    },
+    {
+      "old": "823ce1eaeddb75c2420c5c03f159b449b473e566",
+      "new": "a164b15826e745a5f3754e4ccc837ecaf709550a",
+      "subject": "chore(results): RAGAS ablation A/B/C on Azure AI Foundry",
+      "tree": "e6c127912a6e615a9d2aa4f4440f09a6fff92f4d"
+    },
+    {
+      "old": "ffd7bfcca7fe75bf2e581322dacd61415a8c5367",
+      "new": "9f4143e660d33daedf8fb84b02f751eea9a95208",
+      "subject": "docs: report the A/B/C ablation and keep dense retrieval as the default",
+      "tree": "56c107df2b8c6540bd8fe58ee6b9de95ee65f466"
+    },
+    {
+      "old": "ccb0fabd7ffb395211b477e7a9af8a0189252623",
+      "new": "f40ae07af150ba4e7962e91f3943a6562c413abf",
+      "subject": "docs(readme): state the current test count and the two skips",
+      "tree": "7654ffcd229b3cdb194384e7030b848401855beb"
+    },
+    {
+      "old": "3fc37be931e6e6477954c48d56a2648b3e4f555e",
+      "new": "475c5749f3dc01dfc3b183ffc3b12d666372bf23",
+      "subject": "chore(results): store report paths relative to the repository",
+      "tree": "b1a6f7feb5a38d77fc37dd2106cb04ee222645ff"
+    }
+  ]
+}

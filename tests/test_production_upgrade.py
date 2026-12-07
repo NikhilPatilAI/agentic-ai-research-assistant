@@ -32,17 +32,37 @@ class DeterministicEmbeddings:
 def test_model_registry_routes_roles_and_validates(monkeypatch):
     from core.model_provider import ModelProviderRegistry
 
-    monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.setenv("PRIMARY_MODEL", "llama-primary")
-    monkeypatch.setenv("RESEARCH_MODEL", "llama-research")
-    registry = ModelProviderRegistry.from_env(validate_remote=False)
+    monkeypatch.setenv("AZURE_FOUNDRY_ENDPOINT", "https://example-resource.openai.azure.com/")
+    monkeypatch.setenv("AZURE_FOUNDRY_API_KEY", "test-key")
+    monkeypatch.setenv("PRIMARY_MODEL", "gpt-primary")
+    monkeypatch.setenv("RESEARCH_MODEL", "gpt-research")
+    monkeypatch.setenv("SYNTHESIS_REASONING_EFFORT", "low")
+    registry = ModelProviderRegistry.from_env()
 
-    assert registry.for_role("research").model == "llama-research"
-    assert registry.for_role("synthesis").model == "llama-primary"
+    assert registry.for_role("research").model == "gpt-research"
+    assert registry.for_role("synthesis").model == "gpt-primary"
+    assert registry.for_role("research").base_url == "https://example-resource.openai.azure.com/openai/v1/"
+    # A reasoning deployment gets reasoning_effort and no temperature.
+    params = registry.for_role("synthesis")._chat()._default_params
+    assert params["reasoning_effort"] == "low" and "temperature" not in params
+    assert registry.for_role("research")._chat()._default_params["temperature"] == 0.1
 
     monkeypatch.setenv("MODEL_TIMEOUT_SECONDS", "0")
     with pytest.raises(ValueError, match="MODEL_TIMEOUT_SECONDS"):
-        ModelProviderRegistry.from_env(validate_remote=False)
+        ModelProviderRegistry.from_env()
+
+
+def test_model_credentials_need_endpoint_key_and_deployment(monkeypatch):
+    from core.model_provider import has_model_credentials
+
+    for name in ("AZURE_FOUNDRY_ENDPOINT", "AZURE_FOUNDRY_BASE_URL", "AZURE_FOUNDRY_API_KEY", "PRIMARY_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    assert has_model_credentials() is False
+    monkeypatch.setenv("AZURE_FOUNDRY_ENDPOINT", "https://example-resource.services.ai.azure.com")
+    monkeypatch.setenv("AZURE_FOUNDRY_API_KEY", "test-key")
+    assert has_model_credentials() is False  # no deployment yet
+    monkeypatch.setenv("PRIMARY_MODEL", "gpt-primary")
+    assert has_model_credentials() is True
 
 
 def test_faiss_persists_documents_metadata_and_deletion(tmp_path):
@@ -160,12 +180,13 @@ def test_external_call_counter_tracks_provider_categories():
     assert counter.snapshot()["llm_calls"] == 1
 
 
+@pytest.mark.eval
 def test_mlflow_tracker_creates_local_run(tmp_path):
-    pytest.importorskip("mlflow")
     from observability.mlflow_tracker import MLflowTracker
 
     tracker = MLflowTracker(
-        tracking_uri=tmp_path.as_uri(),
+        tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}",
+        artifact_location=(tmp_path / "artifacts").as_uri(),
         experiment_name="upgrade-tests",
         enabled=True,
     )
@@ -177,3 +198,10 @@ def test_mlflow_tracker_creates_local_run(tmp_path):
     )
     assert run_id
     assert tracker.get_run(run_id).data.metrics["latency_ms"] == 12.5
+
+
+def test_results_never_name_the_foundry_resource():
+    from core.model_provider import public_base_url
+
+    assert public_base_url("https://acme-123-resource.services.ai.azure.com/openai/v1/") == "https://<resource>.services.ai.azure.com/openai/v1/"
+    assert public_base_url("https://acme.openai.azure.com/openai/v1/") == "https://<resource>.openai.azure.com/openai/v1/"

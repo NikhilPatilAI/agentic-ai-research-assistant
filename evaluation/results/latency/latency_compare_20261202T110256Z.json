@@ -1,0 +1,1807 @@
+{
+  "benchmark": "latency_linear_vs_agentic",
+  "measured_at": "2026-12-02T11:02:56.756975+00:00",
+  "git_sha": "8e56d4938d63899acf1cb822148c21aa169dc626",
+  "git_dirty": false,
+  "model": "gpt-6-sol",
+  "settings": {
+    "RETRIEVAL_MODE": "hybrid",
+    "RERANKER": "cross_encoder",
+    "VECTOR_BACKEND": "faiss",
+    "AGENT_MAX_LOOPS": null,
+    "MODEL_MAX_TOKENS": null,
+    "TAVILY_SEARCH_DEPTH": null,
+    "TAVILY_TIMEOUT_SECONDS": null,
+    "RATE_LIMIT_PER_MINUTE": "1000",
+    "MODEL_REASONING_EFFORT": "none",
+    "GUARDRAILS_MODEL": "gpt-5.6-sol"
+  },
+  "conditions": "4-vCPU cloud container, CPU only; models on Azure AI Foundry; Tavily for web; FAISS 50,511 chunks. Pipeline paths exclude the guardrail and cache; cache_hit is a full HTTP request through the API.",
+  "samples_per_group": 20,
+  "warmup_runs_per_group": 2,
+  "min_interval_seconds": 2.0,
+  "queries": {
+    "local": [
+      "Who was Felix Eisengr\u00e4ber and where did he study art?",
+      "What is the Apu\u00ed Mosaic in Brazil and how is it reached by land?",
+      "Who described the red algae species Ceramium aucklandicum?",
+      "What happened during the Persian famine of 1917 to 1919 in Kermanshah?",
+      "What is the Turtle Islands archipelago and how many islands are inhabited?",
+      "Who was Elli Barczatis and whom did she work for?",
+      "What did the 2nd Beijing College Student Film Festival award?",
+      "Who directed the 1953 western The Tall Texan?",
+      "What is the common name of Ricinus communis?",
+      "What is the Firestone Library and how many volumes does it hold?"
+    ],
+    "web": [
+      "What were the main announcements at the most recent Apple product event?",
+      "What is the current repo rate set by the Reserve Bank of India?",
+      "Who won the most recent Nobel Prize in Physics and for what?",
+      "What is the latest stable version of Python?",
+      "What are the newest models available in Azure AI Foundry?",
+      "Who is the current Secretary-General of the United Nations?",
+      "What is the population of Mumbai according to recent estimates?",
+      "What did the latest IPCC report conclude about warming?",
+      "Which team won the most recent IPL season?",
+      "What is the current price range of a Tesla Model 3 in the United States?"
+    ]
+  },
+  "results": {
+    "local/linear": {
+      "runs": 20,
+      "invalid_runs": 0,
+      "total_ms": {
+        "samples": 20,
+        "p50": 3874.7,
+        "p95": 4345.9,
+        "mean": 3900.8,
+        "min": 3276.3,
+        "max": 4556.0
+      },
+      "ttft_ms": {
+        "samples": 20,
+        "p50": 3619.0,
+        "p95": 4006.4,
+        "mean": 3639.9,
+        "min": 3169.1,
+        "max": 4361.7
+      },
+      "first_stage_ms": {
+        "samples": 20,
+        "p50": 1255.7,
+        "p95": 1572.6,
+        "mean": 1268.1,
+        "min": 746.0,
+        "max": 1628.2
+      },
+      "llm_calls_mean": 2.0,
+      "tokens_mean": {
+        "input": 1054.0,
+        "output": 26.1
+      },
+      "refusals": 0
+    },
+    "local/agentic": {
+      "runs": 20,
+      "invalid_runs": 0,
+      "total_ms": {
+        "samples": 20,
+        "p50": 5875.9,
+        "p95": 8296.2,
+        "mean": 6641.5,
+        "min": 4800.0,
+        "max": 20932.5
+      },
+      "ttft_ms": {
+        "samples": 20,
+        "p50": 5665.1,
+        "p95": 7906.6,
+        "mean": 6403.8,
+        "min": 4666.0,
+        "max": 20932.5
+      },
+      "first_stage_ms": {
+        "samples": 20,
+        "p50": 4.2,
+        "p95": 7.0,
+        "mean": 4.8,
+        "min": 3.5,
+        "max": 9.8
+      },
+      "llm_calls_mean": 3.25,
+      "tokens_mean": {
+        "input": 2035.0,
+        "output": 121.5
+      },
+      "refusals": 1
+    },
+    "web/linear": {
+      "runs": 20,
+      "invalid_runs": 0,
+      "total_ms": {
+        "samples": 20,
+        "p50": 8066.2,
+        "p95": 10005.9,
+        "mean": 8221.8,
+        "min": 4901.1,
+        "max": 13208.2
+      },
+      "ttft_ms": {
+        "samples": 20,
+        "p50": 7736.3,
+        "p95": 9968.3,
+        "mean": 7946.7,
+        "min": 4692.3,
+        "max": 12904.3
+      },
+      "first_stage_ms": {
+        "samples": 20,
+        "p50": 5175.8,
+        "p95": 6442.7,
+        "mean": 5250.9,
+        "min": 2482.2,
+        "max": 10734.4
+      },
+      "llm_calls_mean": 3.0,
+      "tokens_mean": {
+        "input": 3142.1,
+        "output": 72.2
+      },
+      "refusals": 0
+    },
+    "web/agentic": {
+      "runs": 20,
+      "invalid_runs": 0,
+      "total_ms": {
+        "samples": 20,
+        "p50": 10678.7,
+        "p95": 27297.9,
+        "mean": 14199.1,
+        "min": 6300.0,
+        "max": 27310.0
+      },
+      "ttft_ms": {
+        "samples": 20,
+        "p50": 10349.8,
+        "p95": 27065.0,
+        "mean": 13965.9,
+        "min": 6180.8,
+        "max": 27310.0
+      },
+      "first_stage_ms": {
+        "samples": 20,
+        "p50": 1460.4,
+        "p95": 2080.9,
+        "mean": 1570.9,
+        "min": 1232.7,
+        "max": 2417.0
+      },
+      "llm_calls_mean": 6.05,
+      "tokens_mean": {
+        "input": 4058.7,
+        "output": 343.1
+      },
+      "refusals": 4
+    },
+    "cache_hit": {
+      "guardrail_off": {
+        "samples": 20,
+        "p50": 34.6,
+        "p95": 41.5,
+        "mean": 35.3,
+        "min": 30.7,
+        "max": 42.2
+      },
+      "guardrail_on": {
+        "samples": 20,
+        "p50": 999.6,
+        "p95": 1411.0,
+        "mean": 1028.0,
+        "min": 723.6,
+        "max": 1416.2
+      }
+    }
+  },
+  "rows": [
+    {
+      "query": "Who was Felix Eisengr\u00e4ber and where did he study art?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3739.13,
+      "ttft_ms": 3564.21,
+      "first_stage_ms": 1153.3,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1300,
+        "output": 26
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 1
+    },
+    {
+      "query": "Who was Felix Eisengr\u00e4ber and where did he study art?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5608.4,
+      "ttft_ms": 5340.59,
+      "first_stage_ms": 3.5,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2134,
+        "output": 100
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 1
+    },
+    {
+      "query": "What is the Apu\u00ed Mosaic in Brazil and how is it reached by land?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4253.55,
+      "ttft_ms": 3891.76,
+      "first_stage_ms": 1461.5,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 916,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 2
+    },
+    {
+      "query": "What is the Apu\u00ed Mosaic in Brazil and how is it reached by land?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6908.13,
+      "ttft_ms": 6624.12,
+      "first_stage_ms": 3.6,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2002,
+        "output": 115
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 2
+    },
+    {
+      "query": "Who described the red algae species Ceramium aucklandicum?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3793.14,
+      "ttft_ms": 3487.3,
+      "first_stage_ms": 1135.8,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1122,
+        "output": 30
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 3
+    },
+    {
+      "query": "Who described the red algae species Ceramium aucklandicum?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5329.74,
+      "ttft_ms": 5260.38,
+      "first_stage_ms": 6.0,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1582,
+        "output": 105
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 3
+    },
+    {
+      "query": "What happened during the Persian famine of 1917 to 1919 in Kermanshah?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4031.48,
+      "ttft_ms": 3760.43,
+      "first_stage_ms": 1141.7,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1268,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 4
+    },
+    {
+      "query": "What happened during the Persian famine of 1917 to 1919 in Kermanshah?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6358.98,
+      "ttft_ms": 5760.11,
+      "first_stage_ms": 4.1,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2018,
+        "output": 114
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 4
+    },
+    {
+      "query": "What is the Turtle Islands archipelago and how many islands are inhabited?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3719.29,
+      "ttft_ms": 3485.6,
+      "first_stage_ms": 1460.9,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 900,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 5
+    },
+    {
+      "query": "What is the Turtle Islands archipelago and how many islands are inhabited?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6113.54,
+      "ttft_ms": 6048.5,
+      "first_stage_ms": 3.6,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1631,
+        "output": 104
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 5
+    },
+    {
+      "query": "Who was Elli Barczatis and whom did she work for?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3902.59,
+      "ttft_ms": 3604.88,
+      "first_stage_ms": 1628.2,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1032,
+        "output": 30
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 6
+    },
+    {
+      "query": "Who was Elli Barczatis and whom did she work for?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5470.44,
+      "ttft_ms": 5202.15,
+      "first_stage_ms": 5.1,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1667,
+        "output": 112
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 6
+    },
+    {
+      "query": "What did the 2nd Beijing College Student Film Festival award?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4334.87,
+      "ttft_ms": 3900.03,
+      "first_stage_ms": 1250.5,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 752,
+        "output": 30
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 7
+    },
+    {
+      "query": "What did the 2nd Beijing College Student Film Festival award?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 7631.17,
+      "ttft_ms": 7221.06,
+      "first_stage_ms": 3.6,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1679,
+        "output": 126
+      },
+      "route": "local_only",
+      "tool_calls": 3,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 7
+    },
+    {
+      "query": "Who directed the 1953 western The Tall Texan?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3446.53,
+      "ttft_ms": 3340.52,
+      "first_stage_ms": 1260.9,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1018,
+        "output": 41
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 8
+    },
+    {
+      "query": "Who directed the 1953 western The Tall Texan?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 4935.31,
+      "ttft_ms": 4675.71,
+      "first_stage_ms": 3.6,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1292,
+        "output": 58
+      },
+      "route": "local_only",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 8
+    },
+    {
+      "query": "What is the common name of Ricinus communis?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3276.35,
+      "ttft_ms": 3169.08,
+      "first_stage_ms": 796.3,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1048,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 9
+    },
+    {
+      "query": "What is the common name of Ricinus communis?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5637.62,
+      "ttft_ms": 5570.1,
+      "first_stage_ms": 5.1,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1497,
+        "output": 57
+      },
+      "route": "local_only",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 9
+    },
+    {
+      "query": "What is the Firestone Library and how many volumes does it hold?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3913.8,
+      "ttft_ms": 3706.12,
+      "first_stage_ms": 1502.3,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1184,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 10
+    },
+    {
+      "query": "What is the Firestone Library and how many volumes does it hold?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 20932.5,
+      "ttft_ms": 20932.5,
+      "first_stage_ms": 3.7,
+      "llm_calls": 8,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 7551,
+        "output": 529
+      },
+      "route": "local_only",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": true,
+      "provider_failure": null,
+      "sample": 10
+    },
+    {
+      "query": "Who was Felix Eisengr\u00e4ber and where did he study art?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3873.44,
+      "ttft_ms": 3633.14,
+      "first_stage_ms": 1535.1,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1300,
+        "output": 26
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 11
+    },
+    {
+      "query": "Who was Felix Eisengr\u00e4ber and where did he study art?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5280.02,
+      "ttft_ms": 5097.76,
+      "first_stage_ms": 6.9,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2400,
+        "output": 103
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 11
+    },
+    {
+      "query": "What is the Apu\u00ed Mosaic in Brazil and how is it reached by land?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3746.63,
+      "ttft_ms": 3400.34,
+      "first_stage_ms": 1191.8,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 916,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 12
+    },
+    {
+      "query": "What is the Apu\u00ed Mosaic in Brazil and how is it reached by land?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6156.68,
+      "ttft_ms": 5789.8,
+      "first_stage_ms": 4.2,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2038,
+        "output": 117
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 12
+    },
+    {
+      "query": "Who described the red algae species Ceramium aucklandicum?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3838.73,
+      "ttft_ms": 3719.77,
+      "first_stage_ms": 1442.1,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1122,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 13
+    },
+    {
+      "query": "Who described the red algae species Ceramium aucklandicum?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5040.41,
+      "ttft_ms": 4953.19,
+      "first_stage_ms": 4.3,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1582,
+        "output": 105
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 13
+    },
+    {
+      "query": "What happened during the Persian famine of 1917 to 1919 in Kermanshah?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3761.77,
+      "ttft_ms": 3457.54,
+      "first_stage_ms": 1155.7,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1268,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 14
+    },
+    {
+      "query": "What happened during the Persian famine of 1917 to 1919 in Kermanshah?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6286.62,
+      "ttft_ms": 6007.71,
+      "first_stage_ms": 9.8,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1759,
+        "output": 112
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 14
+    },
+    {
+      "query": "What is the Turtle Islands archipelago and how many islands are inhabited?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4217.52,
+      "ttft_ms": 3987.74,
+      "first_stage_ms": 1204.6,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 900,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 15
+    },
+    {
+      "query": "What is the Turtle Islands archipelago and how many islands are inhabited?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6892.02,
+      "ttft_ms": 6693.77,
+      "first_stage_ms": 4.9,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1821,
+        "output": 130
+      },
+      "route": "local_only",
+      "tool_calls": 3,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 15
+    },
+    {
+      "query": "Who was Elli Barczatis and whom did she work for?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4555.99,
+      "ttft_ms": 4361.71,
+      "first_stage_ms": 1282.8,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1032,
+        "output": 34
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 16
+    },
+    {
+      "query": "Who was Elli Barczatis and whom did she work for?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6131.21,
+      "ttft_ms": 5764.17,
+      "first_stage_ms": 6.3,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1667,
+        "output": 111
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 16
+    },
+    {
+      "query": "What did the 2nd Beijing College Student Film Festival award?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 4297.45,
+      "ttft_ms": 3751.86,
+      "first_stage_ms": 1163.1,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 752,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 17
+    },
+    {
+      "query": "What did the 2nd Beijing College Student Film Festival award?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 5638.35,
+      "ttft_ms": 5210.0,
+      "first_stage_ms": 5.7,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1444,
+        "output": 104
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 17
+    },
+    {
+      "query": "Who directed the 1953 western The Tall Texan?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3875.86,
+      "ttft_ms": 3686.56,
+      "first_stage_ms": 1569.7,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1018,
+        "output": 41
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 18
+    },
+    {
+      "query": "Who directed the 1953 western The Tall Texan?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 4800.03,
+      "ttft_ms": 4666.01,
+      "first_stage_ms": 3.8,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1186,
+        "output": 60
+      },
+      "route": "local_only",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 18
+    },
+    {
+      "query": "What is the common name of Ricinus communis?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3439.55,
+      "ttft_ms": 3332.53,
+      "first_stage_ms": 746.0,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1048,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 19
+    },
+    {
+      "query": "What is the common name of Ricinus communis?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 4881.01,
+      "ttft_ms": 4745.44,
+      "first_stage_ms": 3.6,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1424,
+        "output": 62
+      },
+      "route": "local_only",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 19
+    },
+    {
+      "query": "What is the Firestone Library and how many volumes does it hold?",
+      "mode": "linear",
+      "path": "local",
+      "total_ms": 3997.99,
+      "ttft_ms": 3556.53,
+      "first_stage_ms": 1279.4,
+      "llm_calls": 2,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 1184,
+        "output": 22
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 20
+    },
+    {
+      "query": "What is the Firestone Library and how many volumes does it hold?",
+      "mode": "agentic",
+      "path": "local",
+      "total_ms": 6797.31,
+      "ttft_ms": 6512.93,
+      "first_stage_ms": 4.7,
+      "llm_calls": 3,
+      "tavily_calls": 0,
+      "tokens": {
+        "input": 2327,
+        "output": 107
+      },
+      "route": "local_only",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 20
+    },
+    {
+      "query": "What were the main announcements at the most recent Apple product event?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8444.11,
+      "ttft_ms": 7798.99,
+      "first_stage_ms": 5664.0,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3065,
+        "output": 67
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 1
+    },
+    {
+      "query": "What were the main announcements at the most recent Apple product event?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 8091.16,
+      "ttft_ms": 7433.73,
+      "first_stage_ms": 1462.3,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2177,
+        "output": 137
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 1
+    },
+    {
+      "query": "What is the current repo rate set by the Reserve Bank of India?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7273.54,
+      "ttft_ms": 7067.61,
+      "first_stage_ms": 4430.6,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3783,
+        "output": 63
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 2
+    },
+    {
+      "query": "What is the current repo rate set by the Reserve Bank of India?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 6932.45,
+      "ttft_ms": 6664.84,
+      "first_stage_ms": 1567.9,
+      "llm_calls": 4,
+      "tavily_calls": 1,
+      "tokens": {
+        "input": 2178,
+        "output": 107
+      },
+      "route": "web_and_local",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 2
+    },
+    {
+      "query": "Who won the most recent Nobel Prize in Physics and for what?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 9110.27,
+      "ttft_ms": 9022.71,
+      "first_stage_ms": 5710.9,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3022,
+        "output": 69
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 3
+    },
+    {
+      "query": "Who won the most recent Nobel Prize in Physics and for what?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 22225.26,
+      "ttft_ms": 22225.26,
+      "first_stage_ms": 1343.0,
+      "llm_calls": 9,
+      "tavily_calls": 8,
+      "tokens": {
+        "input": 5107,
+        "output": 685
+      },
+      "route": "web_and_local",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": true,
+      "provider_failure": null,
+      "sample": 3
+    },
+    {
+      "query": "What is the latest stable version of Python?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7629.63,
+      "ttft_ms": 7436.41,
+      "first_stage_ms": 5068.7,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3743,
+        "output": 60
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 4
+    },
+    {
+      "query": "What is the latest stable version of Python?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 9934.24,
+      "ttft_ms": 9640.35,
+      "first_stage_ms": 1401.6,
+      "llm_calls": 4,
+      "tavily_calls": 1,
+      "tokens": {
+        "input": 2689,
+        "output": 96
+      },
+      "route": "web_and_local",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 4
+    },
+    {
+      "query": "What are the newest models available in Azure AI Foundry?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8717.96,
+      "ttft_ms": 8199.41,
+      "first_stage_ms": 5588.4,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3801,
+        "output": 80
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 5
+    },
+    {
+      "query": "What are the newest models available in Azure AI Foundry?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 23304.53,
+      "ttft_ms": 23304.53,
+      "first_stage_ms": 2063.2,
+      "llm_calls": 9,
+      "tavily_calls": 9,
+      "tokens": {
+        "input": 7133,
+        "output": 679
+      },
+      "route": "web_and_local",
+      "tool_calls": 9,
+      "loop_count": 2,
+      "refused": true,
+      "provider_failure": null,
+      "sample": 5
+    },
+    {
+      "query": "Who is the current Secretary-General of the United Nations?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7174.05,
+      "ttft_ms": 6965.3,
+      "first_stage_ms": 4732.1,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2302,
+        "output": 74
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 6
+    },
+    {
+      "query": "Who is the current Secretary-General of the United Nations?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 6300.01,
+      "ttft_ms": 6180.82,
+      "first_stage_ms": 1232.7,
+      "llm_calls": 4,
+      "tavily_calls": 1,
+      "tokens": {
+        "input": 1754,
+        "output": 104
+      },
+      "route": "web_and_local",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 6
+    },
+    {
+      "query": "What is the population of Mumbai according to recent estimates?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7701.7,
+      "ttft_ms": 7661.6,
+      "first_stage_ms": 5282.8,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3776,
+        "output": 65
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 7
+    },
+    {
+      "query": "What is the population of Mumbai according to recent estimates?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7692.0,
+      "ttft_ms": 7664.3,
+      "first_stage_ms": 1740.0,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2397,
+        "output": 138
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 7
+    },
+    {
+      "query": "What did the latest IPCC report conclude about warming?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8029.38,
+      "ttft_ms": 7673.62,
+      "first_stage_ms": 5443.2,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3221,
+        "output": 85
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 8
+    },
+    {
+      "query": "What did the latest IPCC report conclude about warming?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7738.25,
+      "ttft_ms": 6987.34,
+      "first_stage_ms": 1430.9,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2223,
+        "output": 164
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 8
+    },
+    {
+      "query": "Which team won the most recent IPL season?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 6941.04,
+      "ttft_ms": 6838.07,
+      "first_stage_ms": 4226.1,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3044,
+        "output": 73
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 9
+    },
+    {
+      "query": "Which team won the most recent IPL season?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 16641.96,
+      "ttft_ms": 16604.84,
+      "first_stage_ms": 1257.0,
+      "llm_calls": 7,
+      "tavily_calls": 4,
+      "tokens": {
+        "input": 4009,
+        "output": 351
+      },
+      "route": "web_and_local",
+      "tool_calls": 4,
+      "loop_count": 1,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 9
+    },
+    {
+      "query": "What is the current price range of a Tesla Model 3 in the United States?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 13208.23,
+      "ttft_ms": 12904.3,
+      "first_stage_ms": 10734.4,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2110,
+        "output": 67
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 10
+    },
+    {
+      "query": "What is the current price range of a Tesla Model 3 in the United States?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7785.08,
+      "ttft_ms": 7224.81,
+      "first_stage_ms": 1679.4,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2226,
+        "output": 151
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 10
+    },
+    {
+      "query": "What were the main announcements at the most recent Apple product event?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7649.89,
+      "ttft_ms": 6987.06,
+      "first_stage_ms": 4624.7,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3089,
+        "output": 56
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 11
+    },
+    {
+      "query": "What were the main announcements at the most recent Apple product event?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7461.17,
+      "ttft_ms": 6835.45,
+      "first_stage_ms": 1375.7,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2177,
+        "output": 132
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 11
+    },
+    {
+      "query": "What is the current repo rate set by the Reserve Bank of India?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 7610.15,
+      "ttft_ms": 7448.69,
+      "first_stage_ms": 5051.9,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3989,
+        "output": 66
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 12
+    },
+    {
+      "query": "What is the current repo rate set by the Reserve Bank of India?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 24066.1,
+      "ttft_ms": 23820.66,
+      "first_stage_ms": 1614.6,
+      "llm_calls": 10,
+      "tavily_calls": 8,
+      "tokens": {
+        "input": 7384,
+        "output": 711
+      },
+      "route": "web_and_local",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 12
+    },
+    {
+      "query": "Who won the most recent Nobel Prize in Physics and for what?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8894.36,
+      "ttft_ms": 8713.21,
+      "first_stage_ms": 5623.9,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3069,
+        "output": 92
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 13
+    },
+    {
+      "query": "Who won the most recent Nobel Prize in Physics and for what?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 20360.74,
+      "ttft_ms": 20360.74,
+      "first_stage_ms": 1458.5,
+      "llm_calls": 9,
+      "tavily_calls": 8,
+      "tokens": {
+        "input": 5294,
+        "output": 628
+      },
+      "route": "web_and_local",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": true,
+      "provider_failure": null,
+      "sample": 13
+    },
+    {
+      "query": "What is the latest stable version of Python?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 4901.12,
+      "ttft_ms": 4692.27,
+      "first_stage_ms": 2482.2,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3743,
+        "output": 60
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 14
+    },
+    {
+      "query": "What is the latest stable version of Python?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 22391.1,
+      "ttft_ms": 22134.52,
+      "first_stage_ms": 1399.9,
+      "llm_calls": 10,
+      "tavily_calls": 8,
+      "tokens": {
+        "input": 7656,
+        "output": 678
+      },
+      "route": "web_and_local",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 14
+    },
+    {
+      "query": "What are the newest models available in Azure AI Foundry?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 6513.97,
+      "ttft_ms": 5992.91,
+      "first_stage_ms": 3903.4,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3032,
+        "output": 86
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 15
+    },
+    {
+      "query": "What are the newest models available in Azure AI Foundry?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 27310.04,
+      "ttft_ms": 27310.04,
+      "first_stage_ms": 1375.6,
+      "llm_calls": 9,
+      "tavily_calls": 11,
+      "tokens": {
+        "input": 10442,
+        "output": 824
+      },
+      "route": "web_and_local",
+      "tool_calls": 11,
+      "loop_count": 2,
+      "refused": true,
+      "provider_failure": null,
+      "sample": 15
+    },
+    {
+      "query": "Who is the current Secretary-General of the United Nations?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8103.04,
+      "ttft_ms": 7993.38,
+      "first_stage_ms": 4720.2,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 1340,
+        "output": 85
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 16
+    },
+    {
+      "query": "Who is the current Secretary-General of the United Nations?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7735.53,
+      "ttft_ms": 7611.76,
+      "first_stage_ms": 2023.1,
+      "llm_calls": 4,
+      "tavily_calls": 1,
+      "tokens": {
+        "input": 1614,
+        "output": 102
+      },
+      "route": "web_and_local",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 16
+    },
+    {
+      "query": "What is the population of Mumbai according to recent estimates?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 9837.38,
+      "ttft_ms": 9813.75,
+      "first_stage_ms": 4579.1,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3776,
+        "output": 69
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 17
+    },
+    {
+      "query": "What is the population of Mumbai according to recent estimates?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 12215.74,
+      "ttft_ms": 12179.85,
+      "first_stage_ms": 1451.3,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2397,
+        "output": 140
+      },
+      "route": "web_and_local",
+      "tool_calls": 2,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 17
+    },
+    {
+      "query": "What did the latest IPCC report conclude about warming?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 9179.1,
+      "ttft_ms": 8725.04,
+      "first_stage_ms": 6216.8,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 3470,
+        "output": 87
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 18
+    },
+    {
+      "query": "What did the latest IPCC report conclude about warming?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 11423.1,
+      "ttft_ms": 11059.29,
+      "first_stage_ms": 1470.5,
+      "llm_calls": 4,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2971,
+        "output": 187
+      },
+      "route": "web_and_local",
+      "tool_calls": 3,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 18
+    },
+    {
+      "query": "Which team won the most recent IPL season?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8719.32,
+      "ttft_ms": 8706.79,
+      "first_stage_ms": 5285.6,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2506,
+        "output": 63
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 19
+    },
+    {
+      "query": "Which team won the most recent IPL season?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 7077.14,
+      "ttft_ms": 7022.54,
+      "first_stage_ms": 1653.5,
+      "llm_calls": 4,
+      "tavily_calls": 1,
+      "tokens": {
+        "input": 1884,
+        "output": 112
+      },
+      "route": "web_and_local",
+      "tool_calls": 1,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 19
+    },
+    {
+      "query": "What is the current price range of a Tesla Model 3 in the United States?",
+      "mode": "linear",
+      "path": "web",
+      "total_ms": 8797.08,
+      "ttft_ms": 8293.82,
+      "first_stage_ms": 5649.0,
+      "llm_calls": 3,
+      "tavily_calls": 2,
+      "tokens": {
+        "input": 2960,
+        "output": 76
+      },
+      "route": "",
+      "tool_calls": 0,
+      "loop_count": 0,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 20
+    },
+    {
+      "query": "What is the current price range of a Tesla Model 3 in the United States?",
+      "mode": "agentic",
+      "path": "web",
+      "total_ms": 27297.23,
+      "ttft_ms": 27052.13,
+      "first_stage_ms": 2417.0,
+      "llm_calls": 10,
+      "tavily_calls": 8,
+      "tokens": {
+        "input": 7461,
+        "output": 737
+      },
+      "route": "web_and_local",
+      "tool_calls": 8,
+      "loop_count": 2,
+      "refused": false,
+      "provider_failure": null,
+      "sample": 20
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# End-to-End RAG Evaluation Report
+
+- Commit: `41776892afc783be2cca3e12bde9b8a8c588251a`
+- Dirty worktree: `True`
+- Command: `".venv\Scripts\python.exe" -m evaluation.e2e_rag_eval --mode local --limit 2 --generation-model openai/gpt-oss-20b --evaluator-model allam-2-7b --vector-backend faiss --vector-path benchmarks/indexes/faiss_50511 --evaluator-min-interval 30 --evaluator-max-tokens 256 --generation-max-tokens 512 --pipeline-retries 0`
+- Mode: `local`
+- Dataset: `evaluation\e2e_rag_dataset.json` (2 cases)
+- Generation model: `openai/gpt-oss-20b`
+- Evaluator model: `allam-2-7b`
+- Embeddings: `all-MiniLM-L6-v2`
+- Vector backend: `faiss`
+- RAGAS: `0.1.21`
+- MLflow run ID: `not recorded`
+
+## Aggregate RAGAS metrics
+
+| Metric | Mean | Median | Stddev | Min | Max | P95 |
+|---|---:|---:|---:|---:|---:|---:|
+| faithfulness | n/a | n/a | n/a | n/a | n/a | n/a |
+| answer_relevancy | n/a | n/a | n/a | n/a | n/a | n/a |
+| context_precision | n/a | n/a | n/a | n/a | n/a | n/a |
+| context_recall | n/a | n/a | n/a | n/a | n/a | n/a |
+
+## Per-case results
+
+| Case | Category | Status | Faithfulness | Relevancy | Precision | Recall | Latency ms |
+|---|---|---|---:|---:|---:|---:|---:|
+| wiki-001 | factual_retrieval | failed | n/a | n/a | n/a | n/a | 7574.71 |
+
+## Validity
+
+- methodologically_valid: `false`
+- valid_for_resume_claim: `false`
+- Invalid reasons:
+  - 1 case(s) failed or were invalid
+  - case wiki-001: RAGAS evaluator allam-2-7b returned 429 rate_limit_exceeded (6000 TPM; 4148 used plus 2282 requested; retry-after 4.3s)
+  - only 0 defensible cases completed; 20 required
+  - test suite was not verified by this evaluation command
+- Limitations:
+  - Gold references are concise human-curated excerpts from fixed Wikipedia 20220301.en source rows.
+  - The dataset covers local factual retrieval and long-context articles, not every requested failure or freshness category.
+  - Generation and judging use the same model when no independent evaluator credential is configured.

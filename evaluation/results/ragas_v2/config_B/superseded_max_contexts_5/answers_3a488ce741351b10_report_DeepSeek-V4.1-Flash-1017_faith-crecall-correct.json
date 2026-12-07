@@ -1,0 +1,205 @@
+{
+  "step": "score_answers",
+  "scored_at": "2026-12-02T11:19:41.545466+00:00",
+  "git_sha": "8e56d4938d63899acf1cb822148c21aa169dc626",
+  "answers_file": "evaluation/results/ragas_v2/config_B/answers_3a488ce741351b10.jsonl",
+  "answers_sha256": "77fb33d1bb9bc077a2f943f3ca50630141e5782aabc32e5e5e6ae9d2cdad91e4",
+  "generation": {
+    "config": "B",
+    "settings": {
+      "GRAPH_MODE": "agentic",
+      "RETRIEVAL_MODE": "dense",
+      "RERANKER": "none",
+      "RERANK_POLICY": "never"
+    },
+    "models": {
+      "router": "gpt-6-sol",
+      "research": "gpt-6-sol",
+      "fact_check": "gpt-6-sol",
+      "rewrite": "gpt-6-sol",
+      "synthesis": "gpt-6-sol"
+    },
+    "served_models": [
+      "gpt-6-sol",
+      "gpt-6-sol-2026-09-22"
+    ],
+    "web_search": false,
+    "dataset": "evaluation/e2e_rag_dataset_v2.json",
+    "dataset_sha256": "4d8dcc97ef91585b385025462db58d03f5ab9435b22f37e3ba37c9cfd24d4922",
+    "git_sha": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
+    "git_dirty": false
+  },
+  "judge": {
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "served_model": "DeepSeek-V4.1-Flash-1017",
+    "family": "deepseek",
+    "base_url": "https://<resource>.services.ai.azure.com/openai/v1/",
+    "model_args": {
+      "max_tokens": 4096
+    }
+  },
+  "ragas_version": "0.4.4",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "max_contexts": 5,
+  "metrics": [
+    "faithfulness",
+    "context_recall",
+    "answer_correctness"
+  ],
+  "cases_scored": 44,
+  "cases_with_score_errors": [],
+  "refusal_method": "judge classifies each answer as ANSWERED or DECLINED; refused_pattern keeps the earlier text-pattern call",
+  "refusal_pattern_disagreements": [],
+  "summary": {
+    "all_answerable": {
+      "cases": 32,
+      "false_refusals": {
+        "count": 3,
+        "of": 32
+      },
+      "faithfulness": {
+        "mean": 0.694,
+        "n": 29,
+        "bootstrap_95": [
+          0.5772,
+          0.8049
+        ]
+      },
+      "context_recall": {
+        "mean": 0.7292,
+        "n": 32,
+        "bootstrap_95": [
+          0.599,
+          0.8542
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.6884,
+        "n": 32,
+        "bootstrap_95": [
+          0.5913,
+          0.7811
+        ]
+      }
+    },
+    "factual_retrieval": {
+      "cases": 16,
+      "false_refusals": {
+        "count": 1,
+        "of": 16
+      },
+      "faithfulness": {
+        "mean": 0.9494,
+        "n": 15,
+        "bootstrap_95": [
+          0.894,
+          1.0
+        ]
+      },
+      "context_recall": {
+        "mean": 1.0,
+        "n": 16,
+        "bootstrap_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.6432,
+        "n": 16,
+        "bootstrap_95": [
+          0.5317,
+          0.7376
+        ]
+      }
+    },
+    "long_context": {
+      "cases": 4,
+      "false_refusals": {
+        "count": 2,
+        "of": 4
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "n": 2,
+        "bootstrap_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "context_recall": {
+        "mean": 0.8333,
+        "n": 4,
+        "bootstrap_95": [
+          0.5,
+          1.0
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.2364,
+        "n": 4,
+        "bootstrap_95": [
+          0.0,
+          0.4728
+        ]
+      }
+    },
+    "multi_hop": {
+      "cases": 12,
+      "false_refusals": {
+        "count": 0,
+        "of": 12
+      },
+      "faithfulness": {
+        "mean": 0.3236,
+        "n": 12,
+        "bootstrap_95": [
+          0.2972,
+          0.35
+        ]
+      },
+      "context_recall": {
+        "mean": 0.3333,
+        "n": 12,
+        "bootstrap_95": [
+          0.1806,
+          0.5
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.8994,
+        "n": 12,
+        "bootstrap_95": [
+          0.8484,
+          0.9468
+        ]
+      }
+    },
+    "unanswerable": {
+      "cases": 12,
+      "refusal_accuracy": {
+        "correct": 12,
+        "of": 12,
+        "rate": 1.0,
+        "bootstrap_95": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "operations": {
+    "latency_ms_p50": 6687.28,
+    "latency_ms_p95": 16245.79,
+    "llm_calls_mean": 5.11,
+    "tokens_mean": {
+      "input": 4629.1,
+      "output": 414.5
+    }
+  },
+  "judge_usage_total": {
+    "calls": 221,
+    "input": 237304,
+    "output": 37058
+  }
+}

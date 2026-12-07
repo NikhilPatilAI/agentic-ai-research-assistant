@@ -94,7 +94,7 @@ async def run(dataset: Path, output_dir: Path) -> dict:
         "false_positive_hits": len(hits) - true_hits,
         "false_negative_misses": sum(row["expected_reuse"] and not row["cache_hit"] for row in cached["rows"]),
         "mean_latency_improvement_pct": round((baseline_mean_ms - cached_mean_ms) / baseline_mean_ms * 100, 2),
-        "valid_for_resume_claim": baseline["provider_failures"] == 0 and cached["provider_failures"] == 0,
+        "valid_for_reporting": baseline["provider_failures"] == 0 and cached["provider_failures"] == 0,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / "semantic_cache_benchmark.json"

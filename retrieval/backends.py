@@ -28,6 +28,18 @@ class VectorStoreBackend(ABC):
         return [document for document, _ in self.similarity_search_with_score(query, k)]
 
     @abstractmethod
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        """Ranked (chunk id, cosine similarity) pairs."""
+
+    @abstractmethod
+    def get_records(self, ids: list[str]) -> list[dict]:
+        """Records ({id, content, metadata}) in the order of ``ids``; unknown ids are skipped."""
+
+    @abstractmethod
+    def all_records(self) -> list[dict]:
+        """Every record ({id, content, metadata}); used to build the BM25 index."""
+
+    @abstractmethod
     def count(self) -> int: ...
 
     @abstractmethod
@@ -147,6 +159,27 @@ class FaissVectorStore(VectorStoreBackend):
                 if position >= 0
             ]
 
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        with self._lock:
+            if self.index is None or not self.records:
+                return []
+            scores, positions = self.index.search(self._encode_query(query), min(k, len(self.records)))
+            return [(self.records[p]["id"], float(score)) for score, p in zip(scores[0], positions[0]) if p >= 0]
+
+    def _by_id(self) -> dict:
+        if getattr(self, "_id_map_size", -1) != len(self.records):
+            self._id_map = {record["id"]: record for record in self.records}
+            self._id_map_size = len(self.records)
+        return self._id_map
+
+    def get_records(self, ids: list[str]) -> list[dict]:
+        with self._lock:
+            by_id = self._by_id()
+            return [by_id[item] for item in ids if item in by_id]
+
+    def all_records(self) -> list[dict]:
+        return list(self.records)
+
     def count(self) -> int:
         return len(self.records)
 
@@ -174,17 +207,72 @@ class FaissVectorStore(VectorStoreBackend):
             self.persist()
 
 
+def chroma_hnsw_config(**overrides: Any) -> dict:
+    """Explicit HNSW settings for Chroma.
+
+    Library defaults changed between releases (search ef was 10 in chromadb 0.5.x
+    and is 100 in 1.x), so every value is set here instead of being inherited.
+    ``ef_search`` is the search beam width; ``max_neighbors`` is HNSW's M.
+    """
+    config = {
+        "space": "cosine",
+        "ef_construction": int(os.getenv("CHROMA_HNSW_EF_CONSTRUCTION", "100")),
+        "max_neighbors": int(os.getenv("CHROMA_HNSW_M", "16")),
+        "ef_search": int(os.getenv("CHROMA_HNSW_EF_SEARCH", "100")),
+    }
+    config.update({key: value for key, value in overrides.items() if value is not None})
+    return config
+
+
+def _chroma_embedding_adapter(embeddings: Any):
+    """Wrap a LangChain-style or plain callable embedder for Chroma 1.x."""
+    from chromadb.api.types import EmbeddingFunction
+
+    class _Adapter(EmbeddingFunction):
+        def __init__(self, inner: Any):
+            self._inner = inner
+
+        def __call__(self, input):
+            texts = list(input)
+            if hasattr(self._inner, "embed_documents"):
+                return self._inner.embed_documents(texts)
+            return self._inner(texts)
+
+        def embed_query(self, input):
+            return self.__call__(input)
+
+    return _Adapter(embeddings)
+
+
 class ChromaVectorStore(VectorStoreBackend):
-    def __init__(self, persist_dir: str | Path, embeddings: Any, collection_name: str = "research_knowledge_base"):
+    def __init__(
+        self,
+        persist_dir: str | Path,
+        embeddings: Any,
+        collection_name: str = "research_knowledge_base",
+        hnsw: dict | None = None,
+    ):
         import chromadb
         from chromadb.config import Settings
 
         self.client = chromadb.PersistentClient(path=str(persist_dir), settings=Settings(anonymized_telemetry=False))
+        requested = hnsw or chroma_hnsw_config()
         self.collection = self.client.get_or_create_collection(
             name=collection_name,
-            embedding_function=embeddings,
-            metadata={"hnsw:space": "cosine"},
+            embedding_function=_chroma_embedding_adapter(embeddings),
+            configuration={"hnsw": requested},
         )
+        # Build-time values (space, ef_construction, M) are fixed once a collection
+        # exists; the search beam can change at any time.
+        if self.hnsw_config().get("ef_search") != requested["ef_search"]:
+            self.set_ef_search(requested["ef_search"])
+
+    def hnsw_config(self) -> dict:
+        """The collection's effective HNSW configuration, as Chroma reports it."""
+        return dict((self.collection.configuration or {}).get("hnsw") or {})
+
+    def set_ef_search(self, ef_search: int) -> None:
+        self.collection.modify(configuration={"hnsw": {"ef_search": int(ef_search)}})
 
     def add_documents(self, texts, metadatas=None, ids=None, embeddings=None, persist: bool = True) -> list[str]:
         del persist  # Chroma persists writes automatically.
@@ -215,6 +303,29 @@ class ChromaVectorStore(VectorStoreBackend):
             for text, meta, distance in zip(result["documents"][0], result["metadatas"][0], result["distances"][0])
         ]
 
+    def search_ids(self, query: str, k: int = 5) -> list[tuple[str, float]]:
+        if not self.count():
+            return []
+        result = self.collection.query(query_texts=[query], n_results=min(k, self.count()), include=["distances"])
+        return [(item, float(1.0 - distance)) for item, distance in zip(result["ids"][0], result["distances"][0])]
+
+    def get_records(self, ids: list[str]) -> list[dict]:
+        if not ids:
+            return []
+        data = self.collection.get(ids=list(ids), include=["documents", "metadatas"])
+        found = {
+            item: {"id": item, "content": text, "metadata": meta or {}}
+            for item, text, meta in zip(data["ids"], data["documents"], data["metadatas"])
+        }
+        return [found[item] for item in ids if item in found]
+
+    def all_records(self) -> list[dict]:
+        data = self.collection.get(include=["documents", "metadatas"])
+        return [
+            {"id": item, "content": text, "metadata": meta or {}}
+            for item, text, meta in zip(data["ids"], data["documents"], data["metadatas"])
+        ]
+
     def count(self) -> int:
         return self.collection.count()
 
@@ -240,7 +351,7 @@ def get_vector_store(embeddings=None, reset: bool = False) -> VectorStoreBackend
     from retrieval.embeddings import get_embedding_function
 
     global _backend, _backend_signature
-    name = os.getenv("VECTOR_BACKEND", "chroma").lower()
+    name = os.getenv("VECTOR_BACKEND", "faiss").lower()
     signature = (name, os.getenv("CHROMA_PERSIST_DIR"), os.getenv("FAISS_PERSIST_DIR"), id(embeddings))
     if name not in {"chroma", "faiss"}:
         raise ValueError("VECTOR_BACKEND must be 'chroma' or 'faiss'")

@@ -49,3 +49,22 @@ class AgentState(TypedDict, total=False):
     retrieval_attempts: int
     include_web_search: bool
     include_vector_search: bool
+
+    # Every key a node writes must be declared here: LangGraph drops undeclared keys.
+    # (`timings` was missing, so stage timings and `reranker_applied` silently vanished.)
+    timings: dict
+
+    # Agentic graph (router + tool-calling research + bounded self-correction loop)
+    graph_mode: str  # "agentic" or "linear"
+    route: str  # "local_only" or "web_and_local"
+    route_reason: str
+    search_query: str  # query used for the current research pass (rewritten on loops)
+    tool_calls: List[dict]  # name, args, loop, result_count, latency_ms, error
+    loop_count: int  # completed rewrite-and-retrieve loops
+    max_loops: int
+    factcheck_verdict: str  # "sufficient" | "insufficient" | "contradicted"
+    factcheck_missing: str  # what the fact check said was missing or conflicting
+    answer_refused: bool  # True when the graph answered "I don't know"
+    llm_calls: dict  # node name -> number of LLM calls
+    retrieval_mode: str  # "dense" or "hybrid"
+    reranker: str  # "none", "cross_encoder" or "cohere"

@@ -7,10 +7,16 @@ data:
   VECTOR_BACKEND: faiss
   FAISS_PERSIST_DIR: /app/faiss_db
   READ_ONLY_KNOWLEDGE_BASE: "true"
-  PRIMARY_MODEL: llama-3.3-70b-versatile
-  RESEARCH_MODEL: llama-3.3-70b-versatile
-  FACT_CHECK_MODEL: llama-3.3-70b-versatile
-  SYNTHESIS_MODEL: llama-3.3-70b-versatile
+  # Azure AI Foundry: set the endpoint of your resource; the key comes from the secret.
+  AZURE_FOUNDRY_ENDPOINT: https://your-resource.services.ai.azure.com
+  PRIMARY_MODEL: gpt-6-sol
+  MODEL_REASONING_EFFORT: none
   MLFLOW_ENABLED: "true"
   RATE_LIMIT_PER_MINUTE: "60"
   PIPELINE_TIMEOUT_SECONDS: "120"
+  # Input guardrails (NeMo self check input). Closed: refuse queries while the check is down.
+  GUARDRAILS_ENABLED: "true"
+  GUARDRAILS_FAIL_MODE: closed
+  GUARDRAILS_MODEL: gpt-5.6-sol
+  GUARDRAILS_REASONING_EFFORT: none
+  GUARDRAILS_TIMEOUT_SECONDS: "10"

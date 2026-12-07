@@ -1,0 +1,101 @@
+{
+  "check": "kind_deployment_in_ci",
+  "date": "2026-12-02",
+  "commit": "feab2d1",
+  "github_actions": {
+    "run_id": 46825129194,
+    "job_id": 143268214057,
+    "job": "deploy to a local kind cluster",
+    "conclusion": "success"
+  },
+  "cluster": {
+    "tool": "kind",
+    "node_image": "kindest/node:v1.35.0"
+  },
+  "applied": "kubectl apply -k deploy/kind (production base plus CI overlay: local image, 1 replica, empty index volume, placeholder secrets)",
+  "rollout": "deployment \"research-assistant\" successfully rolled out",
+  "health": {
+    "status": "healthy",
+    "pipeline_steps": [
+      "research",
+      "retrieval",
+      "factcheck",
+      "synthesis"
+    ],
+    "features": {
+      "web_search": true,
+      "vector_backend": "faiss",
+      "reranking_cohere": false,
+      "semantic_cache": true,
+      "input_guardrails": true
+    }
+  },
+  "readiness": {
+    "status": "ready",
+    "dependencies": [
+      {
+        "name": "model_provider",
+        "status": "configured",
+        "criticality": "critical"
+      },
+      {
+        "name": "vector_store",
+        "status": "empty",
+        "criticality": "critical",
+        "detail": "faiss"
+      },
+      {
+        "name": "guardrails",
+        "status": "ready",
+        "criticality": "critical",
+        "detail": "fail mode closed"
+      },
+      {
+        "name": "redis",
+        "status": "unreachable",
+        "criticality": "degradable"
+      },
+      {
+        "name": "tavily",
+        "status": "configured",
+        "criticality": "degradable"
+      },
+      {
+        "name": "cohere",
+        "status": "missing",
+        "criticality": "optional"
+      },
+      {
+        "name": "mlflow",
+        "status": "enabled",
+        "criticality": "optional"
+      },
+      {
+        "name": "langsmith",
+        "status": "missing",
+        "criticality": "optional"
+      }
+    ]
+  },
+  "not_covered": [
+    "no ingress controller, so the Ingress object was validated but not exercised",
+    "no Redis or real model keys in the cluster",
+    "empty FAISS index"
+  ],
+  "latest_run_after_foundry_switch": {
+    "commit": "120d3dd",
+    "github_actions": {
+      "run_id": 46862720446,
+      "job_id": 143395920624,
+      "job": "deploy to a local kind cluster",
+      "conclusion": "success"
+    },
+    "cluster": {
+      "tool": "kind",
+      "node_image": "kindest/node:v1.35.0"
+    },
+    "rollout": "deployment \"research-assistant\" successfully rolled out",
+    "readiness": "ready (model_provider configured with the Azure AI Foundry placeholder endpoint and secret)",
+    "note": "Commits 82ec393 and 89e640c failed this job: their config map had no AZURE_FOUNDRY_ENDPOINT, so readiness reported the model provider missing and the rollout timed out. Fixed in 4caaf5d."
+  }
+}

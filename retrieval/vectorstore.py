@@ -19,15 +19,24 @@ def _load_docx(path: str) -> list[Document]:
     return [Document(page_content=text, metadata={"source": path})]
 
 
-def _load_documents(path: str) -> list[Document]:
-    from langchain_community.document_loaders import PyPDFLoader, TextLoader
+def _load_pdf(path: str) -> list[Document]:
+    from pypdf import PdfReader
 
+    reader = PdfReader(path)
+    return [
+        Document(page_content=page.extract_text() or "", metadata={"source": path, "page": index})
+        for index, page in enumerate(reader.pages)
+    ]
+
+
+def _load_documents(path: str) -> list[Document]:
     suffix = Path(path).suffix.lower()
     if suffix == ".pdf":
-        return PyPDFLoader(path).load()
+        return _load_pdf(path)
     if suffix == ".docx":
         return _load_docx(path)
-    return TextLoader(path, encoding="utf-8").load()
+    text = Path(path).read_text(encoding="utf-8")
+    return [Document(page_content=text, metadata={"source": path})]
 
 
 def ingest_documents(file_paths: list[str]) -> int:
@@ -49,7 +58,7 @@ def query_vectorstore(query: str, n_results: int = 10) -> list[dict]:
             "content": document.page_content,
             "metadata": document.metadata,
             "similarity_score": score,
-            "retrieval_mode": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+            "retrieval_mode": os.getenv("VECTOR_BACKEND", "faiss").lower(),
         }
         for document, score in get_vector_store().similarity_search_with_score(query, n_results)
     ]
@@ -99,7 +108,7 @@ def collection_stats() -> dict:
     backend = get_vector_store()
     sources = {str(item.get("metadata", {}).get("source")) for item in _all_records() if item.get("metadata", {}).get("source")}
     return {
-        "backend": os.getenv("VECTOR_BACKEND", "chroma").lower(),
+        "backend": os.getenv("VECTOR_BACKEND", "faiss").lower(),
         "collection_name": "research_knowledge_base",
         "chunk_count": backend.count(),
         "document_count": len(sources),

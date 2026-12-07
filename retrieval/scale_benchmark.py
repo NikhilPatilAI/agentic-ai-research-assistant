@@ -273,7 +273,7 @@ def run_scale_benchmark(
         writer.writeheader()
         writer.writerows(quality_rows)
     tracker = MLflowTracker(
-        tracking_uri=os.getenv("MLFLOW_TRACKING_URI", "file:./mlruns"),
+        tracking_uri=os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"),
         experiment_name="agentic-rag-vector-scale",
         enabled=True,
     )

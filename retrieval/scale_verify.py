@@ -1,4 +1,4 @@
-"""Programmatic evidence gate for the 50K resume claim."""
+"""Programmatic evidence gate for the 50K indexing claim."""
 
 from __future__ import annotations
 

@@ -1,4 +1,11 @@
-# 50K Retrieval Benchmark
+# 50K Retrieval Benchmark (August 2026)
+
+> **Superseded comparison.** The Chroma rows below used chromadb 0.5.5, whose default HNSW
+> search ef is 10, so Chroma searched a beam of only 10 for a top-10 query. The December 2026
+> [search-ef sweep](../benchmarks/results/hnsw_ef_sweep_50511_20261202T060438Z.json) sets the
+> HNSW parameters explicitly and judges Chroma by recall against exact FAISS. The corpus itself
+> was rebuilt in December 2026 and is identical
+> ([check](../benchmarks/results/corpus_rebuild_check_20261202T062317Z.json)).
 
 Measured locally on 2026-08-12 using CPU-only `all-MiniLM-L6-v2` embeddings (384 dimensions). The source is streamed English Wikipedia `20220301.en`; chunk IDs are deterministic SHA-256 values and exact duplicates are removed globally.
 

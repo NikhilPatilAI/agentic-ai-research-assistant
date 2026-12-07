@@ -1,0 +1,67 @@
+{
+  "check": "corpus_rebuild",
+  "checked_at": "2026-12-02T06:23:17.180528+00:00",
+  "git_sha": "f88a8ed2a6629ce44fbfd3b10c4fff039739a1d3",
+  "source": "English Wikipedia 20220301.en (Hugging Face, streamed, shuffled with seed 42)",
+  "manifest_stats": {
+    "documents_processed": {
+      "committed": 15293,
+      "rebuilt": 15293,
+      "match": true
+    },
+    "documents_skipped": {
+      "committed": 802,
+      "rebuilt": 802,
+      "match": true
+    },
+    "chunks_created": {
+      "committed": 50554,
+      "rebuilt": 50554,
+      "match": true
+    },
+    "unique_chunks": {
+      "committed": 50511,
+      "rebuilt": 50511,
+      "match": true
+    },
+    "duplicate_chunks_removed": {
+      "committed": 43,
+      "rebuilt": 43,
+      "match": true
+    },
+    "total_tokens": {
+      "committed": 8392705,
+      "rebuilt": 8392705,
+      "match": true
+    },
+    "average_tokens_per_chunk": {
+      "committed": 166.16,
+      "rebuilt": 166.16,
+      "match": true
+    },
+    "median_tokens_per_chunk": {
+      "committed": 211,
+      "rebuilt": 211,
+      "match": true
+    },
+    "minimum_tokens": {
+      "committed": 1,
+      "rebuilt": 1,
+      "match": true
+    },
+    "maximum_tokens": {
+      "committed": 257,
+      "rebuilt": 257,
+      "match": true
+    }
+  },
+  "all_stats_match": true,
+  "labelled_chunk_ids": {
+    "matched": 657,
+    "of": 657
+  },
+  "retrieval_queries_byte_identical": true,
+  "rebuilt_chunks_sha256": "b9f89b94ad165b1b68b29807285a0183c30ecf78ed7e6a93e72c1b25e356be58",
+  "committed_queries_sha256": "c59d634830a25f466e892b53bf9d6e0bcddd13b573fb59d6a4cff70c43ca931e",
+  "verdict": "identical"
+}

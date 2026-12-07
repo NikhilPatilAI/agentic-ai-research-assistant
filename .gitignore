@@ -30,3 +30,8 @@ app_stderr.log
 .DS_Store
 .idea/
 .vscode/
+
+# Local working notes and private interview material (never published)
+PROGRESS.md
+interview-prep/
+PR_DESCRIPTION.md

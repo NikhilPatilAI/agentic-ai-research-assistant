@@ -1,0 +1,227 @@
+{
+  "step": "score_answers",
+  "scored_at": "2026-12-02T11:09:10.728394+00:00",
+  "git_sha": "8e56d4938d63899acf1cb822148c21aa169dc626",
+  "answers_file": "evaluation/results/ragas_v2/config_A/answers_7822d93f03954907.jsonl",
+  "answers_sha256": "0cbfba67e76c3ad7fdc3861bf036ff63b77ab94bc2f79b1b8b51a47ef052278c",
+  "generation": {
+    "config": "A",
+    "settings": {
+      "GRAPH_MODE": "linear",
+      "RETRIEVAL_MODE": "dense",
+      "RERANKER": "none",
+      "RERANK_POLICY": "never"
+    },
+    "models": {
+      "router": "gpt-6-sol",
+      "research": "gpt-6-sol",
+      "fact_check": "gpt-6-sol",
+      "rewrite": "gpt-6-sol",
+      "synthesis": "gpt-6-sol"
+    },
+    "served_models": [
+      "gpt-6-sol-2026-09-22"
+    ],
+    "web_search": false,
+    "dataset": "evaluation/e2e_rag_dataset_v2.json",
+    "dataset_sha256": "4d8dcc97ef91585b385025462db58d03f5ab9435b22f37e3ba37c9cfd24d4922",
+    "git_sha": "4caaf5d3ecc0243d57f1b7fc0b0f391328c3e3c8",
+    "git_dirty": false
+  },
+  "judge": {
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "served_model": "DeepSeek-V4.1-Flash-1017",
+    "family": "deepseek",
+    "base_url": "https://<resource>.services.ai.azure.com/openai/v1/",
+    "model_args": {
+      "max_tokens": 4096
+    }
+  },
+  "ragas_version": "0.4.4",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "max_contexts": 5,
+  "metrics": [
+    "faithfulness",
+    "context_recall",
+    "answer_correctness"
+  ],
+  "cases_scored": 44,
+  "cases_with_score_errors": [],
+  "refusal_method": "judge classifies each answer as ANSWERED or DECLINED; refused_pattern keeps the earlier text-pattern call",
+  "refusal_pattern_disagreements": [
+    "mh-002",
+    "mh-006",
+    "mh-008",
+    "mh-009",
+    "mh-012",
+    "un-004",
+    "un-005",
+    "un-006",
+    "un-007",
+    "un-008",
+    "un-009",
+    "un-010",
+    "un-011",
+    "un-012",
+    "wiki-002",
+    "wiki-003",
+    "wiki-006",
+    "wiki-009",
+    "wiki-012",
+    "wiki-013",
+    "wiki-014",
+    "wiki-018"
+  ],
+  "summary": {
+    "all_answerable": {
+      "cases": 32,
+      "false_refusals": {
+        "count": 13,
+        "of": 32
+      },
+      "faithfulness": {
+        "mean": 0.9588,
+        "n": 19,
+        "bootstrap_95": [
+          0.907,
+          1.0
+        ]
+      },
+      "context_recall": {
+        "mean": 0.6354,
+        "n": 32,
+        "bootstrap_95": [
+          0.4688,
+          0.7917
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.4395,
+        "n": 32,
+        "bootstrap_95": [
+          0.2974,
+          0.5735
+        ]
+      }
+    },
+    "factual_retrieval": {
+      "cases": 16,
+      "false_refusals": {
+        "count": 6,
+        "of": 16
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "n": 10,
+        "bootstrap_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "context_recall": {
+        "mean": 0.625,
+        "n": 16,
+        "bootstrap_95": [
+          0.375,
+          0.875
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.4344,
+        "n": 16,
+        "bootstrap_95": [
+          0.265,
+          0.6007
+        ]
+      }
+    },
+    "long_context": {
+      "cases": 4,
+      "false_refusals": {
+        "count": 2,
+        "of": 4
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "n": 2,
+        "bootstrap_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "context_recall": {
+        "mean": 0.5,
+        "n": 4,
+        "bootstrap_95": [
+          0.0,
+          1.0
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.2041,
+        "n": 4,
+        "bootstrap_95": [
+          0.0,
+          0.4082
+        ]
+      }
+    },
+    "multi_hop": {
+      "cases": 12,
+      "false_refusals": {
+        "count": 5,
+        "of": 12
+      },
+      "faithfulness": {
+        "mean": 0.8881,
+        "n": 7,
+        "bootstrap_95": [
+          0.7857,
+          0.9714
+        ]
+      },
+      "context_recall": {
+        "mean": 0.6944,
+        "n": 12,
+        "bootstrap_95": [
+          0.4583,
+          0.9167
+        ]
+      },
+      "answer_correctness": {
+        "mean": 0.5247,
+        "n": 12,
+        "bootstrap_95": [
+          0.28,
+          0.7733
+        ]
+      }
+    },
+    "unanswerable": {
+      "cases": 12,
+      "refusal_accuracy": {
+        "correct": 9,
+        "of": 12,
+        "rate": 0.75,
+        "bootstrap_95": [
+          0.5,
+          1.0
+        ]
+      }
+    }
+  },
+  "operations": {
+    "latency_ms_p50": 4965.82,
+    "latency_ms_p95": 6326.98,
+    "llm_calls_mean": 2.0,
+    "tokens_mean": {
+      "input": 2451.1,
+      "output": 250.6
+    }
+  },
+  "judge_usage_total": {
+    "calls": 171,
+    "input": 179132,
+    "output": 26104
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "redacted_on": "2026-12-01",
+  "what": "Absolute Windows path of the project folder under a user profile, in recorded commands. Replaced with nothing, leaving repo-relative paths such as .venv\\Scripts\\python.exe.",
+  "unchanged": "Every other byte, including all metrics and case rows.",
+  "files": [
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_03_07/e2e_rag_hybrid_20260824T083313Z_report.md",
+      "replacements": 1,
+      "sha256_before": "3054fbe28c929a22684006350da5cc13f7c9e1c4c6e9f9ca66d7865fb8060335",
+      "sha256_after": "73bfe9eabdbf7d19aa7bf34657632df328f13a2ba8c43c12c70dd223c8a28518"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_03_07/e2e_rag_hybrid_20260824T083313Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "b6216f462871ca548a0b7356e68f019efb054622c3faa3305b7b5dde8a92743c",
+      "sha256_after": "fe8863162690159fb436554a9bd1f1f7590db82f322694b54b8845fa4d274b2e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_03_07/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "b6216f462871ca548a0b7356e68f019efb054622c3faa3305b7b5dde8a92743c",
+      "sha256_after": "fe8863162690159fb436554a9bd1f1f7590db82f322694b54b8845fa4d274b2e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_13_16/e2e_rag_hybrid_20260824T083356Z_report.md",
+      "replacements": 1,
+      "sha256_before": "9b879a63cf946178ddbd223a6b6daa48bec426c17dbcce488ba450f80df8348b",
+      "sha256_after": "1c117905f05d598de267714f7a3bd8514a687bbae13d106bd58c41179520604d"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_13_16/e2e_rag_hybrid_20260824T083356Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "3d009a9eb0a0626558dcee22ea0bd62ebb33831f94bd6d14714bcf97161952e4",
+      "sha256_after": "20340acd61a1df85397249abbdc56c6b28b5426e1b4b858ce29de5fba054c59e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_13_16/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "3d009a9eb0a0626558dcee22ea0bd62ebb33831f94bd6d14714bcf97161952e4",
+      "sha256_after": "20340acd61a1df85397249abbdc56c6b28b5426e1b4b858ce29de5fba054c59e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_17_20/e2e_rag_hybrid_20260824T083425Z_report.md",
+      "replacements": 1,
+      "sha256_before": "e7adf51916570e29c9bd4614e8e86a30e3a9f630ed734022fc08fec299af6893",
+      "sha256_after": "3b36910688e3ec78e0b6777e460f4eb50f4daa126ab11f1f766240ba174f9e7f"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_17_20/e2e_rag_hybrid_20260824T083425Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "7402fae24306b0d3c8a58197313f3e28829877930c7ba3cf24efea68bdf4e52b",
+      "sha256_after": "2b54ff623a342c92a86abb0ccbea13b1f4228beb44d87491330c10fde3e0d5ae"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_hybrid_shard_17_20/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "7402fae24306b0d3c8a58197313f3e28829877930c7ba3cf24efea68bdf4e52b",
+      "sha256_after": "2b54ff623a342c92a86abb0ccbea13b1f4228beb44d87491330c10fde3e0d5ae"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "3c41113c31e322bb54c8407eeb76f72b602638495ca3e2655ea21305f1932c04",
+      "sha256_after": "ae263dc1a34c25232f72b84761304260f150ed781cfa845e5b10895eab17179d"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T165853Z_report.md",
+      "replacements": 1,
+      "sha256_before": "fad1b8ee8e0a2d383972b1f6ed9c1b03c97560bfe45f2cc7dd429da6b811c545",
+      "sha256_after": "e83e46d739501674f14a64dd6ca6270d427707363906d33d06bfed94fdadb221"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T165853Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "0a78fa8c6b72b5f0ab93d760c15ef73de78252b916f46f7c6a78f38ef38f66b5",
+      "sha256_after": "65067a08ff773ee6c1cbd2b9d85bbeaf35a23d60e02cc7fdff82087f046a835e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T170130Z_report.md",
+      "replacements": 1,
+      "sha256_before": "ec47731099b97c4a9a93846441033ff4aa7de5cf8103a2ba8a12d4acbdcbceae",
+      "sha256_after": "1125b409d075dbaf3b2addf36dfb26e5a3ae808f436d2e86f7156314c5dfb8ba"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T170130Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "01d2c3373c3274acadd64e948295c5037c639fd50de08605fac94408a24a10a3",
+      "sha256_after": "ff48b18b9b8d36096539b0a1b048258e3435ee085b996e37f9c3754905778093"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T170338Z_report.md",
+      "replacements": 1,
+      "sha256_before": "80e4ec6bfe60fe6f32afed1b3bb115c400c0a1aadf7ede328c5f90599b3ff0b4",
+      "sha256_after": "aefbd3027f723d59c6cdaf186a11c7c912e18ae9da6a2011c3e02b64678eff7c"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_smoke/e2e_rag_local_20260823T170338Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "3c41113c31e322bb54c8407eeb76f72b602638495ca3e2655ea21305f1932c04",
+      "sha256_after": "ae263dc1a34c25232f72b84761304260f150ed781cfa845e5b10895eab17179d"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_hybrid/e2e_rag_hybrid_20260824T080534Z_report.md",
+      "replacements": 1,
+      "sha256_before": "ab14b7daa741a6583902273d11885b526a5369d9d39acebf4fc4777911382aac",
+      "sha256_after": "b44a28c01fb2d311e01e15e77622a2e710e35a0680ed4189c926f4ad56f74a11"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_hybrid/e2e_rag_hybrid_20260824T080534Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "ba2a5dd3fa6bf3f38001979e50c81935dce272d71cac32e25c7433af18dde7c3",
+      "sha256_after": "27181cb49d36d4cc68335b713dad54c78da505151e270aa74f49c158cb13ccb2"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_hybrid/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "ba2a5dd3fa6bf3f38001979e50c81935dce272d71cac32e25c7433af18dde7c3",
+      "sha256_after": "27181cb49d36d4cc68335b713dad54c78da505151e270aa74f49c158cb13ccb2"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_partial/e2e_rag_local_20260824T062138Z_report.md",
+      "replacements": 1,
+      "sha256_before": "e84c267a528085ab763e374b4ee0a1341b5af1067bcf830823307a6f95757c3b",
+      "sha256_after": "528c364c86f0830a6a1e2dbbb4728633a4722e07526fcc6aedbf30515d4777eb"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_partial/e2e_rag_local_20260824T062138Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "7df0f86d52f44c46b438a70886f9295cad42e3a5987f2b4c6b1522915d300d3c",
+      "sha256_after": "65bba03797faf423bf3159551411da16f7d416a3339b175d031f3a50d6539826"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_partial/e2e_rag_local_20260824T065438Z_report.md",
+      "replacements": 1,
+      "sha256_before": "d4a307143aa0bbd2ab229b3c5684e9bcf426cd3bb3573c64ccc678b47ca97c1c",
+      "sha256_after": "7785ec9a61a58b1e4a4895431be8a7004b6d422ad7697937405afef35bcf8926"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_partial/e2e_rag_local_20260824T065438Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "858f4f1d1a9f34a94bf069b5cb03aca112caf24815f74424d6b28b0b21fa18b0",
+      "sha256_after": "3e05067a9de0b03f2820d9996345d12c93a949875277e0537405670e174b8ba7"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_smoke/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "72f021e6a68a843fd08b9c7d1e147b2c442a26210071dc8d7e9d42cc891c7371",
+      "sha256_after": "c2074eedb77ecd430c5e7ba58931e2c413bffa5311582b5ee41968be531635e2"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_smoke/e2e_rag_local_20260824T053026Z_report.md",
+      "replacements": 1,
+      "sha256_before": "4a3dacb78b440974f10d296e67b77ecae7ebf91d923b4317f0a56cf3dc367a19",
+      "sha256_after": "a215469a337f1adeb063d3feacf898a0c8d0a9925ccc9b7a0530b7bfd3707c7f"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/opencode_zen_smoke/e2e_rag_local_20260824T053026Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "72f021e6a68a843fd08b9c7d1e147b2c442a26210071dc8d7e9d42cc891c7371",
+      "sha256_after": "c2074eedb77ecd430c5e7ba58931e2c413bffa5311582b5ee41968be531635e2"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "82af34641fa5f42189f8c23b6cd54839e9b4eafdd89d2bfad8f33217be60759f",
+      "sha256_after": "f985b965bcf4f93cbbc6e6371af3ed28e70a75888079ffec474711241cdc8ecb"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164127Z_report.md",
+      "replacements": 1,
+      "sha256_before": "4e03b0795ed1ddeaf1de16b5decb1d6ae7c31ae626ad6461aa2cace2c44b6da9",
+      "sha256_after": "5bf48349ba023738cab512d58b4e90cc1a26e3410e217e7bb2dc63ad674907e4"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164127Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "973e96d247a7c26e643a8d2b42076289753b3c393e9d4950d36ac1016cb3e962",
+      "sha256_after": "aaca33806417b0ab90f09a63769ea005c56200e4a23249d50650796a194e3bb4"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164209Z_report.md",
+      "replacements": 1,
+      "sha256_before": "f95f36e65cc106ccdaef92d970da4dd390358755056a96c17285f67574ac3c79",
+      "sha256_after": "5fab3738b39c251027153077fcc17849d8dce9cd46cdb019217593a2c2f2e148"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164209Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "355367e9582e0129c662e17b77c4aa09dd790283db7671b8b30f8e7f7c1e9092",
+      "sha256_after": "5598fff131cc6de522005628ccf22b57b4b36970a3bd21d171bd93e86214dff0"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164618Z_report.md",
+      "replacements": 1,
+      "sha256_before": "350b0c0b5a8d54720888145c0881aacccd35877f0a3f7b12bc469d87345a42f3",
+      "sha256_after": "19411fea88a8d6306c3e45c7a17626bc91ea3b766a19363f79c59ef4541d4605"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/openrouter_smoke/e2e_rag_local_20260823T164618Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "82af34641fa5f42189f8c23b6cd54839e9b4eafdd89d2bfad8f33217be60759f",
+      "sha256_after": "f985b965bcf4f93cbbc6e6371af3ed28e70a75888079ffec474711241cdc8ecb"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_latest_as_of_20260823T160913Z.json",
+      "replacements": 1,
+      "sha256_before": "f1fede7ae42393fcace9c9e775b64fb697196bf6140d8e13546445c281eafc44",
+      "sha256_after": "0db3b2e31bbb28f8222338efa6b3342c5aad5b82a9ebb6058af1b2443497906c"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154313Z_report.md",
+      "replacements": 1,
+      "sha256_before": "245c00bce84a377712afd6009d9326ee75479a8d2583cef835ecb1dc52e12a76",
+      "sha256_after": "36177639154b384a28855eba0f22470767fc3b5728bdd2ebeed13e235ff104b4"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154313Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "70a8afe331963382b578ef3f9b6d38d52a1010a284440ac3a12a598fb84f5223",
+      "sha256_after": "1cd80dabefd6473383cb89b73960a3acc860ff1dcf0fbc18ad0abb2b2cfd9d33"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154505Z_report.md",
+      "replacements": 1,
+      "sha256_before": "9b7f1169287bd9af226385c89db002a018a8e22417570aa29ed65a9c396fae8e",
+      "sha256_after": "d2fe063189a2bc486e85be42e940fbb104d6bbe67eeaa9d024c584054f4a595a"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154505Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "cb9b51dd31494bf253d68deed584cbef832fa1e7a0d59be055114c16b0a3aab2",
+      "sha256_after": "fa9c8d67214d2b59cf70afead3533cc2e12038d986d5c8d3ba02961156d98d74"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154608Z_report.md",
+      "replacements": 1,
+      "sha256_before": "77b81a4cb99f547464bc9c4a449ffba3919ccd766fa0d0972fe61ba67d2ac1f8",
+      "sha256_after": "cfb84991cd7d5eb029288366d82f60674fc3c6f49416db40a77b107a1dd65af4"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154608Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "339646d9659145a298e0a0071c9ad65f00fa2b74f1a73a28e9a2225a71270931",
+      "sha256_after": "1fbb0603820a7a0ad22207d4f2be075ba05c2eea139c0245ea5d0513ef5fe604"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154911Z_report.md",
+      "replacements": 1,
+      "sha256_before": "4b7f1e5a3cbdee9c27cef40b783309447b624829a844e22a2e754d52806d44fc",
+      "sha256_after": "0ae2634bd33a7429130dec83c033122ab59113286fd173e41365a767fc6faa00"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T154911Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "8c3bb5887fc0e15da0a3ad70f50b8da7e4a6e2fbba05d2d06f162ea37caf56ef",
+      "sha256_after": "03a5f2eb6014bb9bbe1542464413bdf292f61a3012c7ad515ec4a86c4500ca73"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T155355Z_report.md",
+      "replacements": 1,
+      "sha256_before": "e3dbbf66ac89ef2e2cdf679ed1c5b3bd159ab7fc065e85ad032d61cd521fc469",
+      "sha256_after": "5d0601c003eb48f0f4e87baaebbb1dfe5888521e297e0c5de8f5e0da922e7f18"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T155355Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "c79554d38aeb6db1731ee539ae4c807dbf2e9b88cdd6a9a971694eb8ecd63c17",
+      "sha256_after": "406d0c57c46220ffa80632ced3458d793f63d907fc92f50cbde2784d097b98f7"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T160704Z_report.md",
+      "replacements": 1,
+      "sha256_before": "369542ede754564e8858ff087064445bd6fb095de52805fd5c5d7270fda70a6f",
+      "sha256_after": "2998992c379d98ef4b860aa44953b9c6b8c88387e9cd1006e62460dd5a7d324c"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T160704Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "5be11958a8eefd8d881f4e759b2c27343e9adacec62b684f4b61b30654edb6e6",
+      "sha256_after": "5a2622dfa227105e0f7d6b9057106e367f563bbabf38970372a467682a670fae"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T160913Z_report.md",
+      "replacements": 1,
+      "sha256_before": "0e2eae083281fdcd01217bacf528bd98447da6fae7ff3a65247fce84427577ab",
+      "sha256_after": "715301d193b568bec0fce9c4e339fb6bf1243aa0963331d1db35f435fec9f86e"
+    },
+    {
+      "file": "evaluation/results/archive/2026-08-ragas-attempts/root/e2e_rag_local_20260823T160913Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "f1fede7ae42393fcace9c9e775b64fb697196bf6140d8e13546445c281eafc44",
+      "sha256_after": "0db3b2e31bbb28f8222338efa6b3342c5aad5b82a9ebb6058af1b2443497906c"
+    },
+    {
+      "file": "evaluation/results/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "5ca67cc08dc76fa8b82c4ea5a0039e6f7cf4b570fa41d928d6448535cbad478c",
+      "sha256_after": "ec1ea04370bae6f9acc8f0d16cb6b172028e107ca8859b33756937b3205dd8e1"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "5ca67cc08dc76fa8b82c4ea5a0039e6f7cf4b570fa41d928d6448535cbad478c",
+      "sha256_after": "ec1ea04370bae6f9acc8f0d16cb6b172028e107ca8859b33756937b3205dd8e1"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/e2e_rag_local_20260824T054657Z_report.md",
+      "replacements": 1,
+      "sha256_before": "bc6cd3c409c56f23f1a7c4ab2a18ec20f8bc0398a19cbf37bf28be224ffdab0b",
+      "sha256_after": "3489810cc1ca41749ad04687fca4c895bccbc4c065034b7af369e32e02c89198"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/e2e_rag_local_20260824T054657Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "67dfef00563fe54f16c1186aa9289c8b58b7b49cc69835bfa865b32adc673754",
+      "sha256_after": "4e48cd8b960e26b8520a166130d441c15f5a07184b107ded340d2d6ce13744aa"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/e2e_rag_local_20260824T080419Z_report.md",
+      "replacements": 1,
+      "sha256_before": "b751fd294bbd76b86c06ab5112dc08e46267bf9ddfd32b1cc8494728fd318554",
+      "sha256_after": "a06ad9ee831957d498b24f2e7d30662c142d3aa8d3dfff084097545a12a51be5"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/e2e_rag_local_20260824T080419Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "5ca67cc08dc76fa8b82c4ea5a0039e6f7cf4b570fa41d928d6448535cbad478c",
+      "sha256_after": "ec1ea04370bae6f9acc8f0d16cb6b172028e107ca8859b33756937b3205dd8e1"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_05_08/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "b2ab80b2f37869f02e092075322c480d323b4c50a4908fef494dc0c21a5b6309",
+      "sha256_after": "31cfb2281f93796ef8a564226b029dd750cdd1615bd0fd80e357e2a89b967aef"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_05_08/e2e_rag_local_20260824T071011Z_report.md",
+      "replacements": 1,
+      "sha256_before": "205fabb4abecac9b68962752b6dc574b3fc6c1e50b7bc4d549ae00a149b2ba24",
+      "sha256_after": "e7f4037633182ee58c4f0305603a693ae2fe01ff8c14ac965cfd3533efce8634"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_05_08/e2e_rag_local_20260824T071011Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "b2ab80b2f37869f02e092075322c480d323b4c50a4908fef494dc0c21a5b6309",
+      "sha256_after": "31cfb2281f93796ef8a564226b029dd750cdd1615bd0fd80e357e2a89b967aef"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_09_12/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "5e7c16cce9a8b199f3ced78cc56c328795343e63bb1014e3f4e0d4cc37bdcef0",
+      "sha256_after": "fa6b862e5892d3a8398556d76c7e118fb23e251ecbee5451fed621b0824f19ed"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_09_12/e2e_rag_local_20260824T071032Z_report.md",
+      "replacements": 1,
+      "sha256_before": "fa63b46c3e8bc22c25e85d9791eb8da7add4c6c7b17c04c338ea6b7310640c70",
+      "sha256_after": "5c813159f434b0c5556af3b87733165b2b906a12e882cfce3afd8c185549b4bd"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_09_12/e2e_rag_local_20260824T071032Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "5e7c16cce9a8b199f3ced78cc56c328795343e63bb1014e3f4e0d4cc37bdcef0",
+      "sha256_after": "fa6b862e5892d3a8398556d76c7e118fb23e251ecbee5451fed621b0824f19ed"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_13_16/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "c8e6a1d14b0641232349c3cea7706179af5f78bf43e04aacd577d02f05681e04",
+      "sha256_after": "ac3891a8f67bec86a683297208a322f7091948c1cc2244fb02f3b4430042567e"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_13_16/e2e_rag_local_20260824T071051Z_report.md",
+      "replacements": 1,
+      "sha256_before": "3e856eabd7d213996692d2cb69a6bcfaf1ab053c0967bd54bf52467b75fe1fd4",
+      "sha256_after": "a4ca45781bdf285d1b332a0df074621af1d9ccbba735038c1064ce4d8d4ab070"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_13_16/e2e_rag_local_20260824T071051Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "c8e6a1d14b0641232349c3cea7706179af5f78bf43e04aacd577d02f05681e04",
+      "sha256_after": "ac3891a8f67bec86a683297208a322f7091948c1cc2244fb02f3b4430042567e"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_17_20/e2e_rag_latest.json",
+      "replacements": 1,
+      "sha256_before": "744323e97f720aab5ba13e231f2efa6f7392255322cae5b0ca61078866d8e6c6",
+      "sha256_after": "3f588164074366a72ba3750f43892cc48a00c6fdcfa7aec7dfb567309a03fb94"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_17_20/e2e_rag_local_20260824T071115Z_report.md",
+      "replacements": 1,
+      "sha256_before": "6d52c1d5987dc719485928dd1adad63bf569e072fa7fd18cd81f8fc351482b1d",
+      "sha256_after": "7051591cf2a63293517d96b33d8860741d6041e8c6deed3cfa28dc0d9783d4c0"
+    },
+    {
+      "file": "evaluation/results/opencode_zen/shards/local_17_20/e2e_rag_local_20260824T071115Z_summary.json",
+      "replacements": 1,
+      "sha256_before": "744323e97f720aab5ba13e231f2efa6f7392255322cae5b0ca61078866d8e6c6",
+      "sha256_after": "3f588164074366a72ba3750f43892cc48a00c6fdcfa7aec7dfb567309a03fb94"
+    }
+  ]
+}

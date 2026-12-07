@@ -1,0 +1,36 @@
+{
+  "description": "Evaluation sets that are frozen. Their sha256 must not change; tests/test_frozen_datasets.py checks it. To change a set, create a new version.",
+  "datasets": [
+    {
+      "name": "retrieval_questions_v2",
+      "path": "benchmarks/corpus/retrieval_questions_v2.jsonl",
+      "sha256": "594dc95a2d1db7326ff70bae0eb126793dc1341303662e4033032bbb9ce64015",
+      "size": 200,
+      "frozen_on": "2026-12-02",
+      "approval": "project owner, after a 30-question random spot check",
+      "built_from": "benchmarks/corpus/chunks.jsonl (50,511 chunks); generator qwen/qwen3.8-27b on Groq; seed 42; see retrieval_questions_v2.meta.json"
+    },
+    {
+      "name": "e2e_rag_dataset_v2",
+      "path": "evaluation/e2e_rag_dataset_v2.json",
+      "sha256": "4d8dcc97ef91585b385025462db58d03f5ab9435b22f37e3ba37c9cfd24d4922",
+      "size": 44,
+      "frozen_on": "2026-12-02",
+      "approval": "project owner",
+      "categories": {
+        "factual_retrieval": 16,
+        "long_context": 4,
+        "multi_hop": 12,
+        "unanswerable": 12
+      }
+    },
+    {
+      "name": "retrieval_queries_v1 (title queries)",
+      "path": "benchmarks/corpus/retrieval_queries.jsonl",
+      "sha256": "c59d634830a25f466e892b53bf9d6e0bcddd13b573fb59d6a4cff70c43ca931e",
+      "size": 200,
+      "frozen_on": "2026-08-11",
+      "approval": "original benchmark; reproduced byte for byte on 2026-12-02"
+    }
+  ]
+}

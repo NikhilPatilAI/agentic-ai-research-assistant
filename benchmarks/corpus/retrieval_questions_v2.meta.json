@@ -1,0 +1,1395 @@
+{
+  "generated_at": "2026-12-02T06:56:53.932713+00:00",
+  "git_sha": "eb4d8855f3abc867403f7bb683df06164fef30dc",
+  "status": "frozen: approved by the project owner after a 30-question spot check on 2026-12-02",
+  "model": "qwen/qwen3.8-27b",
+  "seed": 42,
+  "temperature": 0.2,
+  "prompt_version": "v2",
+  "prompt_sha256": {
+    "v1": "431cfcdd6d673b631490bc366da29cdb574f68de0190255cea7981ff01e6f1f7",
+    "v2": "a9ca8bdb60b7b6b3259f87f7dac140d158b1059a2842335bb9193c28fc143cfa"
+  },
+  "corpus_sha256": "b9f89b94ad165b1b68b29807285a0183c30ecf78ed7e6a93e72c1b25e356be58",
+  "min_chunk_tokens": 120,
+  "accepted": 200,
+  "rejected": 209,
+  "rejection_reasons": {
+    "copies 4 consecutive words": 191,
+    "question refers to the passage": 6,
+    "answer not stated in the passage": 1,
+    "article already used": 11
+  },
+  "total_tokens_used": 2769,
+  "output_sha256": "594dc95a2d1db7326ff70bae0eb126793dc1341303662e4033032bbb9ce64015",
+  "rejections": [
+    {
+      "row_index": 25886,
+      "reason": "copies 4 consecutive words: 'in a suicide attack'",
+      "question": "In which Syrian city was the ISIS leader killed in a suicide attack in November 2015?"
+    },
+    {
+      "row_index": 21023,
+      "reason": "copies 4 consecutive words: 'the shanghai municipal post'",
+      "question": "In what year did the Shanghai Municipal Post issue the first stamp for the Treaty Ports in China?"
+    },
+    {
+      "row_index": 3039,
+      "reason": "copies 4 consecutive words: \"melanchthon's letter to the\"",
+      "question": "Who was the Orthodox Serb cleric that delivered Melanchthon's letter to the Ecumenical Patriarch?"
+    },
+    {
+      "row_index": 20607,
+      "reason": "copies 4 consecutive words: 'in the overall standings'",
+      "question": "What was the final score in the overall standings between Oxford and Cambridge after the 2017 men's race?"
+    },
+    {
+      "row_index": 47453,
+      "reason": "copies 4 consecutive words: 'single you say you'",
+      "question": "Who produced the 1981 single 'You Say You Wanna Love Me' by Marsh?"
+    },
+    {
+      "row_index": 39389,
+      "reason": "copies 4 consecutive words: 'chief editor of the'",
+      "question": "Who is the chief editor of the scientific journal focused on seismoprognosis monitoring in Azerbaijan?"
+    },
+    {
+      "row_index": 42189,
+      "reason": "copies 4 consecutive words: 'a neural algorithm of'",
+      "question": "Who are the authors of the research paper titled A Neural Algorithm of Artistic Style?"
+    },
+    {
+      "row_index": 26182,
+      "reason": "copies 4 consecutive words: 'charles marsh law office'",
+      "question": "In what year was the historic Charles Marsh Law Office in Woodstock, Vermont, added to the National Register of Historic Places?"
+    },
+    {
+      "row_index": 617,
+      "reason": "copies 4 consecutive words: 'indian army soldiers were'",
+      "question": "How many Indian Army soldiers were killed in the September 2016 Uri attack?"
+    },
+    {
+      "row_index": 15071,
+      "reason": "copies 4 consecutive words: 'pappas first book bravey'",
+      "question": "Who wrote the foreword for Pappas' first book, Bravey: Chasing Dreams, Befriending Pain, and Other Big Ideas?"
+    },
+    {
+      "row_index": 39658,
+      "reason": "copies 4 consecutive words: 'the 2013 14 english'",
+      "question": "Which club claimed the Men's Cup title during the 2013-14 English Hockey League season?"
+    },
+    {
+      "row_index": 31928,
+      "reason": "copies 4 consecutive words: 'toray pan pacific open'",
+      "question": "Who did Jelena Ivanovic defeat in the final of the Toray Pan Pacific Open to claim her fourth title of the season?"
+    },
+    {
+      "row_index": 26150,
+      "reason": "copies 4 consecutive words: \"a master's degree in\"",
+      "question": "Which university did Henson attend to earn a master's degree in Biomedical Engineering?"
+    },
+    {
+      "row_index": 20298,
+      "reason": "copies 4 consecutive words: 'sally elizabeth gibbons bowen'",
+      "question": "In what year did Bowen marry Sally Elizabeth Gibbons Bowen?"
+    },
+    {
+      "row_index": 8761,
+      "reason": "question refers to the passage",
+      "question": "What are the three known binary thorium carbides mentioned in the text?"
+    },
+    {
+      "row_index": 32292,
+      "reason": "copies 4 consecutive words: 'harper in september 2015'",
+      "question": "Who was the political strategist retained by Stephen Harper in September 2015?"
+    },
+    {
+      "row_index": 24858,
+      "reason": "copies 4 consecutive words: 'prix jacques le marois'",
+      "question": "Which horse finished second to Exit To Nowhere in the Prix Jacques Le Marois?"
+    },
+    {
+      "row_index": 4162,
+      "reason": "copies 4 consecutive words: 'generals and admirals were'",
+      "question": "How many generals and admirals were detained during the 2016 Turkish military purge?"
+    },
+    {
+      "row_index": 43140,
+      "reason": "copies 4 consecutive words: 'the near book length'",
+      "question": "What was the title of the near book-length piece Cohen wrote for Esquire about the 1956 political convention?"
+    },
+    {
+      "row_index": 50393,
+      "reason": "copies 4 consecutive words: 'the treasury benches followed'",
+      "question": "How many days was Mevani suspended for allegedly claiming the Treasury benches followed Manusmriti?"
+    },
+    {
+      "row_index": 11831,
+      "reason": "copies 4 consecutive words: 'the acts of mar'",
+      "question": "Which biblical book is primarily cited as a source for insertions in the Acts of Mar Mari?"
+    },
+    {
+      "row_index": 27574,
+      "reason": "copies 4 consecutive words: \"california frank's company and\"",
+      "question": "Which major 1907 exposition featured both California Frank's company and the 101 Ranch Wild West Show?"
+    },
+    {
+      "row_index": 18132,
+      "reason": "copies 4 consecutive words: '2010 german drama film'",
+      "question": "Who directed the 2010 German drama film titled The Coming Days?"
+    },
+    {
+      "row_index": 6617,
+      "reason": "answer not stated in the passage",
+      "question": "What symbol inside the cobblestone circle at the Beuningen Lancaster monument signifies the end of a trail?"
+    },
+    {
+      "row_index": 7550,
+      "reason": "copies 4 consecutive words: 'the ifaf europe champions'",
+      "question": "Which specific tournament replaced the IFAF Europe Champions League after the 2016 season concluded?"
+    },
+    {
+      "row_index": 9531,
+      "reason": "copies 4 consecutive words: 'first lady of maine'",
+      "question": "Who was the notable First Lady of Maine that graduated from the school in Waterville?"
+    },
+    {
+      "row_index": 35682,
+      "reason": "copies 4 consecutive words: 'her earliest dated poem'",
+      "question": "In what year did Maria De Fleury write her earliest dated poem, an Epithalamium for her brother's wedding?"
+    },
+    {
+      "row_index": 26160,
+      "reason": "copies 4 consecutive words: 'the specific epithet brachystylis'",
+      "question": "What does the specific epithet brachystylis in the name Grevillea brachystylis translate to?"
+    },
+    {
+      "row_index": 15354,
+      "reason": "copies 4 consecutive words: 'la negra tiene tumbao'",
+      "question": "Who provided the rap vocals for Celia Cruz's hit song La Negra Tiene Tumbao?"
+    },
+    {
+      "row_index": 23063,
+      "reason": "copies 4 consecutive words: 'painting in the seventies'",
+      "question": "Which gallery in Pasadena hosted the 1978 exhibition titled Painting in the Seventies?"
+    },
+    {
+      "row_index": 25398,
+      "reason": "copies 4 consecutive words: 'when the fifteenth sigma'",
+      "question": "How many bibliographic records were in the OCLC database when the fifteenth Sigma 9 was connected?"
+    },
+    {
+      "row_index": 20700,
+      "reason": "copies 4 consecutive words: 'at the university of'",
+      "question": "Who did Paul Weir replace as the head basketball coach at the University of New Mexico?"
+    },
+    {
+      "row_index": 30466,
+      "reason": "copies 4 consecutive words: 'the ch teau in'",
+      "question": "Who was the Paris banker from whom D'Argenson purchased the château in January 1750?"
+    },
+    {
+      "row_index": 5323,
+      "reason": "copies 4 consecutive words: '30 under 30 summit'",
+      "question": "Which city hosted the Forbes 30 Under 30 Summit in both 2016 and 2017?"
+    },
+    {
+      "row_index": 21559,
+      "reason": "copies 4 consecutive words: 'traditional chinese stringed instrument'",
+      "question": "Which traditional Chinese stringed instrument did Crew feature in the single Fragrance?"
+    },
+    {
+      "row_index": 29597,
+      "reason": "copies 4 consecutive words: 'dr daljeet singh gambhir'",
+      "question": "Which prestigious Indian civilian award did cardiologist Dr. Daljeet Singh Gambhir receive?"
+    },
+    {
+      "row_index": 37655,
+      "reason": "copies 4 consecutive words: 'of the nuclear weapon'",
+      "question": "Which country was the only one to vote against the adoption of the Nuclear Weapon Ban Treaty?"
+    },
+    {
+      "row_index": 29518,
+      "reason": "copies 4 consecutive words: 'of children completing year'",
+      "question": "What percentage of children completing year 10 was the Honduras poverty reduction strategy targeting by 2015?"
+    },
+    {
+      "row_index": 13508,
+      "reason": "copies 4 consecutive words: 'the sustainable energy authority'",
+      "question": "Which specific act led to the creation of the Sustainable Energy Authority of Ireland?"
+    },
+    {
+      "row_index": 23231,
+      "reason": "copies 4 consecutive words: 'government control over aboriginal'",
+      "question": "Which 1897 Queensland law implemented Meston's recommendations for government control over Aboriginal people?"
+    },
+    {
+      "row_index": 24699,
+      "reason": "copies 4 consecutive words: 'in the cottian alps'",
+      "question": "Which specific type of rock forms the cliffs of Monte Freidour in the Cottian Alps?"
+    },
+    {
+      "row_index": 20670,
+      "reason": "copies 4 consecutive words: 'the end of april'",
+      "question": "How many residents were living at the Sagamihara care facility at the end of April 2016?"
+    },
+    {
+      "row_index": 47850,
+      "reason": "copies 4 consecutive words: 'is working with the'",
+      "question": "Which South Korean mafia group is working with the Kuryu Group to gain control of the SWORD area?"
+    },
+    {
+      "row_index": 46378,
+      "reason": "copies 4 consecutive words: 'in the upper triassic'",
+      "question": "Which specific conodont species marks the beginning of the Alaunian sub-age in the Upper Triassic?"
+    },
+    {
+      "row_index": 8594,
+      "reason": "copies 4 consecutive words: 'from the primero mine'",
+      "question": "How many tons of coal were extracted from the Primero mine during its entire operational period?"
+    },
+    {
+      "row_index": 4477,
+      "reason": "question refers to the passage",
+      "question": "Which authority develops the mandated curriculum for the school mentioned in the text?"
+    },
+    {
+      "row_index": 35826,
+      "reason": "copies 4 consecutive words: \"santa clara broncos women's\"",
+      "question": "Who is the spouse of the soccer coach who leads the Santa Clara Broncos women's team?"
+    },
+    {
+      "row_index": 49726,
+      "reason": "copies 4 consecutive words: 'st michael and all'",
+      "question": "Who laid the foundation stone for St Michael and All Angels Church in 1910?"
+    },
+    {
+      "row_index": 50470,
+      "reason": "copies 4 consecutive words: 'ho chi minh city'",
+      "question": "Which shopping center in Ho Chi Minh City is located inside the Bitexco Financing Tower?"
+    },
+    {
+      "row_index": 31923,
+      "reason": "copies 4 consecutive words: 'her first two matches'",
+      "question": "Which player did Ana Ivanovic defeat in her first two matches at the Western & Southern Open?"
+    },
+    {
+      "row_index": 10556,
+      "reason": "copies 4 consecutive words: 'second full length studio'",
+      "question": "Who was the producer for Sianvar's second full-length studio album recorded in Portland?"
+    },
+    {
+      "row_index": 27601,
+      "reason": "copies 4 consecutive words: 'o elul gala i'",
+      "question": "In which year did Oțelul Galați first reach the top division of Romanian football?"
+    },
+    {
+      "row_index": 42617,
+      "reason": "copies 4 consecutive words: 'the federation of canadian'",
+      "question": "In which year did the Federation of Canadian Secondary Students become a registered charity?"
+    },
+    {
+      "row_index": 317,
+      "reason": "copies 4 consecutive words: 'for nakhon sawan city'",
+      "question": "Which station replaced Pak Nam Pho as the primary rail stop for Nakhon Sawan City?"
+    },
+    {
+      "row_index": 24755,
+      "reason": "copies 4 consecutive words: 'that dominates the bay'",
+      "question": "What is the name of the massive promontory that dominates the bay in the northwest?"
+    },
+    {
+      "row_index": 16814,
+      "reason": "copies 4 consecutive words: 'ceo of duck commander'",
+      "question": "Who is the CEO of Duck Commander and a star of the show Duck Dynasty?"
+    },
+    {
+      "row_index": 47680,
+      "reason": "copies 4 consecutive words: 'electronics sector skills council'",
+      "question": "Where did the Electronics Sector Skills Council of India establish its first Centre of Excellence for VLSI and embedded systems?"
+    },
+    {
+      "row_index": 10059,
+      "reason": "copies 4 consecutive words: 'in the mississippi state'",
+      "question": "In which year did James Drane begin his service in the Mississippi State Senate?"
+    },
+    {
+      "row_index": 15260,
+      "reason": "copies 4 consecutive words: '2016 chinese action drama'",
+      "question": "Who directed the 2016 Chinese action drama film Super Bodyguard?"
+    },
+    {
+      "row_index": 30450,
+      "reason": "copies 4 consecutive words: 'devotion to st anne'",
+      "question": "On which day of the week is the traditional devotion to St. Anne observed?"
+    },
+    {
+      "row_index": 1827,
+      "reason": "copies 4 consecutive words: 'director of the sports'",
+      "question": "Who did Patrick Chêne succeed as the director of the sports department at France Télévisions?"
+    },
+    {
+      "row_index": 28855,
+      "reason": "copies 4 consecutive words: 'debut album journal of'",
+      "question": "Which record label released the debut album Journal of Retreat by Saint Solitude?"
+    },
+    {
+      "row_index": 22548,
+      "reason": "copies 4 consecutive words: 'institute for interfaith dialogue'",
+      "question": "What is the new official name of the Institute for Interfaith Dialogue located in Houston?"
+    },
+    {
+      "row_index": 22680,
+      "reason": "copies 4 consecutive words: 'rising new york artists'",
+      "question": "Who were the rising New York artists featured on the project alongside Vince Staples?"
+    },
+    {
+      "row_index": 7458,
+      "reason": "copies 4 consecutive words: 'place in the world'",
+      "question": "Which city does Lipa describe as her favorite place in the world after London?"
+    },
+    {
+      "row_index": 6585,
+      "reason": "question refers to the passage",
+      "question": "What material is used for the tall obelisk marking the grave described in the text?"
+    },
+    {
+      "row_index": 50096,
+      "reason": "copies 4 consecutive words: 'return to aztl n'",
+      "question": "Who directed the 1990 Mexican film Return to Aztlán, which was the first feature entirely in Náhuatl?"
+    },
+    {
+      "row_index": 11929,
+      "reason": "copies 4 consecutive words: 'the zion christian church'",
+      "question": "How many members did the Zion Christian Church have when Edward Lekganyane began leading it?"
+    },
+    {
+      "row_index": 44642,
+      "reason": "copies 4 consecutive words: 'come walk with me'",
+      "question": "Which record label held the exclusive license for the digital release of M.I.A.'s song Come Walk with Me?"
+    },
+    {
+      "row_index": 15579,
+      "reason": "copies 4 consecutive words: 'guiding principle is announced'",
+      "question": "What guiding principle is announced in the first chapter of The Imaginary 20th Century?"
+    },
+    {
+      "row_index": 24910,
+      "reason": "copies 4 consecutive words: 'elected to the society'",
+      "question": "In what year was William Hemsley elected to the Society of British Artists?"
+    },
+    {
+      "row_index": 49581,
+      "reason": "copies 4 consecutive words: 'la complainte de la'",
+      "question": "Who composed the music for the 1934 song La Complainte de la Seine?"
+    },
+    {
+      "row_index": 39714,
+      "reason": "copies 4 consecutive words: 'one under the sun'",
+      "question": "Which director was responsible for the 2016 movie One Under the Sun featuring Ava Cantrell?"
+    },
+    {
+      "row_index": 18965,
+      "reason": "copies 4 consecutive words: 'the national trust of'",
+      "question": "In what year was the Hodgkinson Marked Tree added to the National Trust of Queensland's Register of Significant Trees?"
+    },
+    {
+      "row_index": 29252,
+      "reason": "copies 4 consecutive words: 'mayor of westland michigan'",
+      "question": "Who was the first person to serve as mayor of Westland, Michigan?"
+    },
+    {
+      "row_index": 35032,
+      "reason": "copies 4 consecutive words: 'heavy metal accumulation in'",
+      "question": "Which journal published the 2006 study on heavy metal accumulation in Artemisia and lichen species from Azerbaijan?"
+    },
+    {
+      "row_index": 21156,
+      "reason": "copies 4 consecutive words: '1974 75 memphis sounds'",
+      "question": "Who was the center listed on the 1974-75 Memphis Sounds roster?"
+    },
+    {
+      "row_index": 6100,
+      "reason": "copies 4 consecutive words: 'the bastard king of'",
+      "question": "In what year did the bawdy folk song about the Bastard King of England first appear?"
+    },
+    {
+      "row_index": 31730,
+      "reason": "copies 4 consecutive words: 'director kim sung hoon'",
+      "question": "Which ferry disaster did director Kim Sung-hoon mention feeling sick about while making the film Tunnel?"
+    },
+    {
+      "row_index": 1979,
+      "reason": "copies 4 consecutive words: 'reconstructed as a macadam'",
+      "question": "In what year was the old turnpike reconstructed as a macadam road?"
+    },
+    {
+      "row_index": 668,
+      "reason": "copies 4 consecutive words: 'in the early 1970s'",
+      "question": "Which factory in Shanghai developed the Type 753 radar in the early 1970s?"
+    },
+    {
+      "row_index": 31017,
+      "reason": "copies 4 consecutive words: 'the first season of'",
+      "question": "Who was crowned the winner of the first season of the Indian reality show The Voice?"
+    },
+    {
+      "row_index": 6727,
+      "reason": "copies 4 consecutive words: 'airport to the village'",
+      "question": "What is the name of the nearest airport to the village of Garha in Ludhiana West?"
+    },
+    {
+      "row_index": 22395,
+      "reason": "copies 4 consecutive words: 'best actress award at'",
+      "question": "Which film earned Zeynep Çamcı the Best Actress Award at the 2013 Antalya Film Festival?"
+    },
+    {
+      "row_index": 26211,
+      "reason": "copies 4 consecutive words: 'the 1925 argentine primera'",
+      "question": "Which club secured its third AFA championship during the 1925 Argentine Primera División season?"
+    },
+    {
+      "row_index": 20224,
+      "reason": "copies 4 consecutive words: 'actor omar nizar mikati'",
+      "question": "In what year was the Lebanese actor Omar Nizar Mikati born?"
+    },
+    {
+      "row_index": 12520,
+      "reason": "question refers to the passage",
+      "question": "What symbol is used to record a King in the position notation described in the text?"
+    },
+    {
+      "row_index": 44392,
+      "reason": "copies 4 consecutive words: 'the ewing and muriel'",
+      "question": "Which two organizations work together to maintain the Ewing and Muriel Kauffman Memorial Garden?"
+    },
+    {
+      "row_index": 17946,
+      "reason": "copies 4 consecutive words: 'european championship for men'",
+      "question": "In which French city was the inaugural European Championship for Men held in 2009?"
+    },
+    {
+      "row_index": 33269,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 39755,
+      "reason": "copies 4 consecutive words: 'novel road to perdition'",
+      "question": "Who directed the film adaptation of Max Allan Collins' novel Road to Perdition?"
+    },
+    {
+      "row_index": 5146,
+      "reason": "copies 4 consecutive words: 'the 2015 hungaroring gp2'",
+      "question": "Which major Formula One event did the 2015 Hungaroring GP2 and GP3 rounds support?"
+    },
+    {
+      "row_index": 9298,
+      "reason": "copies 4 consecutive words: 'at oil nut bay'",
+      "question": "Who is the American developer leading the resort construction at Oil Nut Bay in the British Virgin Islands?"
+    },
+    {
+      "row_index": 31852,
+      "reason": "copies 4 consecutive words: 'sign a contract with'",
+      "question": "Which Bulgarian music label did Dzhena sign a contract with in March 2007?"
+    },
+    {
+      "row_index": 42128,
+      "reason": "copies 4 consecutive words: 'the tokyo 2020 olympics'",
+      "question": "How many social media posts or statements can athletes make to thank their sponsors during the Tokyo 2020 Olympics?"
+    },
+    {
+      "row_index": 13218,
+      "reason": "copies 4 consecutive words: 'are empowered to conduct'",
+      "question": "Which two examination bodies are empowered to conduct the end-of-course exams for senior students?"
+    },
+    {
+      "row_index": 23496,
+      "reason": "copies 4 consecutive words: 'in the fiba europe'",
+      "question": "Which national league has the most teams that have ever competed in the FIBA Europe Cup?"
+    },
+    {
+      "row_index": 1369,
+      "reason": "copies 4 consecutive words: \"oklahoma sooners women's basketball\"",
+      "question": "Who was the head coach for the Oklahoma Sooners women's basketball team during the 2016-17 season?"
+    },
+    {
+      "row_index": 8806,
+      "reason": "copies 4 consecutive words: 'music video for the'",
+      "question": "Which New Zealand duo directed the music video for the 2016 single released on the band's YouTube channel?"
+    },
+    {
+      "row_index": 22245,
+      "reason": "copies 4 consecutive words: 'to release her debut'",
+      "question": "Which record label did Katie Von Schleicher sign with in 2015 to release her debut mini-album?"
+    },
+    {
+      "row_index": 38156,
+      "reason": "copies 4 consecutive words: \"can't find mi love\"",
+      "question": "Which artist is credited as a featured performer on the 1990 track Can't Find Mi Love?"
+    },
+    {
+      "row_index": 20169,
+      "reason": "copies 4 consecutive words: 'the royal insurance building'",
+      "question": "Which architectural firm designed the Royal Insurance Building located at 201 Sansome Street in San Francisco?"
+    },
+    {
+      "row_index": 37643,
+      "reason": "copies 4 consecutive words: 'bachelor of commerce degree'",
+      "question": "In what year did Donald Guloien complete his Bachelor of Commerce degree at the University of Toronto?"
+    },
+    {
+      "row_index": 15534,
+      "reason": "copies 4 consecutive words: 'in the late 1970s'",
+      "question": "Where did Ian Potts represent Great Britain during an international painting symposium in the late 1970s?"
+    },
+    {
+      "row_index": 35569,
+      "reason": "copies 4 consecutive words: 'the manang marshyangdi archery'",
+      "question": "In which city is the Manang Marshyangdi Archery Team, where Jit Bahadur Muktan competes, located?"
+    },
+    {
+      "row_index": 209,
+      "reason": "copies 4 consecutive words: 'the origin of the'",
+      "question": "Who wrote about the origin of the Timpas Creek name in 1954?"
+    },
+    {
+      "row_index": 36637,
+      "reason": "copies 4 consecutive words: 'cultural study of the'",
+      "question": "Which university press published Mary Shepherd Slusser's two-volume cultural study of the Kathmandu Valley?"
+    },
+    {
+      "row_index": 26841,
+      "reason": "copies 4 consecutive words: 'ren gailly cd 87'",
+      "question": "Which cathedral choir performed the psalm on the René Gailly CD 87 059?"
+    },
+    {
+      "row_index": 45740,
+      "reason": "copies 4 consecutive words: 'beijing college student film'",
+      "question": "Which movie won the Best Film Award at the first Beijing College Student Film Festival?"
+    },
+    {
+      "row_index": 14636,
+      "reason": "copies 4 consecutive words: 'henry strong huntington jr'",
+      "question": "Where was the nudist camp established by Henry Strong Huntington Jr. located?"
+    },
+    {
+      "row_index": 27872,
+      "reason": "copies 4 consecutive words: 'the 1st orkney artillery'",
+      "question": "Who was selected as the initial captain of the 1st Orkney Artillery Volunteer Corps in 1860?"
+    },
+    {
+      "row_index": 20514,
+      "reason": "copies 4 consecutive words: '2016 british comedy series'",
+      "question": "Who directed the 2016 British comedy series starring Simon Callow as an anti-establishment pensioner?"
+    },
+    {
+      "row_index": 29431,
+      "reason": "copies 4 consecutive words: 'l szl mih lyfi'",
+      "question": "Which club did László Mihályfi represent when he won the award in 1965?"
+    },
+    {
+      "row_index": 44795,
+      "reason": "copies 4 consecutive words: 'the barra do una'",
+      "question": "In which municipality is the Barra do Una river mouth located?"
+    },
+    {
+      "row_index": 47231,
+      "reason": "copies 4 consecutive words: 'henry dudley and his'",
+      "question": "Who was the mathematician that helped train Henry Dudley and his brothers?"
+    },
+    {
+      "row_index": 49939,
+      "reason": "copies 4 consecutive words: 'the passion of joan'",
+      "question": "Who composed the music for the 1928 film The Passion of Joan of Arc?"
+    },
+    {
+      "row_index": 14887,
+      "reason": "copies 4 consecutive words: 'qualified for team usa'",
+      "question": "What was the finishing time for Emily Infeld in the race where six runners qualified for Team USA?"
+    },
+    {
+      "row_index": 47690,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 6522,
+      "reason": "copies 4 consecutive words: 'the national register of'",
+      "question": "In what year was the Switzerland County Courthouse in Indiana added to the National Register of Historic Places?"
+    },
+    {
+      "row_index": 22132,
+      "reason": "copies 4 consecutive words: 'the status of a'",
+      "question": "Which pope granted Ravenna Cathedral the status of a minor basilica in 1960?"
+    },
+    {
+      "row_index": 37911,
+      "reason": "copies 4 consecutive words: 'recorded in 1962 and'",
+      "question": "Who composed the instrumental track that Bill Pursell recorded in 1962 and released the following year?"
+    },
+    {
+      "row_index": 11363,
+      "reason": "copies 4 consecutive words: 'the united nations economic'",
+      "question": "What status did the IDEA Society receive from the United Nations Economic and Social Council in 2014?"
+    },
+    {
+      "row_index": 7765,
+      "reason": "copies 4 consecutive words: 'each mgp course participant'",
+      "question": "How many aeroplan miles were authorized for each MGP course participant in 2016/17?"
+    },
+    {
+      "row_index": 39364,
+      "reason": "copies 4 consecutive words: 'uec european under 23'",
+      "question": "In what year did Piotr Gawroński win the UEC European Under-23 Road Championships road race?"
+    },
+    {
+      "row_index": 29689,
+      "reason": "copies 4 consecutive words: 'a one year contract'",
+      "question": "Which NFL team did Allison sign a one-year contract with in April 2020?"
+    },
+    {
+      "row_index": 22470,
+      "reason": "question refers to the passage",
+      "question": "Who was the historian mentioned in the text that was related to the individual granted Roman franchise?"
+    },
+    {
+      "row_index": 28152,
+      "reason": "copies 4 consecutive words: 'of asylum seekers in'",
+      "question": "What percentage of asylum seekers in Germany originated from Europe in 1993?"
+    },
+    {
+      "row_index": 42922,
+      "reason": "copies 4 consecutive words: 'the young stephen children'",
+      "question": "Which individual did the young Stephen children rely on increasingly due to their mother's frequent absences?"
+    },
+    {
+      "row_index": 29669,
+      "reason": "copies 4 consecutive words: 'antonio de estrada manrique'",
+      "question": "Who was the bishop that consecrated Antonio de Estrada Manrique in 1657?"
+    },
+    {
+      "row_index": 6889,
+      "reason": "copies 4 consecutive words: 'printer in rio de'",
+      "question": "Who was the printer in Rio de Janeiro in 1747 that had previously sold his business in Lisbon?"
+    },
+    {
+      "row_index": 881,
+      "reason": "copies 4 consecutive words: 'i li ki durumu'",
+      "question": "Which Turkish television channel originally broadcast the romantic comedy series İlişki Durumu: Karışık?"
+    },
+    {
+      "row_index": 43018,
+      "reason": "copies 4 consecutive words: 'the average annual temperature'",
+      "question": "What is the average annual temperature in the region of the Greenland mountain range mentioned?"
+    },
+    {
+      "row_index": 6936,
+      "reason": "copies 4 consecutive words: 'the direction of the'",
+      "question": "Who took over the direction of the Garraux bookstore after Willy Fischer retired in 1888?"
+    },
+    {
+      "row_index": 6553,
+      "reason": "copies 4 consecutive words: 'the review of corporate'",
+      "question": "Who serves as the Executive Editor for the Review of Corporate Finance Studies?"
+    },
+    {
+      "row_index": 23007,
+      "reason": "copies 4 consecutive words: 'released on gold vinyl'",
+      "question": "Which 1960s band's complete album was reworked and released on gold vinyl by West?"
+    },
+    {
+      "row_index": 34651,
+      "reason": "copies 4 consecutive words: 'l onie humbert vignot'",
+      "question": "Where was the French painter Léonie Humbert-Vignot born?"
+    },
+    {
+      "row_index": 26812,
+      "reason": "copies 4 consecutive words: 'for native alaskan rights'",
+      "question": "Which tribe did Alice E. Brown belong to while advocating for Native Alaskan rights?"
+    },
+    {
+      "row_index": 14920,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 41132,
+      "reason": "copies 4 consecutive words: 'the first indian woman'",
+      "question": "In what year did Kang become the first Indian woman scientist elected as a Fellow of the Royal Society?"
+    },
+    {
+      "row_index": 28373,
+      "reason": "copies 4 consecutive words: 'fierce and revved up'",
+      "question": "Which publication did Angelo Kritikos write for when describing the song 'Activated' as fierce and revved-up?"
+    },
+    {
+      "row_index": 49707,
+      "reason": "copies 4 consecutive words: 'his first class debut'",
+      "question": "Which team did Ezekiel Francis face during his first-class debut in March 2005?"
+    },
+    {
+      "row_index": 28103,
+      "reason": "copies 4 consecutive words: 'for the 2018 19'",
+      "question": "Which Italian team did Jovanović join on loan for the 2018–19 season?"
+    },
+    {
+      "row_index": 24855,
+      "reason": "copies 4 consecutive words: \"poule d'essai des poulains\"",
+      "question": "Which French racehorse, winner of the 1972 Poule d'Essai des Poulains, sired the Thoroughbred Lahib?"
+    },
+    {
+      "row_index": 10113,
+      "reason": "copies 4 consecutive words: 'interest in house music'",
+      "question": "Which artist did Jax meet that led to his interest in house music and the creation of 'I Got U'?"
+    },
+    {
+      "row_index": 14699,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 32189,
+      "reason": "copies 4 consecutive words: 'fiba europe under 18'",
+      "question": "In which city and country was the inaugural FIBA Europe Under-18 3x3 Championship held?"
+    },
+    {
+      "row_index": 19183,
+      "reason": "copies 4 consecutive words: 'the first national bank'",
+      "question": "In what year did the First National Bank of Rock River go into receivership?"
+    },
+    {
+      "row_index": 47458,
+      "reason": "copies 4 consecutive words: \"manfred mann's earth band\"",
+      "question": "Which 1981 album by Manfred Mann's Earth Band is listed in this discography?"
+    },
+    {
+      "row_index": 23618,
+      "reason": "copies 4 consecutive words: 'calendar of the papers'",
+      "question": "How many editions of the 1917 Calendar of the papers of Franklin Pierce were published?"
+    },
+    {
+      "row_index": 8727,
+      "reason": "copies 4 consecutive words: 'a lee bentley iii'",
+      "question": "Which law school did A. Lee Bentley III attend?"
+    },
+    {
+      "row_index": 4204,
+      "reason": "copies 4 consecutive words: 'related to the coup'",
+      "question": "Who was the prominent Hizmet spokesman that claimed certain legal documents related to the coup were written beforehand?"
+    },
+    {
+      "row_index": 12384,
+      "reason": "copies 4 consecutive words: 'for the pittsburgh pirates'",
+      "question": "How many points did Chub Watson score in his sole NBL game for the Pittsburgh Pirates?"
+    },
+    {
+      "row_index": 41483,
+      "reason": "copies 4 consecutive words: 'belton independent school district'",
+      "question": "What mascot did Belton Independent School District select for its new campus?"
+    },
+    {
+      "row_index": 40134,
+      "reason": "copies 4 consecutive words: 'the national register of'",
+      "question": "In what year was the historic home known as Butternut Hill added to the National Register of Historic Places?"
+    },
+    {
+      "row_index": 3469,
+      "reason": "copies 4 consecutive words: 'an emergency visit to'",
+      "question": "Which organization requested an emergency visit to Turkey in July 2016 to inspect detainee conditions?"
+    },
+    {
+      "row_index": 12064,
+      "reason": "copies 4 consecutive words: '1951 finnish musical comedy'",
+      "question": "Who was the director of the 1951 Finnish musical comedy film known as A Night in Rio?"
+    },
+    {
+      "row_index": 28934,
+      "reason": "copies 4 consecutive words: 'the 1992 summer olympics'",
+      "question": "What was the nickname of the Belizean cyclist who competed in the 1992 Summer Olympics?"
+    },
+    {
+      "row_index": 33549,
+      "reason": "copies 4 consecutive words: 'once in a while'",
+      "question": "How many streams did the Timeflies track 'Once in a While' accumulate on Spotify?"
+    },
+    {
+      "row_index": 19804,
+      "reason": "copies 4 consecutive words: 'the lead singer of'",
+      "question": "Which band did the lead singer of the hardcore punk pioneers Bad Brains front?"
+    },
+    {
+      "row_index": 9682,
+      "reason": "copies 4 consecutive words: 'most valuable pitcher during'",
+      "question": "Which Israeli player was named the Most Valuable Pitcher during the 2016 European Baseball Championship qualifiers?"
+    },
+    {
+      "row_index": 33221,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 38154,
+      "reason": "copies 4 consecutive words: 'high school in brooklyn'",
+      "question": "Which high school in Brooklyn did the artist formerly known as Rankin Don attend?"
+    },
+    {
+      "row_index": 2362,
+      "reason": "copies 4 consecutive words: 'sold by the end'",
+      "question": "How many units of the Chrysler Model B-70 were sold by the end of 1924?"
+    },
+    {
+      "row_index": 31182,
+      "reason": "copies 4 consecutive words: 'the 99th pga championship'",
+      "question": "Who won the 99th PGA Championship held at Quail Hollow Club in 2017?"
+    },
+    {
+      "row_index": 15029,
+      "reason": "copies 4 consecutive words: 'armed services committee chairman'",
+      "question": "Which U.S. Senator, serving as Armed Services Committee Chairman, discussed investigating Russian cyberwarfare with Richard Burr?"
+    },
+    {
+      "row_index": 10214,
+      "reason": "copies 4 consecutive words: 'at the usa indoor'",
+      "question": "What was the time of the personal record Chelimo set at the USA Indoor Track and Field Championships?"
+    },
+    {
+      "row_index": 35925,
+      "reason": "copies 4 consecutive words: 'as a grocery store'",
+      "question": "In which city did Pryce Lewis work as a grocery store clerk before planning to head west?"
+    },
+    {
+      "row_index": 3708,
+      "reason": "copies 4 consecutive words: 'in the second season'",
+      "question": "Who is the actor that portrays the character Jeremy Blair in the second season of the show?"
+    },
+    {
+      "row_index": 44204,
+      "reason": "copies 4 consecutive words: 'the ottoman venetian war'",
+      "question": "How many soldiers were in the mercenary unit led by Tomaso Schiavo during the Ottoman-Venetian War?"
+    },
+    {
+      "row_index": 18834,
+      "reason": "copies 4 consecutive words: 'the tesla semi program'",
+      "question": "Who was the initial leader of the Tesla Semi program before leaving to oversee Model 3 assembly?"
+    },
+    {
+      "row_index": 21000,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 2255,
+      "reason": "copies 4 consecutive words: 'in new york city'",
+      "question": "Which team did Zapp join in 1948 after being spotted by a scout in New York City?"
+    },
+    {
+      "row_index": 37401,
+      "reason": "copies 4 consecutive words: 'matea samard i born'",
+      "question": "In which city was the retired Croatian swimmer Matea Samardžić born?"
+    },
+    {
+      "row_index": 30816,
+      "reason": "copies 4 consecutive words: \"murder at sorrow's crown\"",
+      "question": "Which publisher released the Sherlock Holmes pastiche novel Murder At Sorrow's Crown in 2016?"
+    },
+    {
+      "row_index": 26221,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 6604,
+      "reason": "copies 4 consecutive words: 'at the first battle'",
+      "question": "Who commanded the unit at the First Battle of Bull Run according to the listed commanders?"
+    },
+    {
+      "row_index": 32982,
+      "reason": "copies 4 consecutive words: 'the quebec university football'",
+      "question": "Who was named the Quebec University Football League Coach of the Year in 2007?"
+    },
+    {
+      "row_index": 50392,
+      "reason": "question refers to the passage",
+      "question": "What was the exact number of votes Mevani received in the election mentioned in the text?"
+    },
+    {
+      "row_index": 31080,
+      "reason": "copies 4 consecutive words: 'the french horn part'",
+      "question": "Which music historian attended the 1784 Handel Commemoration Festival and praised the French-horn part?"
+    },
+    {
+      "row_index": 24952,
+      "reason": "copies 4 consecutive words: 'a major author of'",
+      "question": "Which prize did the photographer receive in 1999 for being a major author of new Italian photography?"
+    },
+    {
+      "row_index": 3673,
+      "reason": "copies 4 consecutive words: 'american rapper kembe x'",
+      "question": "Who produced the debut album Talk Back by American rapper Kembe X?"
+    },
+    {
+      "row_index": 10244,
+      "reason": "copies 4 consecutive words: 'the superior of the'",
+      "question": "Who was the superior of the Casa della Peace branch in Chieri when Durando died?"
+    },
+    {
+      "row_index": 40780,
+      "reason": "copies 4 consecutive words: 'the frank clyde brown'",
+      "question": "How many volumes were included in the Frank Clyde Brown Collection of North Carolina Folklore?"
+    },
+    {
+      "row_index": 29436,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 36174,
+      "reason": "copies 4 consecutive words: 'evm 10th anniversary special'",
+      "question": "In what year did the EVM 10th Anniversary Special air on the Iglesia Ni Cristo channel?"
+    },
+    {
+      "row_index": 40918,
+      "reason": "copies 4 consecutive words: 'the virginia state bar'",
+      "question": "How much did the Virginia State Bar spend on a new continuing legal education program according to Boatwright?"
+    },
+    {
+      "row_index": 160,
+      "reason": "copies 4 consecutive words: 'hired by the th'",
+      "question": "In what year did the actor leave the stage after being hired by the Théâtre de l'Impératrice?"
+    },
+    {
+      "row_index": 48851,
+      "reason": "copies 4 consecutive words: 'at the white house'",
+      "question": "In what year did Williams speak at the White House about judges helping returning citizens succeed?"
+    },
+    {
+      "row_index": 34141,
+      "reason": "copies 4 consecutive words: 'bavin and his wife'",
+      "question": "In which year did Christopher Bavin and his wife open their high street store called The Naked Grocer?"
+    },
+    {
+      "row_index": 40455,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 6662,
+      "reason": "copies 4 consecutive words: 'thompson and his wife'",
+      "question": "What specific town in Guatemala did Albert Gray Thompson and his wife settle in after retiring from Marquette University?"
+    },
+    {
+      "row_index": 29454,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 23075,
+      "reason": "copies 4 consecutive words: 'according to the 2012'",
+      "question": "How many people lived in Chemba District, Tanzania, according to the 2012 national census?"
+    },
+    {
+      "row_index": 20781,
+      "reason": "copies 4 consecutive words: 'securities and derivatives markets'",
+      "question": "What is the title of Division 2 within Part II of the Securities and Derivatives Markets section?"
+    },
+    {
+      "row_index": 38336,
+      "reason": "copies 4 consecutive words: 'alaca h y k'",
+      "question": "How many hectares of farmland can be irrigated by the lake created after the Alaca Höyük dam restoration?"
+    },
+    {
+      "row_index": 30634,
+      "reason": "copies 4 consecutive words: 'in the wholesale meat'",
+      "question": "Which American songwriter, active in the wholesale meat business, collaborated with Harold Arlen and Abel Baer?"
+    },
+    {
+      "row_index": 12050,
+      "reason": "copies 4 consecutive words: 'as the sole heir'",
+      "question": "Who was appointed as the sole heir and administrator of the family property by Count Jindřich in 1996?"
+    },
+    {
+      "row_index": 35582,
+      "reason": "copies 4 consecutive words: 'who was the viceroy'",
+      "question": "Who was the Viceroy of India when the County of Lytton in South Australia was officially proclaimed in 1877?"
+    },
+    {
+      "row_index": 28234,
+      "reason": "copies 4 consecutive words: 'foreverland on the divine'",
+      "question": "In what year was the book Foreverland: On the Divine Tedium of Marriage published?"
+    },
+    {
+      "row_index": 38124,
+      "reason": "copies 4 consecutive words: 'the 2016 australian federal'",
+      "question": "How many total senators were elected in the 2016 Australian federal election following the double dissolution?"
+    },
+    {
+      "row_index": 41,
+      "reason": "copies 4 consecutive words: 'according to the 2011'",
+      "question": "What is the literacy rate in the Indian village of Dhaliwal Dona according to the 2011 census?"
+    },
+    {
+      "row_index": 30278,
+      "reason": "copies 4 consecutive words: 'the archdiocese of panama'",
+      "question": "Who won the contest to design the official emblem for the Archdiocese of Panama?"
+    },
+    {
+      "row_index": 44445,
+      "reason": "article already used"
+    },
+    {
+      "row_index": 15995,
+      "reason": "copies 4 consecutive words: 'betio light and war'",
+      "question": "How many canvases were included in the 2015 exhibition titled Betio: Light and War?"
+    },
+    {
+      "row_index": 26695,
+      "reason": "copies 4 consecutive words: 'square in the historic'",
+      "question": "Which specific square in the historic center of Zipaquirá, Colombia, is home to the local cathedral church?"
+    },
+    {
+      "row_index": 48434,
+      "reason": "copies 4 consecutive words: 'the 2016 summer olympics'",
+      "question": "Which specific fencing discipline did Brazilian athlete Amanda Simeão compete in during the 2016 Summer Olympics?"
+    },
+    {
+      "row_index": 29131,
+      "reason": "copies 4 consecutive words: 'at tattersalls in october'",
+      "question": "Who purchased the filly Majestic Roi at Tattersalls in October for 25,000 guineas?"
+    },
+    {
+      "row_index": 21148,
+      "reason": "copies 4 consecutive words: 'on channel 4 news'",
+      "question": "How many complaints did Ofcom receive regarding Manji's hijab appearance on Channel 4 News?"
+    },
+    {
+      "row_index": 13952,
+      "reason": "copies 4 consecutive words: 'a smooth 1 form'",
+      "question": "What specific mathematical formula allows the unique decomposition of a smooth 1-form into exact and co-exact parts?"
+    }
+  ],
+  "top_up_of": "benchmarks/corpus/retrieval_questions_v2.draft3.jsonl",
+  "dropped_after_review": [
+    {
+      "qid": "q002",
+      "question": "In what year did Heyden pass away in Berlin?",
+      "answer": "2002",
+      "source_chunk_id": "2506fccd4ff85df7314ab21b90e8cff44005d442f0a9f57ec4a8f2c90874fa9d",
+      "source_row_index": 2381,
+      "document_id": "51087871",
+      "title": "Günter Heyden",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q004",
+      "question": "Which country did Noel represent in his international football debut in March 2016?",
+      "answer": "Mauritius",
+      "source_chunk_id": "a300f1c9c0b0e092066ea7b2a148d4102d884246e2c6efc8319b2e6fa23aba22",
+      "source_row_index": 13159,
+      "document_id": "51017577",
+      "title": "Gary Noël",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q009",
+      "question": "Who played bass guitar for the band between 2004 and 2008?",
+      "answer": "Serhiy Maryshev 'Banan'",
+      "source_chunk_id": "a2666da3864d86980851d81a33b7da00b256df90448d0cf35ea3f6805902bc8b",
+      "source_row_index": 8848,
+      "document_id": "51080119",
+      "title": "Skinhate",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q015",
+      "question": "How many sailors and marines were sentenced to receive lashes for offenses like drunkenness and looting?",
+      "answer": "14",
+      "source_chunk_id": "874f5bf09a9550437e05586c74ec4fa8965a800911a3011ff5dd89d9a1ba60e3",
+      "source_row_index": 31602,
+      "document_id": "51223788",
+      "title": "HMS Tay (1813)",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q024",
+      "question": "How many tracks on the album are covers of songs by other artists?",
+      "answer": "18",
+      "source_chunk_id": "482b1f0e68e5da68f895c64873071c561000fd192238be36938d98bbef0e2aa3",
+      "source_row_index": 21455,
+      "document_id": "51177546",
+      "title": "Fat City (The Sons of Champlin album)",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q032",
+      "question": "Which Coast Guard vessel was Cary assigned to during his service in the Pacific Theater?",
+      "answer": "USS Cambria",
+      "source_chunk_id": "9d80d5887ec498ff6bec1ea3cb39b46c22bcb7552717bbc1ffbaa0fa25b157b9",
+      "source_row_index": 25103,
+      "document_id": "51126460",
+      "title": "Reby Cary",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q037",
+      "question": "What percentage of the aircraft's overall velocity did typical winds represent during bomb drops?",
+      "answer": "20%",
+      "source_chunk_id": "23bad59003466d8e608e6e64333e675c3da808e41b1c982024f06e9fd34a275c",
+      "source_row_index": 43409,
+      "document_id": "51212428",
+      "title": "Low Level Bombsight, Mark III",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q039",
+      "question": "Which team did Phillips' side defeat in the final to win the title?",
+      "answer": "Blue Bulls",
+      "source_chunk_id": "56204f16f3f7064ef271017ecd224a50fd7c4023499243ca5606a6b5f5940a11",
+      "source_row_index": 3067,
+      "document_id": "51071994",
+      "title": "Justin Phillips (rugby union)",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q045",
+      "question": "Which player is listed in the second row of the 2nd Round table?",
+      "answer": "Sous Visa",
+      "source_chunk_id": "6fc967232d9970e79fd1b1b6bb9e944f0a3d19276ac1a74834997a58575dc7be",
+      "source_row_index": 37130,
+      "document_id": "51167253",
+      "title": "I Am a Singer Cambodia",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q067",
+      "question": "On which specific Nickelodeon sister channel did the second season of the show premiere in 2017?",
+      "answer": "Nick Jr.",
+      "source_chunk_id": "be48a38469f23a93c6c7372d439507bce56bc281d766132a4aea12b5b712da2b",
+      "source_row_index": 28025,
+      "document_id": "51195073",
+      "title": "Regal Academy",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q072",
+      "question": "What character did the actor voice in the 1981 animated film Dog in Boots?",
+      "answer": "one-eyed cat-bully",
+      "source_chunk_id": "e8695f246a68a32ca011aac5f7e6f997bf3d1df7856e523011ccc96777c6de55",
+      "source_row_index": 58,
+      "document_id": "51023856",
+      "title": "Grigory Shpigel",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q084",
+      "question": "How many days of independent cruising capability does the new Russian destroyer have due to its extensive food storage?",
+      "answer": "90 days",
+      "source_chunk_id": "28f9e5d7490b98f4308f565b1e0a080554e9850847f034c5c67c2ce533ea76ff",
+      "source_row_index": 42394,
+      "document_id": "51194740",
+      "title": "Lider-class destroyer",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q085",
+      "question": "Which film earned the writer the Nandi Award for Best Dialogue in 1985?",
+      "answer": "Pratighatana",
+      "source_chunk_id": "ebcd30e07f68b2a258241bb81f1d3630eeed13f9d111941ca9ccfddf6ac96a70",
+      "source_row_index": 11465,
+      "document_id": "51056113",
+      "title": "M. V. S. Haranatha Rao",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q098",
+      "question": "Which organization currently operates and maintains the lighthouse that was automated in 1961?",
+      "answer": "Northern Lighthouse Board",
+      "source_chunk_id": "a0ee748561355271a02d4a59322b5c493394190b65bfdf4bea6ddf0b32ad2f7e",
+      "source_row_index": 38224,
+      "document_id": "51169383",
+      "title": "Chicken Rock Lighthouse",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q106",
+      "question": "Who was the journalist and politician born in 1912 and died in 2015 listed among the notable alumni?",
+      "answer": "Arthur Walter James",
+      "source_chunk_id": "9d201ecb12622179d1f00d927c786cdce53ea138ed6207ed05caaf822de86e0d",
+      "source_row_index": 10325,
+      "document_id": "51046597",
+      "title": "Uckfield School",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q114",
+      "question": "Which Dutch club did the Belgian goalkeeper join for a one-season stint in August 2021?",
+      "answer": "Excelsior",
+      "source_chunk_id": "554c98740fd620278ae5f4691842586aaaf60580971e3b4d897970c4aad26ea4",
+      "source_row_index": 43444,
+      "document_id": "51261893",
+      "title": "Bo Geens",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q115",
+      "question": "How far is the village from the domestic airport located in Ludhiana?",
+      "answer": "47 km",
+      "source_chunk_id": "cd5cd4735ba44e9cab007e53486e1250af2d49e5913c0d6d2ff744158ca8a406",
+      "source_row_index": 7134,
+      "document_id": "51101620",
+      "title": "Takhar, Punjab",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q130",
+      "question": "How many times did the team win the European Championship according to the provided list?",
+      "answer": "13 times",
+      "source_chunk_id": "b5d89c37e89169d0c5224a596e279db136b9189045286cd6ddc5c88796a9e0ec",
+      "source_row_index": 4766,
+      "document_id": "51130158",
+      "title": "Hungarian Water Polo Federation",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q131",
+      "question": "What specific type of ammunition did the clerk give Bob when he turned in his requisition card?",
+      "answer": "fragmentation ammo",
+      "source_chunk_id": "789d99d4ab8834c2e6e73d1867ea76b3f4afb5bcfc137a1ed97e1e46d369a41d",
+      "source_row_index": 5419,
+      "document_id": "51082614",
+      "title": "Breaking Point (1975 film)",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q139",
+      "question": "What name do the carvings on the victims spell out in the story?",
+      "answer": "Doyle",
+      "source_chunk_id": "dcc9a85c62c84a0dfc7ea5cd4c076b2a4fb0ce7b0f6d67e1aeee69f9ce462fde",
+      "source_row_index": 19246,
+      "document_id": "51122523",
+      "title": "Grey Lady (film)",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q155",
+      "question": "Where was the painting by Joseph Nash located in 1866 according to the watercolour?",
+      "answer": "Claremont House in Surrey",
+      "source_chunk_id": "e876ac064b927d846b62a014cdad07c35211c16e52f434a1f84218d35ec9154c",
+      "source_row_index": 19862,
+      "document_id": "51175668",
+      "title": "Saint Amelia, Queen of Hungary",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q162",
+      "question": "What specific item must a player cook at their stove to unlock various skills in the game?",
+      "answer": "Hallucinogens",
+      "source_chunk_id": "966ee17bcfe1d79dd6f0ac205295fcfdfd71157d585e565d4dccc6e679952be2",
+      "source_row_index": 24621,
+      "document_id": "51120835",
+      "title": "Darkwood",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q185",
+      "question": "Which major financial institutions are cited as successfully using social media despite traditional compliance concerns?",
+      "answer": "Chase, Charles Schwab, and American Express",
+      "source_chunk_id": "e3aba088ead6ac7ce9dbf976bbc0e0dc3e708665474ff16de69a39d97eab7d3a",
+      "source_row_index": 32844,
+      "document_id": "51190584",
+      "title": "Social media in the financial services sector",
+      "prompt_version": "v1",
+      "drop_reason": "does not name its subject (read-through review of every question, 2026-12-02)"
+    },
+    {
+      "qid": "q003",
+      "question": "Which district in Tanzania was separated from Kondoa District to form Chemba District after 2010?",
+      "answer": "Kondoa District",
+      "source_chunk_id": "f4e26764c64614f0338d2bee2555801f9a0aeb2fae33dba79aa138d189b3a7c6",
+      "source_row_index": 23075,
+      "document_id": "51127054",
+      "title": "Chemba District (Tanzania)"
+    },
+    {
+      "qid": "q013",
+      "question": "What is the title of the section covering licensing and regulation within the Capital Markets Services part?",
+      "answer": "Licensing and regulation",
+      "source_chunk_id": "8d4a0c172bb348ef969990857de3ec13d690c50e4d8a1eec6218c462c81f310c",
+      "source_row_index": 20781,
+      "document_id": "51158022",
+      "title": "Capital Markets and Services Act 2007"
+    },
+    {
+      "qid": "q076",
+      "question": "Who wrote the short story titled \"The Howling Man\" included in this anthology?",
+      "answer": "Charles Beaumont",
+      "source_chunk_id": "c758bf03c7ca04c3c673a5128493a75e80068f66c93228a05093df1cf70d8170",
+      "source_row_index": 5536,
+      "document_id": "51112886",
+      "title": "Devils (anthology)"
+    },
+    {
+      "qid": "q134",
+      "question": "Which political party did this founding MLA from Uttar Pradesh help establish?",
+      "answer": "Samajwadi Party",
+      "source_chunk_id": "755c19f7010825f1d6a446742176a79da85479430d73799ae91b5947d3761f5f",
+      "source_row_index": 6457,
+      "document_id": "51087374",
+      "title": "Naresh Uttam Patel"
+    },
+    {
+      "qid": "q147",
+      "question": "What material covers the steep hipped roof of the front section of this timber cottage?",
+      "answer": "corrugated iron",
+      "source_chunk_id": "25cd1afb69db45a2db1ae14bb11d4ba4e90c7d6dc14dba5153bdabf9d6d594c2",
+      "source_row_index": 12533,
+      "document_id": "51072628",
+      "title": "Carroll Cottage"
+    },
+    {
+      "qid": "q206",
+      "question": "Who wrote the short story 'The Howling Man' included in the Martin H. Greenberg anthology?",
+      "answer": "Charles Beaumont",
+      "source_chunk_id": "c758bf03c7ca04c3c673a5128493a75e80068f66c93228a05093df1cf70d8170",
+      "source_row_index": 5536,
+      "document_id": "51112886",
+      "title": "Devils (anthology)",
+      "prompt_version": "v2",
+      "drop_reason": "replacement drawn from a chunk already dropped in an earlier round (top-up bug, fixed)"
+    },
+    {
+      "qid": "q207",
+      "question": "Which political party did the founding MLA from Fatehpur district help establish?",
+      "answer": "Samajwadi Party",
+      "source_chunk_id": "755c19f7010825f1d6a446742176a79da85479430d73799ae91b5947d3761f5f",
+      "source_row_index": 6457,
+      "document_id": "51087374",
+      "title": "Naresh Uttam Patel",
+      "prompt_version": "v2",
+      "drop_reason": "replacement drawn from a chunk already dropped in an earlier round (top-up bug, fixed)"
+    },
+    {
+      "qid": "q208",
+      "question": "What material covers the steep hipped roof of the front section of the cottage?",
+      "answer": "corrugated iron",
+      "source_chunk_id": "25cd1afb69db45a2db1ae14bb11d4ba4e90c7d6dc14dba5153bdabf9d6d594c2",
+      "source_row_index": 12533,
+      "document_id": "51072628",
+      "title": "Carroll Cottage",
+      "prompt_version": "v2",
+      "drop_reason": "replacement drawn from a chunk already dropped in an earlier round (top-up bug, fixed)"
+    }
+  ]
+}

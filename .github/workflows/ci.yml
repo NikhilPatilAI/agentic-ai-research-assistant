@@ -5,52 +5,122 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  # CPU-only PyTorch wheels. Much smaller than the default CUDA build; nothing here uses a GPU.
+  PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+
 jobs:
   test:
+    name: serving tests and audit
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check agents api cache core evaluation mcp_server observability retrieval tests
+      - run: python -m compileall -q agents api cache core evaluation mcp_server observability retrieval
+      - run: pytest -q -m "not eval"
+      - name: Audit serving and dev dependencies (must be clean)
+        run: pip-audit --skip-editable
+      - name: Audit torch by its public version (pip-audit cannot look up the +cpu tag)
+        run: |
+          echo "torch==$(python -c 'import torch; print(torch.__version__.split("+")[0])')" > /tmp/torch-req.txt
+          pip-audit -r /tmp/torch-req.txt --no-deps --disable-pip
+
+  eval:
+    name: evaluation and benchmark tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt
-      - run: pip install ruff==0.6.9 pip-audit==2.7.3
-      - run: ruff check agents api cache core evaluation observability retrieval tests
-      - run: python -m compileall -q agents api cache core evaluation observability retrieval
-      - run: pytest -q
-      - run: pip-audit -r requirements.txt
+      - run: pip install -r requirements-eval.txt -r requirements-dev.txt
+      - run: pytest -q -m eval
+      - name: Audit evaluation dependencies (accepted risks are listed in SECURITY.md)
+        run: >-
+          pip-audit --skip-editable
+          --ignore-vuln PYSEC-2026-311
+          --ignore-vuln PYSEC-2026-3813
+          --ignore-vuln PYSEC-2026-3814
+          --ignore-vuln PYSEC-2026-3815
+          --ignore-vuln PYSEC-2026-2447
 
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: docker/Dockerfile
           push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  kind:
+    name: deploy to a local kind cluster
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the app image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: research-assistant:ci
+          load: true
+          cache-from: type=gha
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ci
+      - run: kind load docker-image research-assistant:ci --name ci
+      - name: Apply the manifests (base plus the kind overlay)
+        run: kubectl apply -k deploy/kind
+      - name: Wait until the pod passes its readiness probe
+        run: kubectl -n research-assistant rollout status deployment/research-assistant --timeout=600s
+      - name: Call /health and /health/ready through the Service
+        run: |
+          kubectl -n research-assistant port-forward svc/research-assistant 8080:80 > /tmp/port-forward.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -sf http://localhost:8080/health/live && break; sleep 2; done
+          curl -sf http://localhost:8080/health
+          echo
+          curl -sf http://localhost:8080/health/ready
+      - name: Show pod state and logs on failure
+        if: failure()
+        run: |
+          kubectl -n research-assistant get all
+          kubectl -n research-assistant describe pods
+          kubectl -n research-assistant logs deployment/research-assistant --tail=200 || true
 
   kubernetes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
-      - run: pip install PyYAML==6.0.2 pytest==8.3.2
+          python-version: "3.12"
+      - run: pip install PyYAML==6.0.4 pytest==9.2.0
       - run: pytest -q tests/test_kubernetes.py
-
-  live-benchmark:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: python -m evaluation.model_ab
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

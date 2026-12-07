@@ -30,8 +30,8 @@ spec:
             - configMapRef:
                 name: research-assistant-config
           env:
-            - name: GROQ_API_KEY
-              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: GROQ_API_KEY}}
+            - name: AZURE_FOUNDRY_API_KEY
+              valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: AZURE_FOUNDRY_API_KEY}}
             - name: TAVILY_API_KEY
               valueFrom: {secretKeyRef: {name: research-assistant-secrets, key: TAVILY_API_KEY}}
             - name: COHERE_API_KEY
